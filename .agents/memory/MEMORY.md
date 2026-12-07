@@ -1,3 +1,5 @@
 - [Approved visual direction](visual-direction.md) — preserve the approved landing design; separately requested member pages may extend the product.
 - [Preview dependency consistency](preview-dependency-consistency.md) — stale Vite prebundles can survive restarts; distinguish cache versions from installed packages.
 - [Pledge privacy decisions](pledge-privacy-decisions.md) — attribution preferences do not publish profiles; eligibility uses practical confirmation, not sensitive proof.
+- [Care coordination decisions](care-coordination-decisions.md) — recurring care needs fresh assignments; free-form timeframes require conservative daily conflict protection.
+- [Preview DOM ownership](preview-dom-ownership.md) — external browser tooling may re-parent native selects; inspect actual DOM parents before blaming React versions.

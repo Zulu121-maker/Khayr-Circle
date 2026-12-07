@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:member-validation": "node --test tests/member-validation.test.mjs",
     "test:support": "node tests/run-support-tests.mjs",
-    "test:pledges": "node tests/run-support-tests.mjs pledges.integration.test.ts"
+    "test:pledges": "node tests/run-support-tests.mjs pledges.integration.test.ts",
+    "test:circles": "node tests/run-support-tests.mjs circles.integration.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

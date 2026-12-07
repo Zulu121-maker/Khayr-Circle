@@ -5,6 +5,336 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type CircleInputDuration = typeof CircleInputDuration[keyof typeof CircleInputDuration];
+
+
+export const CircleInputDuration = {
+  Temporary: 'Temporary',
+  Ongoing: 'Ongoing',
+  Specified_end_date: 'Specified end date',
+} as const;
+
+export type SupportCategory = typeof SupportCategory[keyof typeof SupportCategory];
+
+
+export const SupportCategory = {
+  Food_and_groceries: 'Food and groceries',
+  Clothing_and_household_essentials: 'Clothing and household essentials',
+  Transportation: 'Transportation',
+  Time_and_companionship: 'Time and companionship',
+  Education_and_mentorship: 'Education and mentorship',
+  Professional_services: 'Professional services',
+  Other_practical_support: 'Other practical support',
+} as const;
+
+export interface CircleInput {
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  description: string;
+  /**
+     * @minItems 1
+     * @maxItems 7
+     */
+  categories: SupportCategory[];
+  duration: CircleInputDuration;
+  /** @nullable */
+  endsOn?: string | null;
+  forSelf: boolean;
+  /** @maxLength 254 */
+  beneficiaryEmail?: string;
+  consent: true;
+}
+
+export interface CircleInvitation {
+  token: string;
+  role: string;
+  expiresAt: string;
+}
+
+export type CareCircleStatus = typeof CareCircleStatus[keyof typeof CareCircleStatus];
+
+
+export const CareCircleStatus = {
+  Pending_consent: 'Pending consent',
+  Active: 'Active',
+  Closed: 'Closed',
+  Archived: 'Archived',
+} as const;
+
+export interface CircleParticipant {
+  id: number;
+  label: string;
+  role: string;
+  isYou: boolean;
+  active: boolean;
+}
+
+export type CircleTaskStatus = typeof CircleTaskStatus[keyof typeof CircleTaskStatus];
+
+
+export const CircleTaskStatus = {
+  Unassigned: 'Unassigned',
+  Assigned: 'Assigned',
+  In_progress: 'In progress',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
+} as const;
+
+export interface CircleTask {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  dueOn: string;
+  timeframe: string;
+  frequency: string;
+  quantity: number;
+  unit: string;
+  status: CircleTaskStatus;
+  /** @nullable */
+  assignedParticipantId: number | null;
+  assignmentAccepted: boolean;
+  volunteeredByYou: boolean;
+  volunteerIds: number[];
+  /** @nullable */
+  matchId: number | null;
+  /** @nullable */
+  matchStatus: string | null;
+  completedByContributor: boolean;
+  recurrenceActive: boolean;
+  seriesId: number;
+}
+
+export interface CircleMessage {
+  id: number;
+  /** @nullable */
+  taskId: number | null;
+  body: string;
+  authorLabel: string;
+  isMine: boolean;
+  createdAt: string;
+}
+
+export type CareCircleInvitationsItem = {
+  id: number;
+  role: string;
+  expiresAt: string;
+  state: string;
+};
+
+export interface CareCircle {
+  id: number;
+  name: string;
+  city: string;
+  description: string;
+  categories: string[];
+  duration: string;
+  /** @nullable */
+  endsOn: string | null;
+  status: CareCircleStatus;
+  role: string;
+  isBeneficiary: boolean;
+  canCoordinate: boolean;
+  consentActive: boolean;
+  participants: CircleParticipant[];
+  invitations: CareCircleInvitationsItem[];
+  tasks: CircleTask[];
+  messages: CircleMessage[];
+  createdAt: string;
+}
+
+export interface CircleCreation {
+  circle: CareCircle;
+  invitation: CircleInvitation | null;
+}
+
+export interface CircleTokenInput {
+  /**
+     * @minLength 40
+     * @maxLength 100
+     */
+  token: string;
+}
+
+export interface CircleInvitationResponse {
+  /**
+     * @minLength 40
+     * @maxLength 100
+     */
+  token: string;
+  accept: boolean;
+  consent: true;
+}
+
+export interface CircleInvitationPreview {
+  role: string;
+  city: string;
+  expiresAt: string;
+  notice: string;
+}
+
+export interface CircleInvitationResult {
+  /** @nullable */
+  circleId: number | null;
+  message: string;
+}
+
+export type CircleInviteInputRole = typeof CircleInviteInputRole[keyof typeof CircleInviteInputRole];
+
+
+export const CircleInviteInputRole = {
+  Beneficiary: 'Beneficiary',
+  Coordinator: 'Coordinator',
+  Contributor: 'Contributor',
+} as const;
+
+export interface CircleInviteInput {
+  /** @maxLength 254 */
+  email: string;
+  role: CircleInviteInputRole;
+  consent: true;
+}
+
+export type CircleActionAction = typeof CircleActionAction[keyof typeof CircleActionAction];
+
+
+export const CircleActionAction = {
+  withdraw_consent: 'withdraw_consent',
+  leave: 'leave',
+  close: 'close',
+  archive: 'archive',
+  remove: 'remove',
+  revoke_invitation: 'revoke_invitation',
+} as const;
+
+export interface CircleAction {
+  action: CircleActionAction;
+  /** @minimum 1 */
+  participantId?: number;
+  /** @minimum 1 */
+  invitationId?: number;
+  consent: true;
+}
+
+export interface CircleActionResult {
+  message: string;
+}
+
+export type CircleTaskInputFrequency = typeof CircleTaskInputFrequency[keyof typeof CircleTaskInputFrequency];
+
+
+export const CircleTaskInputFrequency = {
+  'One-time': 'One-time',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+} as const;
+
+export interface CircleTaskInput {
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  description: string;
+  category: SupportCategory;
+  dueOn: string;
+  /**
+     * @minLength 3
+     * @maxLength 200
+     */
+  timeframe: string;
+  frequency: CircleTaskInputFrequency;
+  /** @nullable */
+  endsOn?: string | null;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  unit: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  participantId?: number | null;
+  consent: true;
+}
+
+export type CircleTaskActionAction = typeof CircleTaskActionAction[keyof typeof CircleTaskActionAction];
+
+
+export const CircleTaskActionAction = {
+  volunteer: 'volunteer',
+  approve: 'approve',
+  assign: 'assign',
+  accept_assignment: 'accept_assignment',
+  decline_assignment: 'decline_assignment',
+  start: 'start',
+  complete: 'complete',
+  confirm_complete: 'confirm_complete',
+  cancel: 'cancel',
+  stop_recurrence: 'stop_recurrence',
+  reserve: 'reserve',
+} as const;
+
+export interface CircleTaskAction {
+  action: CircleTaskActionAction;
+  /** @minimum 1 */
+  participantId?: number;
+  /** @minimum 1 */
+  listingId?: number;
+  eligibilityConfirmed?: boolean;
+  consent: true;
+}
+
+export interface CircleMessageInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  taskId?: number | null;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  body: string;
+}
+
+export interface CircleReportInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  participantId?: number | null;
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  reason: string;
+  /** @maxLength 1000 */
+  details: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -68,19 +398,6 @@ export interface MemberDashboard {
   member: Member;
   activity: MemberActivity[];
 }
-
-export type SupportCategory = typeof SupportCategory[keyof typeof SupportCategory];
-
-
-export const SupportCategory = {
-  Food_and_groceries: 'Food and groceries',
-  Clothing_and_household_essentials: 'Clothing and household essentials',
-  Transportation: 'Transportation',
-  Time_and_companionship: 'Time and companionship',
-  Education_and_mentorship: 'Education and mentorship',
-  Professional_services: 'Professional services',
-  Other_practical_support: 'Other practical support',
-} as const;
 
 export type SupportStatus = typeof SupportStatus[keyof typeof SupportStatus];
 

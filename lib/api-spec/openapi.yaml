@@ -348,8 +348,360 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Pledge" }
+  /circles:
+    get:
+      operationId: getMyCircles
+      responses:
+        "200":
+          description: Only the actor's private circles
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CareCircle" } }
+    post:
+      operationId: createCircle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleInput" }
+      responses:
+        "201":
+          description: Private circle and optional beneficiary invitation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleCreation" }
+  /circles/invitations/preview:
+    post:
+      operationId: previewCircleInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleTokenInput" }
+      responses:
+        "200":
+          description: Minimal recipient-bound invitation preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleInvitationPreview" }
+  /circles/invitations/respond:
+    post:
+      operationId: respondCircleInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleInvitationResponse" }
+      responses:
+        "200":
+          description: Acceptance or decline
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleInvitationResult" }
+  /circles/{circleId}:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getCircle
+      responses:
+        "200":
+          description: Role-scoped private circle
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CareCircle" }
+  /circles/{circleId}/actions:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOnCircle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleAction" }
+      responses:
+        "200":
+          description: Acknowledged membership or consent action
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleActionResult" }
+  /circles/{circleId}/invitations:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: inviteCircleMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleInviteInput" }
+      responses:
+        "201":
+          description: Copy-once invitation; delivery is manual
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleInvitation" }
+  /circles/{circleId}/tasks:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: createCircleTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleTaskInput" }
+      responses:
+        "201":
+          description: First task and recurring schedule
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CareCircle" }
+  /circles/{circleId}/tasks/{taskId}/actions:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: taskId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOnCircleTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleTaskAction" }
+      responses:
+        "200":
+          description: Updated private tasks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CareCircle" }
+  /circles/{circleId}/tasks/{taskId}/resources:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: taskId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getCircleTaskResources
+      responses:
+        "200":
+          description: Compatible offers and active pledge capacity; no private details shared
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/SupportListing" } }
+  /circles/{circleId}/messages:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: sendCircleMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleMessageInput" }
+      responses:
+        "200":
+          description: Updated scoped coordination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CareCircle" }
+  /circles/{circleId}/reports:
+    parameters:
+      - { name: circleId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: reportCircle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleReportInput" }
+      responses:
+        "201":
+          description: Private report recorded, not an emergency response service
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CircleActionResult" }
 components:
   schemas:
+    CircleInput:
+      type: object
+      required: [name, city, description, categories, duration, forSelf, consent]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 100 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, minLength: 10, maxLength: 1000 }
+        categories: { type: array, minItems: 1, maxItems: 7, uniqueItems: true, items: { $ref: "#/components/schemas/SupportCategory" } }
+        duration: { type: string, enum: [Temporary, Ongoing, Specified end date] }
+        endsOn: { type: ["string", "null"] }
+        forSelf: { type: boolean }
+        beneficiaryEmail: { type: string, format: email, maxLength: 254 }
+        consent: { type: boolean, enum: [true] }
+    CircleInvitation:
+      type: object
+      required: [token, role, expiresAt]
+      properties:
+        token: { type: string }
+        role: { type: string }
+        expiresAt: { type: string }
+    CircleCreation:
+      type: object
+      required: [circle, invitation]
+      properties:
+        circle: { $ref: "#/components/schemas/CareCircle" }
+        invitation:
+          anyOf: [{ $ref: "#/components/schemas/CircleInvitation" }, { type: "null" }]
+    CircleTokenInput:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 40, maxLength: 100 }
+    CircleInvitationResponse:
+      type: object
+      required: [token, accept, consent]
+      properties:
+        token: { type: string, minLength: 40, maxLength: 100 }
+        accept: { type: boolean }
+        consent: { type: boolean, enum: [true] }
+    CircleInvitationPreview:
+      type: object
+      required: [role, city, expiresAt, notice]
+      properties:
+        role: { type: string }
+        city: { type: string }
+        expiresAt: { type: string }
+        notice: { type: string }
+    CircleInvitationResult:
+      type: object
+      required: [circleId, message]
+      properties:
+        circleId: { type: ["integer", "null"] }
+        message: { type: string }
+    CircleInviteInput:
+      type: object
+      required: [email, role, consent]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        role: { type: string, enum: [Beneficiary, Coordinator, Contributor] }
+        consent: { type: boolean, enum: [true] }
+    CircleAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [withdraw_consent, leave, close, archive, remove, revoke_invitation] }
+        participantId: { type: integer, minimum: 1 }
+        invitationId: { type: integer, minimum: 1 }
+        consent: { type: boolean, enum: [true] }
+    CircleActionResult:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    CircleTaskInput:
+      type: object
+      required: [title, description, category, dueOn, timeframe, frequency, quantity, unit, consent]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 100 }
+        description: { type: string, minLength: 10, maxLength: 1000 }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        dueOn: { type: string }
+        timeframe: { type: string, minLength: 3, maxLength: 200 }
+        frequency: { type: string, enum: [One-time, Weekly, Monthly] }
+        endsOn: { type: ["string", "null"] }
+        quantity: { type: integer, minimum: 1, maximum: 10000 }
+        unit: { type: string, minLength: 1, maxLength: 40 }
+        participantId: { type: ["integer", "null"], minimum: 1 }
+        consent: { type: boolean, enum: [true] }
+    CircleTaskAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [volunteer, approve, assign, accept_assignment, decline_assignment, start, complete, confirm_complete, cancel, stop_recurrence, reserve] }
+        participantId: { type: integer, minimum: 1 }
+        listingId: { type: integer, minimum: 1 }
+        eligibilityConfirmed: { type: boolean, default: false }
+        consent: { type: boolean, enum: [true] }
+    CircleParticipant:
+      type: object
+      required: [id, label, role, isYou, active]
+      properties:
+        id: { type: integer }
+        label: { type: string }
+        role: { type: string }
+        isYou: { type: boolean }
+        active: { type: boolean }
+    CircleTask:
+      type: object
+      required: [id, title, description, category, dueOn, timeframe, frequency, quantity, unit, status, assignedParticipantId, assignmentAccepted, volunteeredByYou, volunteerIds, matchId, matchStatus, completedByContributor, recurrenceActive, seriesId]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        dueOn: { type: string }
+        timeframe: { type: string }
+        frequency: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        status: { type: string, enum: [Unassigned, Assigned, In progress, Completed, Cancelled] }
+        assignedParticipantId: { type: ["integer", "null"] }
+        assignmentAccepted: { type: boolean }
+        volunteeredByYou: { type: boolean }
+        volunteerIds: { type: array, items: { type: integer } }
+        matchId: { type: ["integer", "null"] }
+        matchStatus: { type: ["string", "null"] }
+        completedByContributor: { type: boolean }
+        recurrenceActive: { type: boolean }
+        seriesId: { type: integer }
+    CircleMessage:
+      type: object
+      required: [id, taskId, body, authorLabel, isMine, createdAt]
+      properties:
+        id: { type: integer }
+        taskId: { type: ["integer", "null"] }
+        body: { type: string }
+        authorLabel: { type: string }
+        isMine: { type: boolean }
+        createdAt: { type: string }
+    CircleMessageInput:
+      type: object
+      required: [body]
+      properties:
+        taskId: { type: ["integer", "null"], minimum: 1 }
+        body: { type: string, minLength: 1, maxLength: 2000 }
+    CircleReportInput:
+      type: object
+      required: [reason, details]
+      properties:
+        participantId: { type: ["integer", "null"], minimum: 1 }
+        reason: { type: string, minLength: 3, maxLength: 100 }
+        details: { type: string, maxLength: 1000 }
+    CareCircle:
+      type: object
+      required: [id, name, city, description, categories, duration, endsOn, status, role, isBeneficiary, canCoordinate, consentActive, participants, invitations, tasks, messages, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        city: { type: string }
+        description: { type: string }
+        categories: { type: array, items: { type: string } }
+        duration: { type: string }
+        endsOn: { type: ["string", "null"] }
+        status: { type: string, enum: [Pending consent, Active, Closed, Archived] }
+        role: { type: string }
+        isBeneficiary: { type: boolean }
+        canCoordinate: { type: boolean }
+        consentActive: { type: boolean }
+        participants: { type: array, items: { $ref: "#/components/schemas/CircleParticipant" } }
+        invitations:
+          type: array
+          items:
+            type: object
+            required: [id, role, expiresAt, state]
+            properties:
+              id: { type: integer }
+              role: { type: string }
+              expiresAt: { type: string }
+              state: { type: string }
+        tasks: { type: array, items: { $ref: "#/components/schemas/CircleTask" } }
+        messages: { type: array, items: { $ref: "#/components/schemas/CircleMessage" } }
+        createdAt: { type: string }
     HealthStatus:
       type: object
       properties:

@@ -80,6 +80,10 @@ export function noMoney(text: string) {
   ensure(!money.test(text) && !/[$€£]\s*\d|\b(?:dollars?|interac|CAD|USD)\b/i.test(text),
     400, "Only practical support is allowed. Remove requests or offers involving money, payments, e-transfers or gift cards.");
 }
+export function noRegulatedSupport(text: string) {
+  ensure(!/\b(medical|healthcare|clinical|diagnos\w*|treatment|therapy|nurs(?:e|es|ing)|dental|dentist|dentistry|physiotherap\w*|psychotherap\w*|psycholog\w*|psychiatr\w*|counsell?ing|personal care|legal (?:advice|representation|services)|immigration (?:advice|consult\w*|representation|services)|investment advice|financial advice|licensed|licenced|certified)\b/i.test(text),
+    400, "Professional verification is not available. Only non-regulated practical support can be booked.");
+}
 export function publicText(text: string, fullName: string) {
   noMoney(text);
   ensure(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text)
@@ -100,10 +104,7 @@ export function cleanListing(input: SupportInput, fullName: string) {
   const data = { ...rest, title: rest.title.trim(), description: rest.description.trim(), city: rest.city.trim(), availability: rest.availability.trim() };
   ensure(data.title.length >= 3 && data.description.length >= 10 && data.city.length > 0 && data.availability.length >= 3, 400, "Complete the listing fields.");
   publicText([data.title, data.description, data.city, data.availability].join("\n"), fullName);
-  if (data.category === "Professional services") {
-    ensure(!/\b(medical|clinical|diagnos\w*|treatment|therapy|legal advice|immigration advice|investment advice|financial advice|licensed|licenced|certified)\b/i.test(`${data.title}\n${data.description}`),
-      400, "Professional verification is not available in this phase. Share only non-regulated practical expertise without credential claims.");
-  }
+  noRegulatedSupport(`${data.title}\n${data.description}`);
   ensure(validDay(data.availableFrom) && (!data.availableUntil || validDay(data.availableUntil)) && (!data.expiresOn || validDay(data.expiresOn)), 400, "Enter valid calendar dates.");
   ensure(!data.availableUntil || data.availableUntil >= data.availableFrom, 400, "The availability end must not precede its start.");
   ensure(!data.availableUntil || data.availableUntil >= today(), 400, "Availability cannot end in the past.");

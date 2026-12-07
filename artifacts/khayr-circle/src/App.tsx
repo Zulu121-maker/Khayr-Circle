@@ -24,6 +24,12 @@ import PledgesPage from '@/pages/pledges';
 import { NewPledgePage, EditPledgePage } from '@/pages/pledge-form-pages';
 import PledgeDetailPage from '@/pages/pledge-detail';
 import './pledges.css';
+import './circles.css';
+import CirclesPage from '@/pages/circles';
+import NewCirclePage from '@/pages/circle-new';
+import CircleJoinPage from '@/pages/circle-join';
+import CircleDemosPage from '@/pages/circle-demos';
+import CircleDetailPage from '@/pages/circle-detail';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
@@ -451,6 +457,11 @@ function Router() {
         <Route path="/pledges/new" component={NewPledgePage} />
         <Route path="/pledges/:id/edit" component={EditPledgePage} />
         <Route path="/pledges/:id" component={PledgeDetailPage} />
+        <Route path="/circles" component={CirclesPage} />
+        <Route path="/circles/new" component={NewCirclePage} />
+        <Route path="/circles/join" component={CircleJoinPage} />
+        <Route path="/circles/demos" component={CircleDemosPage} />
+        <Route path="/circles/:id" component={CircleDetailPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

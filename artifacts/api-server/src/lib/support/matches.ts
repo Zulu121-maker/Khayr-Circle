@@ -3,9 +3,10 @@ import { db, supportListingsTable, supportMatchesTable, supportMessagesTable, ty
 import type { SupportInterest, SupportMatchAction, SupportPlanInput } from "@workspace/api-zod";
 import {
   accountEvent, activeMatch, changeCapacity, ensure, isAvailable, linkedListingIds, listingById,
-  listingView, matchById, noMoney, overlaps, remaining, supportWrite, today, type Store,
+  listingView, matchById, noMoney, noRegulatedSupport, overlaps, remaining, supportWrite, today, type Store,
 } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
+import { validateCarePlan } from "../circles/match-guards";
 
 export async function matchView(store: Store, id: number, actorId: number, includeMessages = true) {
   const match = await matchById(store, id, actorId);
@@ -35,8 +36,13 @@ export async function matchView(store: Store, id: number, actorId: number, inclu
 export async function expressInterest(actor: Member, listingId: number, input: SupportInterest) {
   ensure(input.consent === true, 400, "Your agreement is required.");
   await refreshPledgePeriods();
-  return supportWrite(async (tx) => {
+  return supportWrite(tx => expressInterestInStore(tx, actor, listingId, input));
+}
+// Care Circles call the same reservation implementation inside the shared transaction.
+export async function expressInterestInStore(tx: Store, actor: Member, listingId: number, input: SupportInterest) {
+    ensure(input.consent === true, 400, "Your agreement is required.");
     const target = await listingById(tx, listingId);
+    noRegulatedSupport(`${target.title}\n${target.description}`);
     ensure(target.ownerId !== actor.id, 400, "You cannot respond to your own listing.");
     const source = input.sourceListingId ? await listingById(tx, input.sourceListingId) : null;
     const pairKey = source ? [target.id, source.id].sort((a, b) => a - b).join(":") : `direct:${target.id}:${actor.id}`;
@@ -47,6 +53,7 @@ export async function expressInterest(actor: Member, listingId: number, input: S
     ensure(!possible.some(activeMatch), 409, "You already have an active reservation for this listing or pair. Manage it in My Activity.");
     ensure(isAvailable(target) && remaining(target) >= input.quantity, 409, "That quantity is no longer available or the listing has expired.");
     if (source) {
+      noRegulatedSupport(`${source.title}\n${source.description}`);
       ensure(source.ownerId === actor.id, 404, "Your source listing was not found.");
       ensure(source.kind !== target.kind && source.category === target.category && overlaps(source, target), 409, "Choose an opposite listing with the same category and overlapping availability.");
       ensure(isAvailable(source) && remaining(source) >= input.quantity, 409, "Your source listing does not have that quantity available.");
@@ -62,12 +69,14 @@ export async function expressInterest(actor: Member, listingId: number, input: S
     }).returning();
     await accountEvent(tx, [actor.id, target.ownerId], "A support expression of interest is awaiting mutual agreement");
     return matchView(tx, match.id, actor.id);
-  });
 }
 
 export async function actOnMatch(actor: Member, id: number, input: SupportMatchAction) {
   ensure(input.consent === true, 400, "Confirm this action before continuing.");
-  return supportWrite(async (tx) => {
+  return supportWrite(tx => actOnMatchInStore(tx, actor, id, input));
+}
+export async function actOnMatchInStore(tx: Store, actor: Member, id: number, input: SupportMatchAction) {
+    ensure(input.consent === true, 400, "Confirm this action before continuing.");
     const match = await matchById(tx, id, actor.id);
     ensure(activeMatch(match), 409, "This match is already closed.");
     const isOwner = match.ownerId === actor.id;
@@ -103,7 +112,6 @@ export async function actOnMatch(actor: Member, id: number, input: SupportMatchA
       } else await accountEvent(tx, [actor.id], "Confirmed completion; awaiting the other member's confirmation");
     }
     return matchView(tx, id, actor.id);
-  });
 }
 
 export async function savePlan(actor: Member, id: number, input: Omit<SupportPlanInput, "scheduledFor"> & { scheduledFor: string | Date }) {
@@ -114,6 +122,7 @@ export async function savePlan(actor: Member, id: number, input: Omit<SupportPla
     const scheduledFor = new Date(input.scheduledFor);
     ensure(Number.isFinite(scheduledFor.getTime()) && scheduledFor.getTime() >= Date.now() - 5 * 60_000, 400, "Choose a valid current or future time.");
     const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(scheduledFor);
+    await validateCarePlan(tx, id, day, [match.ownerId, match.initiatorId]);
     for (const listingId of linkedListingIds(match)) {
       const listing = await listingById(tx, listingId);
       ensure(day >= listing.availableFrom && (!listing.availableUntil || day <= listing.availableUntil) && (!listing.expiresOn || day <= listing.expiresOn), 400, "Choose a time within both listings' availability and expiry.");

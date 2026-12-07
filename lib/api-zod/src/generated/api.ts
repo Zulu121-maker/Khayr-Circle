@@ -1385,3 +1385,617 @@ export const ActOnPledgeResponse = zod.object({
 })
 
 
+export const GetMyCirclesResponseItem = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+export const GetMyCirclesResponse = zod.array(GetMyCirclesResponseItem)
+
+
+export const createCircleBodyNameMin = 3;
+export const createCircleBodyNameMax = 100;
+
+export const createCircleBodyCityMax = 100;
+
+export const createCircleBodyDescriptionMin = 10;
+export const createCircleBodyDescriptionMax = 1000;
+
+export const createCircleBodyCategoriesMax = 7;
+
+export const createCircleBodyBeneficiaryEmailMax = 254;
+
+
+
+export const CreateCircleBody = zod.object({
+  "name": zod.string().min(createCircleBodyNameMin).max(createCircleBodyNameMax),
+  "city": zod.string().min(1).max(createCircleBodyCityMax),
+  "description": zod.string().min(createCircleBodyDescriptionMin).max(createCircleBodyDescriptionMax),
+  "categories": zod.array(zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support'])).min(1).max(createCircleBodyCategoriesMax),
+  "duration": zod.enum(['Temporary', 'Ongoing', 'Specified end date']),
+  "endsOn": zod.string().nullish(),
+  "forSelf": zod.boolean(),
+  "beneficiaryEmail": zod.email().max(createCircleBodyBeneficiaryEmailMax).optional(),
+  "consent": zod.literal(true)
+})
+
+export const CreateCircleResponse = zod.object({
+  "circle": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+}),
+  "invitation": zod.union([zod.object({
+  "token": zod.string(),
+  "role": zod.string(),
+  "expiresAt": zod.string()
+}),zod.null()])
+})
+
+
+export const previewCircleInvitationBodyTokenMin = 40;
+export const previewCircleInvitationBodyTokenMax = 100;
+
+
+
+export const PreviewCircleInvitationBody = zod.object({
+  "token": zod.string().min(previewCircleInvitationBodyTokenMin).max(previewCircleInvitationBodyTokenMax)
+})
+
+export const PreviewCircleInvitationResponse = zod.object({
+  "role": zod.string(),
+  "city": zod.string(),
+  "expiresAt": zod.string(),
+  "notice": zod.string()
+})
+
+
+export const respondCircleInvitationBodyTokenMin = 40;
+export const respondCircleInvitationBodyTokenMax = 100;
+
+
+
+export const RespondCircleInvitationBody = zod.object({
+  "token": zod.string().min(respondCircleInvitationBodyTokenMin).max(respondCircleInvitationBodyTokenMax),
+  "accept": zod.boolean(),
+  "consent": zod.literal(true)
+})
+
+export const RespondCircleInvitationResponse = zod.object({
+  "circleId": zod.int().nullable(),
+  "message": zod.string()
+})
+
+
+
+
+
+export const GetCircleParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+export const GetCircleResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+
+
+
+export const ActOnCircleParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+
+
+
+
+export const ActOnCircleBody = zod.object({
+  "action": zod.enum(['withdraw_consent', 'leave', 'close', 'archive', 'remove', 'revoke_invitation']),
+  "participantId": zod.int().min(1).optional(),
+  "invitationId": zod.int().min(1).optional(),
+  "consent": zod.literal(true)
+})
+
+export const ActOnCircleResponse = zod.object({
+  "message": zod.string()
+})
+
+
+
+
+
+export const InviteCircleMemberParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+export const inviteCircleMemberBodyEmailMax = 254;
+
+
+
+export const InviteCircleMemberBody = zod.object({
+  "email": zod.email().max(inviteCircleMemberBodyEmailMax),
+  "role": zod.enum(['Beneficiary', 'Coordinator', 'Contributor']),
+  "consent": zod.literal(true)
+})
+
+export const InviteCircleMemberResponse = zod.object({
+  "token": zod.string(),
+  "role": zod.string(),
+  "expiresAt": zod.string()
+})
+
+
+
+
+
+export const CreateCircleTaskParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+export const createCircleTaskBodyTitleMin = 3;
+export const createCircleTaskBodyTitleMax = 100;
+
+export const createCircleTaskBodyDescriptionMin = 10;
+export const createCircleTaskBodyDescriptionMax = 1000;
+
+export const createCircleTaskBodyTimeframeMin = 3;
+export const createCircleTaskBodyTimeframeMax = 200;
+
+export const createCircleTaskBodyQuantityMax = 10000;
+
+export const createCircleTaskBodyUnitMax = 40;
+
+
+
+
+export const CreateCircleTaskBody = zod.object({
+  "title": zod.string().min(createCircleTaskBodyTitleMin).max(createCircleTaskBodyTitleMax),
+  "description": zod.string().min(createCircleTaskBodyDescriptionMin).max(createCircleTaskBodyDescriptionMax),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "dueOn": zod.string(),
+  "timeframe": zod.string().min(createCircleTaskBodyTimeframeMin).max(createCircleTaskBodyTimeframeMax),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "endsOn": zod.string().nullish(),
+  "quantity": zod.int().min(1).max(createCircleTaskBodyQuantityMax),
+  "unit": zod.string().min(1).max(createCircleTaskBodyUnitMax),
+  "participantId": zod.int().min(1).nullish(),
+  "consent": zod.literal(true)
+})
+
+export const CreateCircleTaskResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+
+
+
+
+export const ActOnCircleTaskParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1),
+  "taskId": zod.coerce.number().int().min(1)
+})
+
+
+
+export const actOnCircleTaskBodyEligibilityConfirmedDefault = false;
+
+export const ActOnCircleTaskBody = zod.object({
+  "action": zod.enum(['volunteer', 'approve', 'assign', 'accept_assignment', 'decline_assignment', 'start', 'complete', 'confirm_complete', 'cancel', 'stop_recurrence', 'reserve']),
+  "participantId": zod.int().min(1).optional(),
+  "listingId": zod.int().min(1).optional(),
+  "eligibilityConfirmed": zod.boolean().default(actOnCircleTaskBodyEligibilityConfirmedDefault),
+  "consent": zod.literal(true)
+})
+
+export const ActOnCircleTaskResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+
+
+
+
+export const GetCircleTaskResourcesParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1),
+  "taskId": zod.coerce.number().int().min(1)
+})
+
+export const GetCircleTaskResourcesResponseItem = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+export const GetCircleTaskResourcesResponse = zod.array(GetCircleTaskResourcesResponseItem)
+
+
+
+
+
+export const SendCircleMessageParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+
+export const sendCircleMessageBodyBodyMax = 2000;
+
+
+
+export const SendCircleMessageBody = zod.object({
+  "taskId": zod.int().min(1).nullish(),
+  "body": zod.string().min(1).max(sendCircleMessageBodyBodyMax)
+})
+
+export const SendCircleMessageResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "description": zod.string(),
+  "categories": zod.array(zod.string()),
+  "duration": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "status": zod.enum(['Pending consent', 'Active', 'Closed', 'Archived']),
+  "role": zod.string(),
+  "isBeneficiary": zod.boolean(),
+  "canCoordinate": zod.boolean(),
+  "consentActive": zod.boolean(),
+  "participants": zod.array(zod.object({
+  "id": zod.int(),
+  "label": zod.string(),
+  "role": zod.string(),
+  "isYou": zod.boolean(),
+  "active": zod.boolean()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "role": zod.string(),
+  "expiresAt": zod.string(),
+  "state": zod.string()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.string(),
+  "dueOn": zod.string(),
+  "timeframe": zod.string(),
+  "frequency": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "status": zod.enum(['Unassigned', 'Assigned', 'In progress', 'Completed', 'Cancelled']),
+  "assignedParticipantId": zod.int().nullable(),
+  "assignmentAccepted": zod.boolean(),
+  "volunteeredByYou": zod.boolean(),
+  "volunteerIds": zod.array(zod.int()),
+  "matchId": zod.int().nullable(),
+  "matchStatus": zod.string().nullable(),
+  "completedByContributor": zod.boolean(),
+  "recurrenceActive": zod.boolean(),
+  "seriesId": zod.int()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "taskId": zod.int().nullable(),
+  "body": zod.string(),
+  "authorLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.string()
+})),
+  "createdAt": zod.string()
+})
+
+
+
+
+
+export const ReportCircleParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+
+export const reportCircleBodyReasonMin = 3;
+export const reportCircleBodyReasonMax = 100;
+
+export const reportCircleBodyDetailsMax = 1000;
+
+
+
+export const ReportCircleBody = zod.object({
+  "participantId": zod.int().min(1).nullish(),
+  "reason": zod.string().min(reportCircleBodyReasonMin).max(reportCircleBodyReasonMax),
+  "details": zod.string().max(reportCircleBodyDetailsMax)
+})
+
+export const ReportCircleResponse = zod.object({
+  "message": zod.string()
+})
+
+

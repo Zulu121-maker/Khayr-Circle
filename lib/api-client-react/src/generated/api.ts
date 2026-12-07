@@ -25,6 +25,21 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CareCircle,
+  CircleAction,
+  CircleActionResult,
+  CircleCreation,
+  CircleInput,
+  CircleInvitation,
+  CircleInvitationPreview,
+  CircleInvitationResponse,
+  CircleInvitationResult,
+  CircleInviteInput,
+  CircleMessageInput,
+  CircleReportInput,
+  CircleTaskAction,
+  CircleTaskInput,
+  CircleTokenInput,
   ExploreSupportParams,
   HealthStatus,
   Member,
@@ -2216,5 +2231,1044 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getActOnPledgeMutationOptions(options), queryClient);
+    }
+
+export const getGetMyCirclesUrl = () => {
+
+
+
+
+  return `/api/circles`
+}
+
+export const getMyCircles = async ( options?: Parameters<typeof customFetch>[1]): Promise<CareCircle[]> => {
+
+  return customFetch<CareCircle[]>(getGetMyCirclesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyCirclesQueryKey = () => {
+    return [
+    `/api/circles`
+    ] as const;
+    }
+
+
+export const getGetMyCirclesQueryOptions = <TData = Awaited<ReturnType<typeof getMyCircles>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyCirclesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyCircles>>> = ({ signal }) => getMyCircles({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyCirclesQueryResult = NonNullable<Awaited<ReturnType<typeof getMyCircles>>>
+export type GetMyCirclesQueryError = ErrorType<unknown>
+
+
+export function useGetMyCircles<TData = Awaited<ReturnType<typeof getMyCircles>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCircles>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCircles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyCircles<TData = Awaited<ReturnType<typeof getMyCircles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyCircles>>,
+          TError,
+          Awaited<ReturnType<typeof getMyCircles>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyCircles<TData = Awaited<ReturnType<typeof getMyCircles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMyCircles<TData = Awaited<ReturnType<typeof getMyCircles>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyCircles>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyCirclesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCircleUrl = () => {
+
+
+
+
+  return `/api/circles`
+}
+
+export const createCircle = async (circleInput: CircleInput, options?: Parameters<typeof customFetch>[1]): Promise<CircleCreation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleCreation>(getCreateCircleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCircleMutationKey = () => ['createCircle'] as const;
+
+export const getCreateCircleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCircle>>, TError,CreateCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCircle>>, TError,CreateCircleMutationVariables, TContext> => {
+
+const mutationKey = getCreateCircleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCircle>>, CreateCircleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCircle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCircleMutationResult = NonNullable<Awaited<ReturnType<typeof createCircle>>>
+    export type CreateCircleMutationBody = BodyType<CircleInput>
+    export type CreateCircleMutationError = ErrorType<unknown>
+    export type CreateCircleMutationVariables = {data: BodyType<CircleInput>}
+
+    export const useCreateCircle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCircle>>, TError,CreateCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCircle>>,
+        TError,
+        CreateCircleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCircleMutationOptions(options), queryClient);
+    }
+
+export const getPreviewCircleInvitationUrl = () => {
+
+
+
+
+  return `/api/circles/invitations/preview`
+}
+
+export const previewCircleInvitation = async (circleTokenInput: CircleTokenInput, options?: Parameters<typeof customFetch>[1]): Promise<CircleInvitationPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleInvitationPreview>(getPreviewCircleInvitationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleTokenInput)
+  }
+);}
+
+
+
+
+
+export const getPreviewCircleInvitationMutationKey = () => ['previewCircleInvitation'] as const;
+
+export const getPreviewCircleInvitationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCircleInvitation>>, TError,PreviewCircleInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewCircleInvitation>>, TError,PreviewCircleInvitationMutationVariables, TContext> => {
+
+const mutationKey = getPreviewCircleInvitationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewCircleInvitation>>, PreviewCircleInvitationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewCircleInvitation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewCircleInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof previewCircleInvitation>>>
+    export type PreviewCircleInvitationMutationBody = BodyType<CircleTokenInput>
+    export type PreviewCircleInvitationMutationError = ErrorType<unknown>
+    export type PreviewCircleInvitationMutationVariables = {data: BodyType<CircleTokenInput>}
+
+    export const usePreviewCircleInvitation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewCircleInvitation>>, TError,PreviewCircleInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewCircleInvitation>>,
+        TError,
+        PreviewCircleInvitationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewCircleInvitationMutationOptions(options), queryClient);
+    }
+
+export const getRespondCircleInvitationUrl = () => {
+
+
+
+
+  return `/api/circles/invitations/respond`
+}
+
+export const respondCircleInvitation = async (circleInvitationResponse: CircleInvitationResponse, options?: Parameters<typeof customFetch>[1]): Promise<CircleInvitationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleInvitationResult>(getRespondCircleInvitationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleInvitationResponse)
+  }
+);}
+
+
+
+
+
+export const getRespondCircleInvitationMutationKey = () => ['respondCircleInvitation'] as const;
+
+export const getRespondCircleInvitationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondCircleInvitation>>, TError,RespondCircleInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof respondCircleInvitation>>, TError,RespondCircleInvitationMutationVariables, TContext> => {
+
+const mutationKey = getRespondCircleInvitationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof respondCircleInvitation>>, RespondCircleInvitationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  respondCircleInvitation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RespondCircleInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof respondCircleInvitation>>>
+    export type RespondCircleInvitationMutationBody = BodyType<CircleInvitationResponse>
+    export type RespondCircleInvitationMutationError = ErrorType<unknown>
+    export type RespondCircleInvitationMutationVariables = {data: BodyType<CircleInvitationResponse>}
+
+    export const useRespondCircleInvitation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondCircleInvitation>>, TError,RespondCircleInvitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof respondCircleInvitation>>,
+        TError,
+        RespondCircleInvitationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRespondCircleInvitationMutationOptions(options), queryClient);
+    }
+
+export const getGetCircleUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}`
+}
+
+export const getCircle = async (circleId: number, options?: Parameters<typeof customFetch>[1]): Promise<CareCircle> => {
+
+  return customFetch<CareCircle>(getGetCircleUrl(circleId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCircleQueryKey = (circleId: number,) => {
+    return [
+    `/api/circles/${circleId}`
+    ] as const;
+    }
+
+
+export const getGetCircleQueryOptions = <TData = Awaited<ReturnType<typeof getCircle>>, TError = ErrorType<unknown>>(circleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCircleQueryKey(circleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCircle>>> = ({ signal }) => getCircle(circleId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: circleId !== null && circleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCircleQueryResult = NonNullable<Awaited<ReturnType<typeof getCircle>>>
+export type GetCircleQueryError = ErrorType<unknown>
+
+
+export function useGetCircle<TData = Awaited<ReturnType<typeof getCircle>>, TError = ErrorType<unknown>>(
+ circleId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCircle>>,
+          TError,
+          Awaited<ReturnType<typeof getCircle>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCircle<TData = Awaited<ReturnType<typeof getCircle>>, TError = ErrorType<unknown>>(
+ circleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCircle>>,
+          TError,
+          Awaited<ReturnType<typeof getCircle>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCircle<TData = Awaited<ReturnType<typeof getCircle>>, TError = ErrorType<unknown>>(
+ circleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCircle<TData = Awaited<ReturnType<typeof getCircle>>, TError = ErrorType<unknown>>(
+ circleId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircle>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCircleQueryOptions(circleId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActOnCircleUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/actions`
+}
+
+export const actOnCircle = async (circleId: number,
+    circleAction: CircleAction, options?: Parameters<typeof customFetch>[1]): Promise<CircleActionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleActionResult>(getActOnCircleUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleAction)
+  }
+);}
+
+
+
+
+
+export const getActOnCircleMutationKey = () => ['actOnCircle'] as const;
+
+export const getActOnCircleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnCircle>>, TError,ActOnCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnCircle>>, TError,ActOnCircleMutationVariables, TContext> => {
+
+const mutationKey = getActOnCircleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnCircle>>, ActOnCircleMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  actOnCircle(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnCircleMutationResult = NonNullable<Awaited<ReturnType<typeof actOnCircle>>>
+    export type ActOnCircleMutationBody = BodyType<CircleAction>
+    export type ActOnCircleMutationError = ErrorType<unknown>
+    export type ActOnCircleMutationVariables = {circleId: number;data: BodyType<CircleAction>}
+
+    export const useActOnCircle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnCircle>>, TError,ActOnCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actOnCircle>>,
+        TError,
+        ActOnCircleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnCircleMutationOptions(options), queryClient);
+    }
+
+export const getInviteCircleMemberUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/invitations`
+}
+
+export const inviteCircleMember = async (circleId: number,
+    circleInviteInput: CircleInviteInput, options?: Parameters<typeof customFetch>[1]): Promise<CircleInvitation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleInvitation>(getInviteCircleMemberUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleInviteInput)
+  }
+);}
+
+
+
+
+
+export const getInviteCircleMemberMutationKey = () => ['inviteCircleMember'] as const;
+
+export const getInviteCircleMemberMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteCircleMember>>, TError,InviteCircleMemberMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof inviteCircleMember>>, TError,InviteCircleMemberMutationVariables, TContext> => {
+
+const mutationKey = getInviteCircleMemberMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof inviteCircleMember>>, InviteCircleMemberMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  inviteCircleMember(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InviteCircleMemberMutationResult = NonNullable<Awaited<ReturnType<typeof inviteCircleMember>>>
+    export type InviteCircleMemberMutationBody = BodyType<CircleInviteInput>
+    export type InviteCircleMemberMutationError = ErrorType<unknown>
+    export type InviteCircleMemberMutationVariables = {circleId: number;data: BodyType<CircleInviteInput>}
+
+    export const useInviteCircleMember = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inviteCircleMember>>, TError,InviteCircleMemberMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof inviteCircleMember>>,
+        TError,
+        InviteCircleMemberMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInviteCircleMemberMutationOptions(options), queryClient);
+    }
+
+export const getCreateCircleTaskUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/tasks`
+}
+
+export const createCircleTask = async (circleId: number,
+    circleTaskInput: CircleTaskInput, options?: Parameters<typeof customFetch>[1]): Promise<CareCircle> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CareCircle>(getCreateCircleTaskUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleTaskInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCircleTaskMutationKey = () => ['createCircleTask'] as const;
+
+export const getCreateCircleTaskMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCircleTask>>, TError,CreateCircleTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCircleTask>>, TError,CreateCircleTaskMutationVariables, TContext> => {
+
+const mutationKey = getCreateCircleTaskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCircleTask>>, CreateCircleTaskMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  createCircleTask(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCircleTaskMutationResult = NonNullable<Awaited<ReturnType<typeof createCircleTask>>>
+    export type CreateCircleTaskMutationBody = BodyType<CircleTaskInput>
+    export type CreateCircleTaskMutationError = ErrorType<unknown>
+    export type CreateCircleTaskMutationVariables = {circleId: number;data: BodyType<CircleTaskInput>}
+
+    export const useCreateCircleTask = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCircleTask>>, TError,CreateCircleTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createCircleTask>>,
+        TError,
+        CreateCircleTaskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCircleTaskMutationOptions(options), queryClient);
+    }
+
+export const getActOnCircleTaskUrl = (circleId: number,
+    taskId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/tasks/${taskId}/actions`
+}
+
+export const actOnCircleTask = async (circleId: number,
+    taskId: number,
+    circleTaskAction: CircleTaskAction, options?: Parameters<typeof customFetch>[1]): Promise<CareCircle> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CareCircle>(getActOnCircleTaskUrl(circleId,taskId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleTaskAction)
+  }
+);}
+
+
+
+
+
+export const getActOnCircleTaskMutationKey = () => ['actOnCircleTask'] as const;
+
+export const getActOnCircleTaskMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnCircleTask>>, TError,ActOnCircleTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnCircleTask>>, TError,ActOnCircleTaskMutationVariables, TContext> => {
+
+const mutationKey = getActOnCircleTaskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnCircleTask>>, ActOnCircleTaskMutationVariables> = (props) => {
+          const {circleId,taskId,data} = props ?? {};
+
+          return  actOnCircleTask(circleId,taskId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnCircleTaskMutationResult = NonNullable<Awaited<ReturnType<typeof actOnCircleTask>>>
+    export type ActOnCircleTaskMutationBody = BodyType<CircleTaskAction>
+    export type ActOnCircleTaskMutationError = ErrorType<unknown>
+    export type ActOnCircleTaskMutationVariables = {circleId: number;taskId: number;data: BodyType<CircleTaskAction>}
+
+    export const useActOnCircleTask = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnCircleTask>>, TError,ActOnCircleTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actOnCircleTask>>,
+        TError,
+        ActOnCircleTaskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnCircleTaskMutationOptions(options), queryClient);
+    }
+
+export const getGetCircleTaskResourcesUrl = (circleId: number,
+    taskId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/tasks/${taskId}/resources`
+}
+
+export const getCircleTaskResources = async (circleId: number,
+    taskId: number, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing[]> => {
+
+  return customFetch<SupportListing[]>(getGetCircleTaskResourcesUrl(circleId,taskId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCircleTaskResourcesQueryKey = (circleId: number,
+    taskId: number,) => {
+    return [
+    `/api/circles/${circleId}/tasks/${taskId}/resources`
+    ] as const;
+    }
+
+
+export const getGetCircleTaskResourcesQueryOptions = <TData = Awaited<ReturnType<typeof getCircleTaskResources>>, TError = ErrorType<unknown>>(circleId: number,
+    taskId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCircleTaskResourcesQueryKey(circleId,taskId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCircleTaskResources>>> = ({ signal }) => getCircleTaskResources(circleId,taskId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: circleId !== null && circleId !== undefined && taskId !== null && taskId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCircleTaskResourcesQueryResult = NonNullable<Awaited<ReturnType<typeof getCircleTaskResources>>>
+export type GetCircleTaskResourcesQueryError = ErrorType<unknown>
+
+
+export function useGetCircleTaskResources<TData = Awaited<ReturnType<typeof getCircleTaskResources>>, TError = ErrorType<unknown>>(
+ circleId: number,
+    taskId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCircleTaskResources>>,
+          TError,
+          Awaited<ReturnType<typeof getCircleTaskResources>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCircleTaskResources<TData = Awaited<ReturnType<typeof getCircleTaskResources>>, TError = ErrorType<unknown>>(
+ circleId: number,
+    taskId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCircleTaskResources>>,
+          TError,
+          Awaited<ReturnType<typeof getCircleTaskResources>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCircleTaskResources<TData = Awaited<ReturnType<typeof getCircleTaskResources>>, TError = ErrorType<unknown>>(
+ circleId: number,
+    taskId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCircleTaskResources<TData = Awaited<ReturnType<typeof getCircleTaskResources>>, TError = ErrorType<unknown>>(
+ circleId: number,
+    taskId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCircleTaskResources>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCircleTaskResourcesQueryOptions(circleId,taskId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSendCircleMessageUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/messages`
+}
+
+export const sendCircleMessage = async (circleId: number,
+    circleMessageInput: CircleMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<CareCircle> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CareCircle>(getSendCircleMessageUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSendCircleMessageMutationKey = () => ['sendCircleMessage'] as const;
+
+export const getSendCircleMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendCircleMessage>>, TError,SendCircleMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendCircleMessage>>, TError,SendCircleMessageMutationVariables, TContext> => {
+
+const mutationKey = getSendCircleMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendCircleMessage>>, SendCircleMessageMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  sendCircleMessage(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendCircleMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendCircleMessage>>>
+    export type SendCircleMessageMutationBody = BodyType<CircleMessageInput>
+    export type SendCircleMessageMutationError = ErrorType<unknown>
+    export type SendCircleMessageMutationVariables = {circleId: number;data: BodyType<CircleMessageInput>}
+
+    export const useSendCircleMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendCircleMessage>>, TError,SendCircleMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendCircleMessage>>,
+        TError,
+        SendCircleMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendCircleMessageMutationOptions(options), queryClient);
+    }
+
+export const getReportCircleUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/circles/${circleId}/reports`
+}
+
+export const reportCircle = async (circleId: number,
+    circleReportInput: CircleReportInput, options?: Parameters<typeof customFetch>[1]): Promise<CircleActionResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircleActionResult>(getReportCircleUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circleReportInput)
+  }
+);}
+
+
+
+
+
+export const getReportCircleMutationKey = () => ['reportCircle'] as const;
+
+export const getReportCircleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCircle>>, TError,ReportCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportCircle>>, TError,ReportCircleMutationVariables, TContext> => {
+
+const mutationKey = getReportCircleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCircle>>, ReportCircleMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  reportCircle(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportCircleMutationResult = NonNullable<Awaited<ReturnType<typeof reportCircle>>>
+    export type ReportCircleMutationBody = BodyType<CircleReportInput>
+    export type ReportCircleMutationError = ErrorType<unknown>
+    export type ReportCircleMutationVariables = {circleId: number;data: BodyType<CircleReportInput>}
+
+    export const useReportCircle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCircle>>, TError,ReportCircleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportCircle>>,
+        TError,
+        ReportCircleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportCircleMutationOptions(options), queryClient);
     }
 
