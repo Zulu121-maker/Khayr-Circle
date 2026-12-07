@@ -5,6 +5,7 @@ import supportRouter from "./support";
 import pledgesRouter from "./pledges";
 import circlesRouter from "./circles";
 import professionalsRouter from "./professionals";
+import tableRouter from "./table";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(supportRouter);
 router.use(pledgesRouter);
 router.use(circlesRouter);
 router.use(professionalsRouter);
+router.use(tableRouter);
 
 export default router;

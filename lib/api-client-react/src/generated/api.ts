@@ -41,11 +41,13 @@ import type {
   CircleTaskInput,
   CircleTokenInput,
   ExploreSupportParams,
+  GetTableGatheringsParams,
   HealthStatus,
   Member,
   MemberDashboard,
   MemberOnboarding,
   MemberPreferences,
+  MyTable,
   Pledge,
   PledgeAction,
   PledgeDemonstration,
@@ -65,7 +67,22 @@ import type {
   SupportMessageInput,
   SupportPlanInput,
   SupportReceipt,
-  SupportReport
+  SupportReport,
+  TableAttendance,
+  TableAttendanceAction,
+  TableConsent,
+  TableGathering,
+  TableGatheringDetail,
+  TableGatheringInput,
+  TableHostAccount,
+  TableHostDecision,
+  TableHostInput,
+  TableHostReview,
+  TableMessageInput,
+  TableSeatInput,
+  TableSuggestion,
+  TableSuggestionInput,
+  TableThread
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -3712,5 +3729,1504 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getReportCircleMutationOptions(options), queryClient);
+    }
+
+export const getGetTableHostUrl = () => {
+
+
+
+
+  return `/api/table/host`
+}
+
+export const getTableHost = async ( options?: Parameters<typeof customFetch>[1]): Promise<TableHostAccount> => {
+
+  return customFetch<TableHostAccount>(getGetTableHostUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableHostQueryKey = () => {
+    return [
+    `/api/table/host`
+    ] as const;
+    }
+
+
+export const getGetTableHostQueryOptions = <TData = Awaited<ReturnType<typeof getTableHost>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableHostQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableHost>>> = ({ signal }) => getTableHost({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableHostQueryResult = NonNullable<Awaited<ReturnType<typeof getTableHost>>>
+export type GetTableHostQueryError = ErrorType<unknown>
+
+
+export function useGetTableHost<TData = Awaited<ReturnType<typeof getTableHost>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableHost>>,
+          TError,
+          Awaited<ReturnType<typeof getTableHost>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableHost<TData = Awaited<ReturnType<typeof getTableHost>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableHost>>,
+          TError,
+          Awaited<ReturnType<typeof getTableHost>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableHost<TData = Awaited<ReturnType<typeof getTableHost>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableHost<TData = Awaited<ReturnType<typeof getTableHost>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHost>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableHostQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveTableHostUrl = () => {
+
+
+
+
+  return `/api/table/host`
+}
+
+export const saveTableHost = async (tableHostInput: TableHostInput, options?: Parameters<typeof customFetch>[1]): Promise<TableHostAccount> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableHostAccount>(getSaveTableHostUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableHostInput)
+  }
+);}
+
+
+
+
+
+export const getSaveTableHostMutationKey = () => ['saveTableHost'] as const;
+
+export const getSaveTableHostMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveTableHost>>, TError,SaveTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveTableHost>>, TError,SaveTableHostMutationVariables, TContext> => {
+
+const mutationKey = getSaveTableHostMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveTableHost>>, SaveTableHostMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveTableHost(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveTableHostMutationResult = NonNullable<Awaited<ReturnType<typeof saveTableHost>>>
+    export type SaveTableHostMutationBody = BodyType<TableHostInput>
+    export type SaveTableHostMutationError = ErrorType<unknown>
+    export type SaveTableHostMutationVariables = {data: BodyType<TableHostInput>}
+
+    export const useSaveTableHost = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveTableHost>>, TError,SaveTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveTableHost>>,
+        TError,
+        SaveTableHostMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveTableHostMutationOptions(options), queryClient);
+    }
+
+export const getSubmitTableHostUrl = () => {
+
+
+
+
+  return `/api/table/host/submit`
+}
+
+export const submitTableHost = async (tableConsent: TableConsent, options?: Parameters<typeof customFetch>[1]): Promise<TableHostAccount> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableHostAccount>(getSubmitTableHostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableConsent)
+  }
+);}
+
+
+
+
+
+export const getSubmitTableHostMutationKey = () => ['submitTableHost'] as const;
+
+export const getSubmitTableHostMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitTableHost>>, TError,SubmitTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitTableHost>>, TError,SubmitTableHostMutationVariables, TContext> => {
+
+const mutationKey = getSubmitTableHostMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitTableHost>>, SubmitTableHostMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitTableHost(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitTableHostMutationResult = NonNullable<Awaited<ReturnType<typeof submitTableHost>>>
+    export type SubmitTableHostMutationBody = BodyType<TableConsent>
+    export type SubmitTableHostMutationError = ErrorType<unknown>
+    export type SubmitTableHostMutationVariables = {data: BodyType<TableConsent>}
+
+    export const useSubmitTableHost = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitTableHost>>, TError,SubmitTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitTableHost>>,
+        TError,
+        SubmitTableHostMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitTableHostMutationOptions(options), queryClient);
+    }
+
+export const getGetTableHostReviewsUrl = () => {
+
+
+
+
+  return `/api/table/host-reviews`
+}
+
+export const getTableHostReviews = async ( options?: Parameters<typeof customFetch>[1]): Promise<TableHostReview[]> => {
+
+  return customFetch<TableHostReview[]>(getGetTableHostReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableHostReviewsQueryKey = () => {
+    return [
+    `/api/table/host-reviews`
+    ] as const;
+    }
+
+
+export const getGetTableHostReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getTableHostReviews>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableHostReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableHostReviews>>> = ({ signal }) => getTableHostReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableHostReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getTableHostReviews>>>
+export type GetTableHostReviewsQueryError = ErrorType<unknown>
+
+
+export function useGetTableHostReviews<TData = Awaited<ReturnType<typeof getTableHostReviews>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableHostReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getTableHostReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableHostReviews<TData = Awaited<ReturnType<typeof getTableHostReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableHostReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getTableHostReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableHostReviews<TData = Awaited<ReturnType<typeof getTableHostReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableHostReviews<TData = Awaited<ReturnType<typeof getTableHostReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableHostReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableHostReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewTableHostUrl = (hostId: number,) => {
+
+
+
+
+  return `/api/table/host-reviews/${hostId}`
+}
+
+export const reviewTableHost = async (hostId: number,
+    tableHostDecision: TableHostDecision, options?: Parameters<typeof customFetch>[1]): Promise<TableHostReview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableHostReview>(getReviewTableHostUrl(hostId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableHostDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewTableHostMutationKey = () => ['reviewTableHost'] as const;
+
+export const getReviewTableHostMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTableHost>>, TError,ReviewTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewTableHost>>, TError,ReviewTableHostMutationVariables, TContext> => {
+
+const mutationKey = getReviewTableHostMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewTableHost>>, ReviewTableHostMutationVariables> = (props) => {
+          const {hostId,data} = props ?? {};
+
+          return  reviewTableHost(hostId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewTableHostMutationResult = NonNullable<Awaited<ReturnType<typeof reviewTableHost>>>
+    export type ReviewTableHostMutationBody = BodyType<TableHostDecision>
+    export type ReviewTableHostMutationError = ErrorType<unknown>
+    export type ReviewTableHostMutationVariables = {hostId: number;data: BodyType<TableHostDecision>}
+
+    export const useReviewTableHost = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewTableHost>>, TError,ReviewTableHostMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewTableHost>>,
+        TError,
+        ReviewTableHostMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewTableHostMutationOptions(options), queryClient);
+    }
+
+export const getGetTableGatheringsUrl = (params?: GetTableGatheringsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/table/gatherings?${stringifiedParams}` : `/api/table/gatherings`
+}
+
+export const getTableGatherings = async (params?: GetTableGatheringsParams, options?: Parameters<typeof customFetch>[1]): Promise<TableGathering[]> => {
+
+  return customFetch<TableGathering[]>(getGetTableGatheringsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableGatheringsQueryKey = (params?: GetTableGatheringsParams,) => {
+    return [
+    `/api/table/gatherings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetTableGatheringsQueryOptions = <TData = Awaited<ReturnType<typeof getTableGatherings>>, TError = ErrorType<unknown>>(params?: GetTableGatheringsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableGatheringsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableGatherings>>> = ({ signal }) => getTableGatherings(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableGatheringsQueryResult = NonNullable<Awaited<ReturnType<typeof getTableGatherings>>>
+export type GetTableGatheringsQueryError = ErrorType<unknown>
+
+
+export function useGetTableGatherings<TData = Awaited<ReturnType<typeof getTableGatherings>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetTableGatheringsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableGatherings>>,
+          TError,
+          Awaited<ReturnType<typeof getTableGatherings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableGatherings<TData = Awaited<ReturnType<typeof getTableGatherings>>, TError = ErrorType<unknown>>(
+ params?: GetTableGatheringsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableGatherings>>,
+          TError,
+          Awaited<ReturnType<typeof getTableGatherings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableGatherings<TData = Awaited<ReturnType<typeof getTableGatherings>>, TError = ErrorType<unknown>>(
+ params?: GetTableGatheringsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableGatherings<TData = Awaited<ReturnType<typeof getTableGatherings>>, TError = ErrorType<unknown>>(
+ params?: GetTableGatheringsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGatherings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableGatheringsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTableGatheringUrl = () => {
+
+
+
+
+  return `/api/table/gatherings`
+}
+
+export const createTableGathering = async (tableGatheringInput: TableGatheringInput, options?: Parameters<typeof customFetch>[1]): Promise<TableGatheringDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableGatheringDetail>(getCreateTableGatheringUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableGatheringInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTableGatheringMutationKey = () => ['createTableGathering'] as const;
+
+export const getCreateTableGatheringMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTableGathering>>, TError,CreateTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTableGathering>>, TError,CreateTableGatheringMutationVariables, TContext> => {
+
+const mutationKey = getCreateTableGatheringMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTableGathering>>, CreateTableGatheringMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTableGathering(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTableGatheringMutationResult = NonNullable<Awaited<ReturnType<typeof createTableGathering>>>
+    export type CreateTableGatheringMutationBody = BodyType<TableGatheringInput>
+    export type CreateTableGatheringMutationError = ErrorType<unknown>
+    export type CreateTableGatheringMutationVariables = {data: BodyType<TableGatheringInput>}
+
+    export const useCreateTableGathering = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTableGathering>>, TError,CreateTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createTableGathering>>,
+        TError,
+        CreateTableGatheringMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTableGatheringMutationOptions(options), queryClient);
+    }
+
+export const getGetMyTableUrl = () => {
+
+
+
+
+  return `/api/table/mine`
+}
+
+export const getMyTable = async ( options?: Parameters<typeof customFetch>[1]): Promise<MyTable> => {
+
+  return customFetch<MyTable>(getGetMyTableUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyTableQueryKey = () => {
+    return [
+    `/api/table/mine`
+    ] as const;
+    }
+
+
+export const getGetMyTableQueryOptions = <TData = Awaited<ReturnType<typeof getMyTable>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyTableQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyTable>>> = ({ signal }) => getMyTable({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyTableQueryResult = NonNullable<Awaited<ReturnType<typeof getMyTable>>>
+export type GetMyTableQueryError = ErrorType<unknown>
+
+
+export function useGetMyTable<TData = Awaited<ReturnType<typeof getMyTable>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyTable>>,
+          TError,
+          Awaited<ReturnType<typeof getMyTable>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyTable<TData = Awaited<ReturnType<typeof getMyTable>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyTable>>,
+          TError,
+          Awaited<ReturnType<typeof getMyTable>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyTable<TData = Awaited<ReturnType<typeof getMyTable>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMyTable<TData = Awaited<ReturnType<typeof getMyTable>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyTable>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyTableQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetTableGatheringUrl = (gatheringId: number,) => {
+
+
+
+
+  return `/api/table/gatherings/${gatheringId}`
+}
+
+export const getTableGathering = async (gatheringId: number, options?: Parameters<typeof customFetch>[1]): Promise<TableGatheringDetail> => {
+
+  return customFetch<TableGatheringDetail>(getGetTableGatheringUrl(gatheringId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableGatheringQueryKey = (gatheringId: number,) => {
+    return [
+    `/api/table/gatherings/${gatheringId}`
+    ] as const;
+    }
+
+
+export const getGetTableGatheringQueryOptions = <TData = Awaited<ReturnType<typeof getTableGathering>>, TError = ErrorType<unknown>>(gatheringId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableGatheringQueryKey(gatheringId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableGathering>>> = ({ signal }) => getTableGathering(gatheringId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: gatheringId !== null && gatheringId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableGatheringQueryResult = NonNullable<Awaited<ReturnType<typeof getTableGathering>>>
+export type GetTableGatheringQueryError = ErrorType<unknown>
+
+
+export function useGetTableGathering<TData = Awaited<ReturnType<typeof getTableGathering>>, TError = ErrorType<unknown>>(
+ gatheringId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableGathering>>,
+          TError,
+          Awaited<ReturnType<typeof getTableGathering>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableGathering<TData = Awaited<ReturnType<typeof getTableGathering>>, TError = ErrorType<unknown>>(
+ gatheringId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableGathering>>,
+          TError,
+          Awaited<ReturnType<typeof getTableGathering>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableGathering<TData = Awaited<ReturnType<typeof getTableGathering>>, TError = ErrorType<unknown>>(
+ gatheringId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableGathering<TData = Awaited<ReturnType<typeof getTableGathering>>, TError = ErrorType<unknown>>(
+ gatheringId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableGathering>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableGatheringQueryOptions(gatheringId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateTableGatheringUrl = (gatheringId: number,) => {
+
+
+
+
+  return `/api/table/gatherings/${gatheringId}`
+}
+
+export const updateTableGathering = async (gatheringId: number,
+    tableGatheringInput: TableGatheringInput, options?: Parameters<typeof customFetch>[1]): Promise<TableGatheringDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableGatheringDetail>(getUpdateTableGatheringUrl(gatheringId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableGatheringInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTableGatheringMutationKey = () => ['updateTableGathering'] as const;
+
+export const getUpdateTableGatheringMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTableGathering>>, TError,UpdateTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTableGathering>>, TError,UpdateTableGatheringMutationVariables, TContext> => {
+
+const mutationKey = getUpdateTableGatheringMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTableGathering>>, UpdateTableGatheringMutationVariables> = (props) => {
+          const {gatheringId,data} = props ?? {};
+
+          return  updateTableGathering(gatheringId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTableGatheringMutationResult = NonNullable<Awaited<ReturnType<typeof updateTableGathering>>>
+    export type UpdateTableGatheringMutationBody = BodyType<TableGatheringInput>
+    export type UpdateTableGatheringMutationError = ErrorType<unknown>
+    export type UpdateTableGatheringMutationVariables = {gatheringId: number;data: BodyType<TableGatheringInput>}
+
+    export const useUpdateTableGathering = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTableGathering>>, TError,UpdateTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateTableGathering>>,
+        TError,
+        UpdateTableGatheringMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateTableGatheringMutationOptions(options), queryClient);
+    }
+
+export const getCancelTableGatheringUrl = (gatheringId: number,) => {
+
+
+
+
+  return `/api/table/gatherings/${gatheringId}/cancel`
+}
+
+export const cancelTableGathering = async (gatheringId: number,
+    tableConsent: TableConsent, options?: Parameters<typeof customFetch>[1]): Promise<TableGatheringDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableGatheringDetail>(getCancelTableGatheringUrl(gatheringId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableConsent)
+  }
+);}
+
+
+
+
+
+export const getCancelTableGatheringMutationKey = () => ['cancelTableGathering'] as const;
+
+export const getCancelTableGatheringMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelTableGathering>>, TError,CancelTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelTableGathering>>, TError,CancelTableGatheringMutationVariables, TContext> => {
+
+const mutationKey = getCancelTableGatheringMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelTableGathering>>, CancelTableGatheringMutationVariables> = (props) => {
+          const {gatheringId,data} = props ?? {};
+
+          return  cancelTableGathering(gatheringId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelTableGatheringMutationResult = NonNullable<Awaited<ReturnType<typeof cancelTableGathering>>>
+    export type CancelTableGatheringMutationBody = BodyType<TableConsent>
+    export type CancelTableGatheringMutationError = ErrorType<unknown>
+    export type CancelTableGatheringMutationVariables = {gatheringId: number;data: BodyType<TableConsent>}
+
+    export const useCancelTableGathering = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelTableGathering>>, TError,CancelTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelTableGathering>>,
+        TError,
+        CancelTableGatheringMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelTableGatheringMutationOptions(options), queryClient);
+    }
+
+export const getRequestTableSeatUrl = (gatheringId: number,) => {
+
+
+
+
+  return `/api/table/gatherings/${gatheringId}/attendance`
+}
+
+export const requestTableSeat = async (gatheringId: number,
+    tableSeatInput: TableSeatInput, options?: Parameters<typeof customFetch>[1]): Promise<TableAttendance> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableAttendance>(getRequestTableSeatUrl(gatheringId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableSeatInput)
+  }
+);}
+
+
+
+
+
+export const getRequestTableSeatMutationKey = () => ['requestTableSeat'] as const;
+
+export const getRequestTableSeatMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTableSeat>>, TError,RequestTableSeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestTableSeat>>, TError,RequestTableSeatMutationVariables, TContext> => {
+
+const mutationKey = getRequestTableSeatMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestTableSeat>>, RequestTableSeatMutationVariables> = (props) => {
+          const {gatheringId,data} = props ?? {};
+
+          return  requestTableSeat(gatheringId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestTableSeatMutationResult = NonNullable<Awaited<ReturnType<typeof requestTableSeat>>>
+    export type RequestTableSeatMutationBody = BodyType<TableSeatInput>
+    export type RequestTableSeatMutationError = ErrorType<unknown>
+    export type RequestTableSeatMutationVariables = {gatheringId: number;data: BodyType<TableSeatInput>}
+
+    export const useRequestTableSeat = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTableSeat>>, TError,RequestTableSeatMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestTableSeat>>,
+        TError,
+        RequestTableSeatMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestTableSeatMutationOptions(options), queryClient);
+    }
+
+export const getGetTableThreadUrl = (attendanceId: number,) => {
+
+
+
+
+  return `/api/table/attendance/${attendanceId}`
+}
+
+export const getTableThread = async (attendanceId: number, options?: Parameters<typeof customFetch>[1]): Promise<TableThread> => {
+
+  return customFetch<TableThread>(getGetTableThreadUrl(attendanceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableThreadQueryKey = (attendanceId: number,) => {
+    return [
+    `/api/table/attendance/${attendanceId}`
+    ] as const;
+    }
+
+
+export const getGetTableThreadQueryOptions = <TData = Awaited<ReturnType<typeof getTableThread>>, TError = ErrorType<unknown>>(attendanceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableThreadQueryKey(attendanceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableThread>>> = ({ signal }) => getTableThread(attendanceId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: attendanceId !== null && attendanceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableThreadQueryResult = NonNullable<Awaited<ReturnType<typeof getTableThread>>>
+export type GetTableThreadQueryError = ErrorType<unknown>
+
+
+export function useGetTableThread<TData = Awaited<ReturnType<typeof getTableThread>>, TError = ErrorType<unknown>>(
+ attendanceId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableThread>>,
+          TError,
+          Awaited<ReturnType<typeof getTableThread>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableThread<TData = Awaited<ReturnType<typeof getTableThread>>, TError = ErrorType<unknown>>(
+ attendanceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableThread>>,
+          TError,
+          Awaited<ReturnType<typeof getTableThread>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableThread<TData = Awaited<ReturnType<typeof getTableThread>>, TError = ErrorType<unknown>>(
+ attendanceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableThread<TData = Awaited<ReturnType<typeof getTableThread>>, TError = ErrorType<unknown>>(
+ attendanceId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableThread>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableThreadQueryOptions(attendanceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActTableAttendanceUrl = (attendanceId: number,) => {
+
+
+
+
+  return `/api/table/attendance/${attendanceId}`
+}
+
+export const actTableAttendance = async (attendanceId: number,
+    tableAttendanceAction: TableAttendanceAction, options?: Parameters<typeof customFetch>[1]): Promise<TableAttendance> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableAttendance>(getActTableAttendanceUrl(attendanceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableAttendanceAction)
+  }
+);}
+
+
+
+
+
+export const getActTableAttendanceMutationKey = () => ['actTableAttendance'] as const;
+
+export const getActTableAttendanceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actTableAttendance>>, TError,ActTableAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actTableAttendance>>, TError,ActTableAttendanceMutationVariables, TContext> => {
+
+const mutationKey = getActTableAttendanceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actTableAttendance>>, ActTableAttendanceMutationVariables> = (props) => {
+          const {attendanceId,data} = props ?? {};
+
+          return  actTableAttendance(attendanceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActTableAttendanceMutationResult = NonNullable<Awaited<ReturnType<typeof actTableAttendance>>>
+    export type ActTableAttendanceMutationBody = BodyType<TableAttendanceAction>
+    export type ActTableAttendanceMutationError = ErrorType<unknown>
+    export type ActTableAttendanceMutationVariables = {attendanceId: number;data: BodyType<TableAttendanceAction>}
+
+    export const useActTableAttendance = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actTableAttendance>>, TError,ActTableAttendanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actTableAttendance>>,
+        TError,
+        ActTableAttendanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActTableAttendanceMutationOptions(options), queryClient);
+    }
+
+export const getSendTableMessageUrl = (attendanceId: number,) => {
+
+
+
+
+  return `/api/table/attendance/${attendanceId}/messages`
+}
+
+export const sendTableMessage = async (attendanceId: number,
+    tableMessageInput: TableMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<TableThread> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableThread>(getSendTableMessageUrl(attendanceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSendTableMessageMutationKey = () => ['sendTableMessage'] as const;
+
+export const getSendTableMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendTableMessage>>, TError,SendTableMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendTableMessage>>, TError,SendTableMessageMutationVariables, TContext> => {
+
+const mutationKey = getSendTableMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendTableMessage>>, SendTableMessageMutationVariables> = (props) => {
+          const {attendanceId,data} = props ?? {};
+
+          return  sendTableMessage(attendanceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendTableMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendTableMessage>>>
+    export type SendTableMessageMutationBody = BodyType<TableMessageInput>
+    export type SendTableMessageMutationError = ErrorType<unknown>
+    export type SendTableMessageMutationVariables = {attendanceId: number;data: BodyType<TableMessageInput>}
+
+    export const useSendTableMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendTableMessage>>, TError,SendTableMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendTableMessage>>,
+        TError,
+        SendTableMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendTableMessageMutationOptions(options), queryClient);
+    }
+
+export const getGetTableSuggestionsUrl = () => {
+
+
+
+
+  return `/api/table/suggestions`
+}
+
+export const getTableSuggestions = async ( options?: Parameters<typeof customFetch>[1]): Promise<TableSuggestion[]> => {
+
+  return customFetch<TableSuggestion[]>(getGetTableSuggestionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTableSuggestionsQueryKey = () => {
+    return [
+    `/api/table/suggestions`
+    ] as const;
+    }
+
+
+export const getGetTableSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof getTableSuggestions>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTableSuggestionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTableSuggestions>>> = ({ signal }) => getTableSuggestions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTableSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getTableSuggestions>>>
+export type GetTableSuggestionsQueryError = ErrorType<unknown>
+
+
+export function useGetTableSuggestions<TData = Awaited<ReturnType<typeof getTableSuggestions>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getTableSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableSuggestions<TData = Awaited<ReturnType<typeof getTableSuggestions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTableSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof getTableSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTableSuggestions<TData = Awaited<ReturnType<typeof getTableSuggestions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTableSuggestions<TData = Awaited<ReturnType<typeof getTableSuggestions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTableSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTableSuggestionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSuggestTableGatheringUrl = (circleId: number,) => {
+
+
+
+
+  return `/api/table/circles/${circleId}/suggestions`
+}
+
+export const suggestTableGathering = async (circleId: number,
+    tableSuggestionInput: TableSuggestionInput, options?: Parameters<typeof customFetch>[1]): Promise<TableSuggestion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TableSuggestion>(getSuggestTableGatheringUrl(circleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(tableSuggestionInput)
+  }
+);}
+
+
+
+
+
+export const getSuggestTableGatheringMutationKey = () => ['suggestTableGathering'] as const;
+
+export const getSuggestTableGatheringMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestTableGathering>>, TError,SuggestTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suggestTableGathering>>, TError,SuggestTableGatheringMutationVariables, TContext> => {
+
+const mutationKey = getSuggestTableGatheringMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suggestTableGathering>>, SuggestTableGatheringMutationVariables> = (props) => {
+          const {circleId,data} = props ?? {};
+
+          return  suggestTableGathering(circleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuggestTableGatheringMutationResult = NonNullable<Awaited<ReturnType<typeof suggestTableGathering>>>
+    export type SuggestTableGatheringMutationBody = BodyType<TableSuggestionInput>
+    export type SuggestTableGatheringMutationError = ErrorType<unknown>
+    export type SuggestTableGatheringMutationVariables = {circleId: number;data: BodyType<TableSuggestionInput>}
+
+    export const useSuggestTableGathering = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestTableGathering>>, TError,SuggestTableGatheringMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suggestTableGathering>>,
+        TError,
+        SuggestTableGatheringMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuggestTableGatheringMutationOptions(options), queryClient);
     }
 

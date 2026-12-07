@@ -2501,3 +2501,1047 @@ export const ReportCircleResponse = zod.object({
 })
 
 
+export const getTableHostResponseProfileOneOneOrganizationNameMax = 150;
+
+export const getTableHostResponseProfileOneOneCityMax = 100;
+
+export const getTableHostResponseProfileOneOneVenueNameMin = 3;
+export const getTableHostResponseProfileOneOneVenueNameMax = 150;
+
+export const getTableHostResponseProfileOneOneVenueAddressMin = 10;
+export const getTableHostResponseProfileOneOneVenueAddressMax = 400;
+
+export const getTableHostResponseProfileOneOneArrivalInstructionsMax = 1000;
+
+export const getTableHostResponseProfileOneOneSafeguardsMin = 20;
+export const getTableHostResponseProfileOneOneSafeguardsMax = 1500;
+
+
+
+export const GetTableHostResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(getTableHostResponseProfileOneOneOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(getTableHostResponseProfileOneOneCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(getTableHostResponseProfileOneOneVenueNameMin).max(getTableHostResponseProfileOneOneVenueNameMax),
+  "venueAddress": zod.string().min(getTableHostResponseProfileOneOneVenueAddressMin).max(getTableHostResponseProfileOneOneVenueAddressMax),
+  "arrivalInstructions": zod.string().max(getTableHostResponseProfileOneOneArrivalInstructionsMax),
+  "safeguards": zod.string().min(getTableHostResponseProfileOneOneSafeguardsMin).max(getTableHostResponseProfileOneOneSafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int(),
+  "organizationVerified": zod.boolean(),
+  "expiresOn": zod.string().nullable(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const saveTableHostBodyOrganizationNameMax = 150;
+
+export const saveTableHostBodyCityMax = 100;
+
+export const saveTableHostBodyVenueNameMin = 3;
+export const saveTableHostBodyVenueNameMax = 150;
+
+export const saveTableHostBodyVenueAddressMin = 10;
+export const saveTableHostBodyVenueAddressMax = 400;
+
+export const saveTableHostBodyArrivalInstructionsMax = 1000;
+
+export const saveTableHostBodySafeguardsMin = 20;
+export const saveTableHostBodySafeguardsMax = 1500;
+
+
+
+export const SaveTableHostBody = zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(saveTableHostBodyOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(saveTableHostBodyCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(saveTableHostBodyVenueNameMin).max(saveTableHostBodyVenueNameMax),
+  "venueAddress": zod.string().min(saveTableHostBodyVenueAddressMin).max(saveTableHostBodyVenueAddressMax),
+  "arrivalInstructions": zod.string().max(saveTableHostBodyArrivalInstructionsMax),
+  "safeguards": zod.string().min(saveTableHostBodySafeguardsMin).max(saveTableHostBodySafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+})
+
+export const saveTableHostResponseProfileOneOneOrganizationNameMax = 150;
+
+export const saveTableHostResponseProfileOneOneCityMax = 100;
+
+export const saveTableHostResponseProfileOneOneVenueNameMin = 3;
+export const saveTableHostResponseProfileOneOneVenueNameMax = 150;
+
+export const saveTableHostResponseProfileOneOneVenueAddressMin = 10;
+export const saveTableHostResponseProfileOneOneVenueAddressMax = 400;
+
+export const saveTableHostResponseProfileOneOneArrivalInstructionsMax = 1000;
+
+export const saveTableHostResponseProfileOneOneSafeguardsMin = 20;
+export const saveTableHostResponseProfileOneOneSafeguardsMax = 1500;
+
+
+
+export const SaveTableHostResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(saveTableHostResponseProfileOneOneOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(saveTableHostResponseProfileOneOneCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(saveTableHostResponseProfileOneOneVenueNameMin).max(saveTableHostResponseProfileOneOneVenueNameMax),
+  "venueAddress": zod.string().min(saveTableHostResponseProfileOneOneVenueAddressMin).max(saveTableHostResponseProfileOneOneVenueAddressMax),
+  "arrivalInstructions": zod.string().max(saveTableHostResponseProfileOneOneArrivalInstructionsMax),
+  "safeguards": zod.string().min(saveTableHostResponseProfileOneOneSafeguardsMin).max(saveTableHostResponseProfileOneOneSafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int(),
+  "organizationVerified": zod.boolean(),
+  "expiresOn": zod.string().nullable(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const SubmitTableHostBody = zod.object({
+  "consent": zod.literal(true)
+})
+
+export const submitTableHostResponseProfileOneOneOrganizationNameMax = 150;
+
+export const submitTableHostResponseProfileOneOneCityMax = 100;
+
+export const submitTableHostResponseProfileOneOneVenueNameMin = 3;
+export const submitTableHostResponseProfileOneOneVenueNameMax = 150;
+
+export const submitTableHostResponseProfileOneOneVenueAddressMin = 10;
+export const submitTableHostResponseProfileOneOneVenueAddressMax = 400;
+
+export const submitTableHostResponseProfileOneOneArrivalInstructionsMax = 1000;
+
+export const submitTableHostResponseProfileOneOneSafeguardsMin = 20;
+export const submitTableHostResponseProfileOneOneSafeguardsMax = 1500;
+
+
+
+export const SubmitTableHostResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(submitTableHostResponseProfileOneOneOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(submitTableHostResponseProfileOneOneCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(submitTableHostResponseProfileOneOneVenueNameMin).max(submitTableHostResponseProfileOneOneVenueNameMax),
+  "venueAddress": zod.string().min(submitTableHostResponseProfileOneOneVenueAddressMin).max(submitTableHostResponseProfileOneOneVenueAddressMax),
+  "arrivalInstructions": zod.string().max(submitTableHostResponseProfileOneOneArrivalInstructionsMax),
+  "safeguards": zod.string().min(submitTableHostResponseProfileOneOneSafeguardsMin).max(submitTableHostResponseProfileOneOneSafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int(),
+  "organizationVerified": zod.boolean(),
+  "expiresOn": zod.string().nullable(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const getTableHostReviewsResponseProfileOneOrganizationNameMax = 150;
+
+export const getTableHostReviewsResponseProfileOneCityMax = 100;
+
+export const getTableHostReviewsResponseProfileOneVenueNameMin = 3;
+export const getTableHostReviewsResponseProfileOneVenueNameMax = 150;
+
+export const getTableHostReviewsResponseProfileOneVenueAddressMin = 10;
+export const getTableHostReviewsResponseProfileOneVenueAddressMax = 400;
+
+export const getTableHostReviewsResponseProfileOneArrivalInstructionsMax = 1000;
+
+export const getTableHostReviewsResponseProfileOneSafeguardsMin = 20;
+export const getTableHostReviewsResponseProfileOneSafeguardsMax = 1500;
+
+
+
+export const GetTableHostReviewsResponseItem = zod.object({
+  "profile": zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(getTableHostReviewsResponseProfileOneOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(getTableHostReviewsResponseProfileOneCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(getTableHostReviewsResponseProfileOneVenueNameMin).max(getTableHostReviewsResponseProfileOneVenueNameMax),
+  "venueAddress": zod.string().min(getTableHostReviewsResponseProfileOneVenueAddressMin).max(getTableHostReviewsResponseProfileOneVenueAddressMax),
+  "arrivalInstructions": zod.string().max(getTableHostReviewsResponseProfileOneArrivalInstructionsMax),
+  "safeguards": zod.string().min(getTableHostReviewsResponseProfileOneSafeguardsMin).max(getTableHostReviewsResponseProfileOneSafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int(),
+  "organizationVerified": zod.boolean(),
+  "expiresOn": zod.string().nullable(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),
+  "applicantName": zod.string(),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "status": zod.string(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+export const GetTableHostReviewsResponse = zod.array(GetTableHostReviewsResponseItem)
+
+
+
+
+
+export const ReviewTableHostParams = zod.object({
+  "hostId": zod.coerce.number().int().min(1)
+})
+
+
+export const reviewTableHostBodyNotesMin = 10;
+export const reviewTableHostBodyNotesMax = 1500;
+
+
+
+export const ReviewTableHostBody = zod.object({
+  "status": zod.enum(['Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int().min(1),
+  "notes": zod.string().min(reviewTableHostBodyNotesMin).max(reviewTableHostBodyNotesMax),
+  "expiresOn": zod.string().nullable(),
+  "identityChecked": zod.boolean(),
+  "venueChecked": zod.boolean(),
+  "safeguardingChecked": zod.boolean(),
+  "organizationVerified": zod.boolean(),
+  "consent": zod.literal(true)
+})
+
+export const reviewTableHostResponseProfileOneOrganizationNameMax = 150;
+
+export const reviewTableHostResponseProfileOneCityMax = 100;
+
+export const reviewTableHostResponseProfileOneVenueNameMin = 3;
+export const reviewTableHostResponseProfileOneVenueNameMax = 150;
+
+export const reviewTableHostResponseProfileOneVenueAddressMin = 10;
+export const reviewTableHostResponseProfileOneVenueAddressMax = 400;
+
+export const reviewTableHostResponseProfileOneArrivalInstructionsMax = 1000;
+
+export const reviewTableHostResponseProfileOneSafeguardsMin = 20;
+export const reviewTableHostResponseProfileOneSafeguardsMax = 1500;
+
+
+
+export const ReviewTableHostResponse = zod.object({
+  "profile": zod.object({
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "organizationName": zod.string().max(reviewTableHostResponseProfileOneOrganizationNameMax),
+  "publicOrganizationConsent": zod.boolean(),
+  "city": zod.string().min(1).max(reviewTableHostResponseProfileOneCityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "venueName": zod.string().min(reviewTableHostResponseProfileOneVenueNameMin).max(reviewTableHostResponseProfileOneVenueNameMax),
+  "venueAddress": zod.string().min(reviewTableHostResponseProfileOneVenueAddressMin).max(reviewTableHostResponseProfileOneVenueAddressMax),
+  "arrivalInstructions": zod.string().max(reviewTableHostResponseProfileOneArrivalInstructionsMax),
+  "safeguards": zod.string().min(reviewTableHostResponseProfileOneSafeguardsMin).max(reviewTableHostResponseProfileOneSafeguardsMax),
+  "consent": zod.literal(true),
+  "acknowledgeCancellation": zod.boolean().optional()
+}).and(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int(),
+  "organizationVerified": zod.boolean(),
+  "expiresOn": zod.string().nullable(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),
+  "applicantName": zod.string(),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "status": zod.string(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const getTableGatheringsQueryMinSeatsMax = 200;
+
+
+
+export const GetTableGatheringsQueryParams = zod.object({
+  "city": zod.coerce.string().optional(),
+  "day": zod.coerce.string().optional(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']).optional(),
+  "minSeats": zod.coerce.number().int().min(1).max(getTableGatheringsQueryMinSeatsMax).optional(),
+  "dietary": zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified']).optional(),
+  "accessibility": zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified']).optional()
+})
+
+export const GetTableGatheringsResponseItem = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+})
+export const GetTableGatheringsResponse = zod.array(GetTableGatheringsResponseItem)
+
+
+export const createTableGatheringBodyTitleMin = 3;
+export const createTableGatheringBodyTitleMax = 120;
+
+export const createTableGatheringBodyDescriptionMin = 20;
+export const createTableGatheringBodyDescriptionMax = 1500;
+
+export const createTableGatheringBodyCityMax = 100;
+
+export const createTableGatheringBodyCapacityMax = 200;
+
+export const createTableGatheringBodyDietaryMax = 6;
+
+export const createTableGatheringBodyAccessibilityMax = 6;
+
+export const createTableGatheringBodyAccessibilityInfoMax = 500;
+
+export const createTableGatheringBodyEligibilityMax = 500;
+
+
+
+export const CreateTableGatheringBody = zod.object({
+  "title": zod.string().min(createTableGatheringBodyTitleMin).max(createTableGatheringBodyTitleMax),
+  "description": zod.string().min(createTableGatheringBodyDescriptionMin).max(createTableGatheringBodyDescriptionMax),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string().min(1).max(createTableGatheringBodyCityMax),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "capacity": zod.int().min(1).max(createTableGatheringBodyCapacityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])).min(1).max(createTableGatheringBodyDietaryMax),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])).min(1).max(createTableGatheringBodyAccessibilityMax),
+  "accessibilityInfo": zod.string().max(createTableGatheringBodyAccessibilityInfoMax),
+  "eligibility": zod.string().max(createTableGatheringBodyEligibilityMax),
+  "deadlineLocal": zod.string(),
+  "publish": zod.boolean(),
+  "cancelExisting": zod.boolean().optional(),
+  "consent": zod.literal(true)
+})
+
+export const CreateTableGatheringResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}).and(zod.object({
+  "myAttendance": zod.union([zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),zod.null()]),
+  "attendance": zod.array(zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+}))
+
+
+export const GetMyTableResponse = zod.object({
+  "hosting": zod.array(zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+})),
+  "reservations": zod.array(zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}))
+})
+
+
+
+
+
+export const GetTableGatheringParams = zod.object({
+  "gatheringId": zod.coerce.number().int().min(1)
+})
+
+export const GetTableGatheringResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}).and(zod.object({
+  "myAttendance": zod.union([zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),zod.null()]),
+  "attendance": zod.array(zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+}))
+
+
+
+
+
+export const UpdateTableGatheringParams = zod.object({
+  "gatheringId": zod.coerce.number().int().min(1)
+})
+
+export const updateTableGatheringBodyTitleMin = 3;
+export const updateTableGatheringBodyTitleMax = 120;
+
+export const updateTableGatheringBodyDescriptionMin = 20;
+export const updateTableGatheringBodyDescriptionMax = 1500;
+
+export const updateTableGatheringBodyCityMax = 100;
+
+export const updateTableGatheringBodyCapacityMax = 200;
+
+export const updateTableGatheringBodyDietaryMax = 6;
+
+export const updateTableGatheringBodyAccessibilityMax = 6;
+
+export const updateTableGatheringBodyAccessibilityInfoMax = 500;
+
+export const updateTableGatheringBodyEligibilityMax = 500;
+
+
+
+export const UpdateTableGatheringBody = zod.object({
+  "title": zod.string().min(updateTableGatheringBodyTitleMin).max(updateTableGatheringBodyTitleMax),
+  "description": zod.string().min(updateTableGatheringBodyDescriptionMin).max(updateTableGatheringBodyDescriptionMax),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string().min(1).max(updateTableGatheringBodyCityMax),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "capacity": zod.int().min(1).max(updateTableGatheringBodyCapacityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])).min(1).max(updateTableGatheringBodyDietaryMax),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])).min(1).max(updateTableGatheringBodyAccessibilityMax),
+  "accessibilityInfo": zod.string().max(updateTableGatheringBodyAccessibilityInfoMax),
+  "eligibility": zod.string().max(updateTableGatheringBodyEligibilityMax),
+  "deadlineLocal": zod.string(),
+  "publish": zod.boolean(),
+  "cancelExisting": zod.boolean().optional(),
+  "consent": zod.literal(true)
+})
+
+export const UpdateTableGatheringResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}).and(zod.object({
+  "myAttendance": zod.union([zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),zod.null()]),
+  "attendance": zod.array(zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+}))
+
+
+
+
+
+export const CancelTableGatheringParams = zod.object({
+  "gatheringId": zod.coerce.number().int().min(1)
+})
+
+export const CancelTableGatheringBody = zod.object({
+  "consent": zod.literal(true)
+})
+
+export const CancelTableGatheringResponse = zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}).and(zod.object({
+  "myAttendance": zod.union([zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),zod.null()]),
+  "attendance": zod.array(zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+}))
+
+
+
+
+
+export const RequestTableSeatParams = zod.object({
+  "gatheringId": zod.coerce.number().int().min(1)
+})
+
+export const RequestTableSeatBody = zod.object({
+  "consent": zod.literal(true),
+  "adultConfirmed": zod.literal(true),
+  "eligibilityConfirmed": zod.literal(true)
+})
+
+export const RequestTableSeatResponse = zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})
+
+
+
+
+
+export const GetTableThreadParams = zod.object({
+  "attendanceId": zod.coerce.number().int().min(1)
+})
+
+export const GetTableThreadResponse = zod.object({
+  "attendance": zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),
+  "gathering": zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+})
+
+
+
+
+
+export const ActTableAttendanceParams = zod.object({
+  "attendanceId": zod.coerce.number().int().min(1)
+})
+
+export const ActTableAttendanceBody = zod.object({
+  "action": zod.enum(['confirm', 'decline', 'cancel', 'attended']),
+  "consent": zod.literal(true)
+})
+
+export const ActTableAttendanceResponse = zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+})
+
+
+
+
+
+export const SendTableMessageParams = zod.object({
+  "attendanceId": zod.coerce.number().int().min(1)
+})
+
+export const sendTableMessageBodyBodyMax = 1500;
+
+
+
+export const SendTableMessageBody = zod.object({
+  "body": zod.string().min(1).max(sendTableMessageBodyBodyMax),
+  "consent": zod.literal(true)
+})
+
+export const SendTableMessageResponse = zod.object({
+  "attendance": zod.object({
+  "id": zod.int(),
+  "gatheringId": zod.int(),
+  "gatheringTitle": zod.string(),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "status": zod.enum(['Requested', 'Confirmed', 'Declined', 'Cancelled', 'Attended']),
+  "isHost": zod.boolean(),
+  "guestName": zod.string().nullable(),
+  "createdAt": zod.string(),
+  "closedReason": zod.string()
+}),
+  "gathering": zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "venueName": zod.string().nullable(),
+  "venueAddress": zod.string().nullable(),
+  "arrivalInstructions": zod.string().nullable(),
+  "hostName": zod.string().nullable()
+})
+
+
+export const GetTableSuggestionsResponseItem = zod.object({
+  "id": zod.int(),
+  "circleId": zod.int(),
+  "circleName": zod.string(),
+  "gathering": zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),
+  "isBeneficiary": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const GetTableSuggestionsResponse = zod.array(GetTableSuggestionsResponseItem)
+
+
+
+
+
+export const SuggestTableGatheringParams = zod.object({
+  "circleId": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const SuggestTableGatheringBody = zod.object({
+  "gatheringId": zod.int().min(1),
+  "consent": zod.literal(true)
+})
+
+export const SuggestTableGatheringResponse = zod.object({
+  "id": zod.int(),
+  "circleId": zod.int(),
+  "circleName": zod.string(),
+  "gathering": zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),
+  "isBeneficiary": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+

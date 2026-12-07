@@ -31,6 +31,15 @@ import CircleJoinPage from '@/pages/circle-join';
 import CircleDemosPage from '@/pages/circle-demos';
 import CircleDetailPage from '@/pages/circle-detail';
 import './professionals.css';
+import './table.css';
+import TableBrowsePage from '@/pages/table/browse';
+import TableMinePage from '@/pages/table/mine';
+import TableHostPage from '@/pages/table/host';
+import TableHostReviewsPage from '@/pages/table/host-reviews';
+import { TableNewPage, TableEditPage } from '@/pages/table/gathering-form-pages';
+import TableDetailPage from '@/pages/table/gathering-detail';
+import TableAttendancePage from '@/pages/table/attendance';
+import TableDemosPage from '@/pages/table/demos';
 import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
@@ -469,6 +478,15 @@ function Router() {
         <Route path="/professionals/contribute" component={ProfessionalContributePage} />
         <Route path="/professionals/reviews" component={ProfessionalReviewsPage} />
         <Route path="/professionals/demos" component={ProfessionalDemosPage} />
+        <Route path="/table" component={TableBrowsePage} />
+        <Route path="/table/mine" component={TableMinePage} />
+        <Route path="/table/host" component={TableHostPage} />
+        <Route path="/table/host-reviews" component={TableHostReviewsPage} />
+        <Route path="/table/new" component={TableNewPage} />
+        <Route path="/table/demos" component={TableDemosPage} />
+        <Route path="/table/attendance/:id" component={TableAttendancePage} />
+        <Route path="/table/:id/edit" component={TableEditPage} />
+        <Route path="/table/:id" component={TableDetailPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

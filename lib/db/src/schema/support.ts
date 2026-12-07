@@ -19,6 +19,7 @@ export const supportListingsTable = pgTable("support_listings", {
   professionalExpiresOn: date("professional_expires_on", { mode: "string" }),
   professionalArrangements: boolean("professional_arrangements").notNull().default(false),
   pledgeAccepting: boolean("pledge_accepting").notNull().default(true),
+  communityTable: boolean("community_table").notNull().default(false),
   unit: text("unit"),
   eligibility: text("eligibility").notNull().default(""),
   contributorType: text("contributor_type"),

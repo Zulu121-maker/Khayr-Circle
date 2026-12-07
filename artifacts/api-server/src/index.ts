@@ -3,6 +3,7 @@ import { logger } from "./lib/logger";
 import { startPledgeRenewal } from "./lib/pledges/renewal";
 import { startCareRenewal } from "./lib/circles/renewal";
 import { startProfessionalMaintenance } from "./lib/professionals/operations";
+import { startTableMaintenance } from "./lib/table/maintenance";
 
 const rawPort = process.env["PORT"];
 
@@ -28,4 +29,5 @@ app.listen(port, (err) => {
   startPledgeRenewal();
   startCareRenewal();
   startProfessionalMaintenance();
+  startTableMaintenance();
 });

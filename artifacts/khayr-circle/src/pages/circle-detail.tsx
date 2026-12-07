@@ -345,6 +345,7 @@ function Body({ id }: { id: number }) {
         <div><span className="kcc-role">{c.role}{c.isBeneficiary && c.role !== 'Beneficiary' ? ' · Beneficiary' : ''} · {c.city}</span><h1 className="serif" data-testid="text-circle-name">{c.name || 'Private Care Circle'}</h1><p>{c.canCoordinate ? 'Organise tasks, approve volunteers and keep an eye on what is still unfilled.' : c.isBeneficiary ? 'You decide who takes part, and you can withdraw consent at any time.' : 'Thank you for helping. You see only what your tasks need.'}</p></div>
         <CirclePill status={c.status} />
       </header>
+      {c.canCoordinate && c.status === 'Active' && c.consentActive && <p className="kc-help" style={{ margin: '0 0 14px' }} data-testid="text-table-suggest-note"><Info size={13} /> Coordinators can privately suggest a <Link href="/table" className="kc-text-link" data-testid="link-circle-table">Community Table</Link> gathering from its page. The beneficiary decides alone whether to request a seat; nothing is booked, the host learns nothing about this circle, and you will not see their attendance or the venue.</p>}
       <div className="kcc-tabs" role="tablist">{TABS.map((t) => <button key={t.key} role="tab" aria-selected={tab === t.key} className={`kcc-tab${tab === t.key ? ' is-on' : ''}`} onClick={() => setTab(t.key)} data-testid={`tab-${t.key}`}>{t.label}{t.n ? <small>{t.n}</small> : null}</button>)}</div>
       {tab === 'overview' && <Overview c={c} go={setTab} />}
       {tab === 'tasks' && <div className="kcc-stack">

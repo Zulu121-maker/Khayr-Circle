@@ -160,7 +160,7 @@ export async function sendMessage(actor: Member, id: number, body: string) {
 }
 export async function supportActivity(actor: Member) {
   await refreshPledgePeriods();
-  const listings = await db.select().from(supportListingsTable).where(eq(supportListingsTable.ownerId, actor.id)).orderBy(desc(supportListingsTable.createdAt));
+  const listings = await db.select().from(supportListingsTable).where(and(eq(supportListingsTable.ownerId, actor.id), eq(supportListingsTable.communityTable, false))).orderBy(desc(supportListingsTable.createdAt));
   const matches = await db.select().from(supportMatchesTable).where(or(
     eq(supportMatchesTable.ownerId, actor.id), eq(supportMatchesTable.initiatorId, actor.id),
   )).orderBy(desc(supportMatchesTable.updatedAt));

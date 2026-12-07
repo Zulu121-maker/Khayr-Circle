@@ -4,3 +4,4 @@
 - [Care coordination decisions](care-coordination-decisions.md) — recurring care needs fresh assignments; free-form timeframes require conservative daily conflict protection.
 - [Preview DOM ownership](preview-dom-ownership.md) — external browser tooling may re-parent native selects; inspect actual DOM parents before blaming React versions.
 - [Professional giving safeguards](professional-giving-safeguards.md) — manual credential review authorizes external connections, not on-platform advice or disclosure of professional identity.
+- [Community Table pilot boundaries](community-table-pilot.md) — approved public venues, adult-only seats and private suggestions; host attendance is not fabricated guest fulfilment.

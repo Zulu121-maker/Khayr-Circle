@@ -18,6 +18,7 @@ export async function createListing(actor: Member, input: SupportInput) {
 }
 export async function getListing(actor: Member, id: number) {
   const row = await listingById(db, id);
+  ensure(!row.communityTable, 404, "Use Community Table for this gathering.");
   // Withdrawn/consumed listings are only available to their owner or past match participants.
   if (!isAvailable(row) && row.ownerId !== actor.id) {
     const [participation] = await db.select({ id: supportMatchesTable.id }).from(supportMatchesTable).where(and(
@@ -32,6 +33,7 @@ export async function updateListing(actor: Member, id: number, input: SupportInp
   return supportWrite(async (tx) => {
     const row = await listingById(tx, id);
     ensure(row.ownerId === actor.id, 404, "Listing not found.");
+    ensure(!row.communityTable, 409, "Manage gatherings in Community Table.");
     ensure(!row.professionalProfileId || input.professionalContribution === true, 400, "A professional contribution cannot discard its verification safeguards.");
     ensure(!input.professionalContribution || input.kind === "Offer", 400, "Professional profiles authorize offers only.");
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}`, input.city);
@@ -50,6 +52,7 @@ export async function withdrawListing(actor: Member, id: number) {
   return supportWrite(async (tx) => {
     const listing = await listingById(tx, id);
     ensure(listing.ownerId === actor.id, 404, "Listing not found.");
+    ensure(!listing.communityTable, 409, "Cancel gatherings in Community Table so participants are notified.");
     ensure(!listing.pledgeId, 409, "Pause or discontinue the pledge to stop new interest. Existing matches must be managed explicitly, not silently withdrawn.");
     ensure(listing.status !== "Cancelled" && listing.status !== "Fulfilled", 409, "This listing is already closed.");
     const matches = await tx.select().from(supportMatchesTable).where(or(

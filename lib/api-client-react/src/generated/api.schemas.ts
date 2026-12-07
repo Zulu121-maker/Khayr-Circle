@@ -921,6 +921,356 @@ export interface ProfessionalReviewRecord {
   history: ProfessionalAudit[];
 }
 
+export interface TableConsent {
+  consent: true;
+}
+
+export type TableHostType = typeof TableHostType[keyof typeof TableHostType];
+
+
+export const TableHostType = {
+  Individual: 'Individual',
+  Restaurant: 'Restaurant',
+  Mosque: 'Mosque',
+  Community_organization: 'Community organization',
+} as const;
+
+export type TableVenueType = typeof TableVenueType[keyof typeof TableVenueType];
+
+
+export const TableVenueType = {
+  Public_community_venue: 'Public community venue',
+  Restaurant: 'Restaurant',
+  Mosque: 'Mosque',
+  Organizational_venue: 'Organizational venue',
+  Public_park: 'Public park',
+} as const;
+
+export type TableHostStatus = typeof TableHostStatus[keyof typeof TableHostStatus];
+
+
+export const TableHostStatus = {
+  Not_submitted: 'Not submitted',
+  Pending_review: 'Pending review',
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export interface TableHostInput {
+  hostType: TableHostType;
+  /** @maxLength 150 */
+  organizationName: string;
+  publicOrganizationConsent: boolean;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  venueType: TableVenueType;
+  /**
+     * @minLength 3
+     * @maxLength 150
+     */
+  venueName: string;
+  /**
+     * @minLength 10
+     * @maxLength 400
+     */
+  venueAddress: string;
+  /** @maxLength 1000 */
+  arrivalInstructions: string;
+  /**
+     * @minLength 20
+     * @maxLength 1500
+     */
+  safeguards: string;
+  consent: true;
+  acknowledgeCancellation?: boolean;
+}
+
+export type TableHostProfile = TableHostInput & ({
+  id: number;
+  status: TableHostStatus;
+  version: number;
+  organizationVerified: boolean;
+  /** @nullable */
+  expiresOn: string | null;
+  eligible: boolean;
+  updatedAt: string;
+});
+
+export interface TableHostAccount {
+  profile: TableHostProfile | null;
+  isReviewer: boolean;
+}
+
+export type TableHostDecisionStatus = typeof TableHostDecisionStatus[keyof typeof TableHostDecisionStatus];
+
+
+export const TableHostDecisionStatus = {
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export interface TableHostDecision {
+  status: TableHostDecisionStatus;
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  notes: string;
+  /** @nullable */
+  expiresOn: string | null;
+  identityChecked: boolean;
+  venueChecked: boolean;
+  safeguardingChecked: boolean;
+  organizationVerified: boolean;
+  consent: true;
+}
+
+export interface TableHostReview {
+  profile: TableHostProfile;
+  applicantName: string;
+  isOwn: boolean;
+  history: ProfessionalAudit[];
+}
+
+export type TableGatheringType = typeof TableGatheringType[keyof typeof TableGatheringType];
+
+
+export const TableGatheringType = {
+  Ramadan_iftar: 'Ramadan iftar',
+  Community_dinner: 'Community dinner',
+  Shared_breakfast: 'Shared breakfast',
+  Shared_lunch: 'Shared lunch',
+  Eid_gathering: 'Eid gathering',
+  Newcomer_welcome_meal: 'Newcomer welcome meal',
+  Student_gathering: 'Student gathering',
+  Community_companionship: 'Community companionship',
+} as const;
+
+export type TableDietary = typeof TableDietary[keyof typeof TableDietary];
+
+
+export const TableDietary = {
+  Halal: 'Halal',
+  Vegetarian: 'Vegetarian',
+  Vegan: 'Vegan',
+  'Gluten-free_options': 'Gluten-free options',
+  'Nut-aware_options': 'Nut-aware options',
+  Not_specified: 'Not specified',
+} as const;
+
+export type TableAccessibility = typeof TableAccessibility[keyof typeof TableAccessibility];
+
+
+export const TableAccessibility = {
+  'Step-free_entry': 'Step-free entry',
+  Accessible_washroom: 'Accessible washroom',
+  Seating_available: 'Seating available',
+  Quiet_space: 'Quiet space',
+  Contact_host_about_access: 'Contact host about access',
+  Not_specified: 'Not specified',
+} as const;
+
+export interface TableGatheringInput {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 20
+     * @maxLength 1500
+     */
+  description: string;
+  type: TableGatheringType;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  /**
+     * @minimum 1
+     * @maximum 200
+     */
+  capacity: number;
+  venueType: TableVenueType;
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  dietary: TableDietary[];
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  accessibility: TableAccessibility[];
+  /** @maxLength 500 */
+  accessibilityInfo: string;
+  /** @maxLength 500 */
+  eligibility: string;
+  deadlineLocal: string;
+  publish: boolean;
+  cancelExisting?: boolean;
+  consent: true;
+}
+
+export type TableGatheringStatus = typeof TableGatheringStatus[keyof typeof TableGatheringStatus];
+
+
+export const TableGatheringStatus = {
+  Draft: 'Draft',
+  Published: 'Published',
+  Cancelled: 'Cancelled',
+  Ended: 'Ended',
+} as const;
+
+export interface TableGathering {
+  id: number;
+  listingId: number;
+  title: string;
+  description: string;
+  type: TableGatheringType;
+  city: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  startsAt: string;
+  endsAt: string;
+  deadline: string;
+  deadlineLocal: string;
+  timeZone: string;
+  capacity: number;
+  reservedSeats: number;
+  attendedSeats: number;
+  availableSeats: number;
+  venueType: TableVenueType;
+  dietary: TableDietary[];
+  accessibility: TableAccessibility[];
+  accessibilityInfo: string;
+  eligibility: string;
+  hostType: TableHostType;
+  hostApproval: TableHostStatus;
+  organizationVerified: boolean;
+  hostLabel: string;
+  isMine: boolean;
+  status: TableGatheringStatus;
+  bookable: boolean;
+}
+
+export type TableAttendanceStatus = typeof TableAttendanceStatus[keyof typeof TableAttendanceStatus];
+
+
+export const TableAttendanceStatus = {
+  Requested: 'Requested',
+  Confirmed: 'Confirmed',
+  Declined: 'Declined',
+  Cancelled: 'Cancelled',
+  Attended: 'Attended',
+} as const;
+
+export interface TableAttendance {
+  id: number;
+  gatheringId: number;
+  gatheringTitle: string;
+  city: string;
+  day: string;
+  startTime: string;
+  status: TableAttendanceStatus;
+  isHost: boolean;
+  /** @nullable */
+  guestName: string | null;
+  createdAt: string;
+  closedReason: string;
+}
+
+export type TableGatheringDetail = TableGathering & ({
+  myAttendance: TableAttendance | null;
+  attendance: TableAttendance[];
+  /** @nullable */
+  venueName: string | null;
+  /** @nullable */
+  venueAddress: string | null;
+  /** @nullable */
+  arrivalInstructions: string | null;
+  /** @nullable */
+  hostName: string | null;
+});
+
+export interface TableSeatInput {
+  consent: true;
+  adultConfirmed: true;
+  eligibilityConfirmed: true;
+}
+
+export type TableAttendanceActionAction = typeof TableAttendanceActionAction[keyof typeof TableAttendanceActionAction];
+
+
+export const TableAttendanceActionAction = {
+  confirm: 'confirm',
+  decline: 'decline',
+  cancel: 'cancel',
+  attended: 'attended',
+} as const;
+
+export interface TableAttendanceAction {
+  action: TableAttendanceActionAction;
+  consent: true;
+}
+
+export interface TableMessageInput {
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  body: string;
+  consent: true;
+}
+
+export interface TableThread {
+  attendance: TableAttendance;
+  gathering: TableGathering;
+  messages: SupportMessage[];
+  /** @nullable */
+  venueName: string | null;
+  /** @nullable */
+  venueAddress: string | null;
+  /** @nullable */
+  arrivalInstructions: string | null;
+  /** @nullable */
+  hostName: string | null;
+}
+
+export interface MyTable {
+  hosting: TableGathering[];
+  reservations: TableAttendance[];
+}
+
+export interface TableSuggestionInput {
+  /** @minimum 1 */
+  gatheringId: number;
+  consent: true;
+}
+
+export interface TableSuggestion {
+  id: number;
+  circleId: number;
+  circleName: string;
+  gathering: TableGathering;
+  isBeneficiary: boolean;
+  createdAt: string;
+}
+
 export type ExploreSupportParams = {
 kind?: ExploreSupportKind;
 category?: string;
@@ -950,4 +1300,17 @@ export type ExploreSupportProfessionalOnly = typeof ExploreSupportProfessionalOn
 export const ExploreSupportProfessionalOnly = {
   true: 'true',
 } as const;
+
+export type GetTableGatheringsParams = {
+city?: string;
+day?: string;
+type?: TableGatheringType;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+minSeats?: number;
+dietary?: TableDietary;
+accessibility?: TableAccessibility;
+};
 
