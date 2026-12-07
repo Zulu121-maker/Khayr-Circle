@@ -125,3 +125,776 @@ export const GetMemberDashboardResponse = zod.object({
 })
 
 
+export const exploreSupportQueryCityMax = 100;
+
+
+
+
+export const ExploreSupportQueryParams = zod.object({
+  "kind": zod.enum(['Offer', 'Request']).optional(),
+  "category": zod.coerce.string().optional(),
+  "city": zod.coerce.string().max(exploreSupportQueryCityMax).optional(),
+  "forListingId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ExploreSupportResponseItem = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})
+export const ExploreSupportResponse = zod.array(ExploreSupportResponseItem)
+
+
+export const createSupportBodyTitleMin = 3;
+export const createSupportBodyTitleMax = 100;
+
+export const createSupportBodyDescriptionMin = 10;
+export const createSupportBodyDescriptionMax = 1200;
+
+export const createSupportBodyCityMax = 100;
+
+export const createSupportBodyQuantityMax = 10000;
+
+export const createSupportBodyAvailabilityMin = 3;
+export const createSupportBodyAvailabilityMax = 300;
+
+export const createSupportBodyAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CreateSupportBody = zod.object({
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string().min(createSupportBodyTitleMin).max(createSupportBodyTitleMax),
+  "description": zod.string().min(createSupportBodyDescriptionMin).max(createSupportBodyDescriptionMax),
+  "city": zod.string().min(1).max(createSupportBodyCityMax),
+  "quantity": zod.int().min(1).max(createSupportBodyQuantityMax),
+  "availability": zod.string().min(createSupportBodyAvailabilityMin).max(createSupportBodyAvailabilityMax),
+  "availableFrom": zod.string().regex(createSupportBodyAvailableFromRegExp),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "communityConsent": zod.literal(true)
+})
+
+export const CreateSupportResponse = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})
+
+
+
+
+
+export const GetSupportParams = zod.object({
+  "listingId": zod.coerce.number().int().min(1)
+})
+
+export const GetSupportResponse = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})
+
+
+
+
+
+export const UpdateSupportParams = zod.object({
+  "listingId": zod.coerce.number().int().min(1)
+})
+
+export const updateSupportBodyTitleMin = 3;
+export const updateSupportBodyTitleMax = 100;
+
+export const updateSupportBodyDescriptionMin = 10;
+export const updateSupportBodyDescriptionMax = 1200;
+
+export const updateSupportBodyCityMax = 100;
+
+export const updateSupportBodyQuantityMax = 10000;
+
+export const updateSupportBodyAvailabilityMin = 3;
+export const updateSupportBodyAvailabilityMax = 300;
+
+export const updateSupportBodyAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const UpdateSupportBody = zod.object({
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string().min(updateSupportBodyTitleMin).max(updateSupportBodyTitleMax),
+  "description": zod.string().min(updateSupportBodyDescriptionMin).max(updateSupportBodyDescriptionMax),
+  "city": zod.string().min(1).max(updateSupportBodyCityMax),
+  "quantity": zod.int().min(1).max(updateSupportBodyQuantityMax),
+  "availability": zod.string().min(updateSupportBodyAvailabilityMin).max(updateSupportBodyAvailabilityMax),
+  "availableFrom": zod.string().regex(updateSupportBodyAvailableFromRegExp),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "communityConsent": zod.literal(true)
+})
+
+export const UpdateSupportResponse = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})
+
+
+
+
+
+export const WithdrawSupportParams = zod.object({
+  "listingId": zod.coerce.number().int().min(1)
+})
+
+export const WithdrawSupportResponse = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})
+
+
+
+
+
+export const ExpressSupportInterestParams = zod.object({
+  "listingId": zod.coerce.number().int().min(1)
+})
+
+export const expressSupportInterestBodyQuantityMax = 10000;
+
+
+
+
+export const ExpressSupportInterestBody = zod.object({
+  "quantity": zod.int().min(1).max(expressSupportInterestBodyQuantityMax),
+  "sourceListingId": zod.int().min(1).nullable(),
+  "consent": zod.literal(true)
+})
+
+export const expressSupportInterestResponsePlanOneNotesMax = 1000;
+
+
+
+export const ExpressSupportInterestResponse = zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(expressSupportInterestResponsePlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const ReportSupportParams = zod.object({
+  "listingId": zod.coerce.number().int().min(1)
+})
+
+export const reportSupportBodyDetailsMax = 500;
+
+
+
+export const ReportSupportBody = zod.object({
+  "reason": zod.enum(['Privacy concern', 'Money or prohibited items', 'Unsafe or inappropriate', 'Misleading listing', 'Other']),
+  "details": zod.string().max(reportSupportBodyDetailsMax)
+})
+
+export const ReportSupportResponse = zod.object({
+  "message": zod.string()
+})
+
+
+export const getSupportActivityResponseMatchesItemPlanOneNotesMax = 1000;
+
+
+
+export const GetSupportActivityResponse = zod.object({
+  "offers": zod.array(zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})),
+  "requests": zod.array(zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+})),
+  "matches": zod.array(zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(getSupportActivityResponseMatchesItemPlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})),
+  "fulfilledCount": zod.int()
+})
+
+
+
+
+
+export const GetSupportMatchParams = zod.object({
+  "matchId": zod.coerce.number().int().min(1)
+})
+
+export const getSupportMatchResponsePlanOneNotesMax = 1000;
+
+
+
+export const GetSupportMatchResponse = zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(getSupportMatchResponsePlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const ActOnSupportMatchParams = zod.object({
+  "matchId": zod.coerce.number().int().min(1)
+})
+
+export const ActOnSupportMatchBody = zod.object({
+  "action": zod.enum(['accept', 'cancel', 'agree_plan', 'fulfil']),
+  "consent": zod.literal(true)
+})
+
+export const actOnSupportMatchResponsePlanOneNotesMax = 1000;
+
+
+
+export const ActOnSupportMatchResponse = zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(actOnSupportMatchResponsePlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const SaveSupportPlanParams = zod.object({
+  "matchId": zod.coerce.number().int().min(1)
+})
+
+export const saveSupportPlanBodyNotesMax = 1000;
+
+
+
+export const SaveSupportPlanBody = zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(saveSupportPlanBodyNotesMax)
+})
+
+export const saveSupportPlanResponsePlanOneNotesMax = 1000;
+
+
+
+export const SaveSupportPlanResponse = zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(saveSupportPlanResponsePlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const SendSupportMessageParams = zod.object({
+  "matchId": zod.coerce.number().int().min(1)
+})
+
+export const sendSupportMessageBodyBodyMax = 1000;
+
+
+
+export const SendSupportMessageBody = zod.object({
+  "body": zod.string().min(1).max(sendSupportMessageBodyBodyMax)
+})
+
+export const sendSupportMessageResponsePlanOneNotesMax = 1000;
+
+
+
+export const SendSupportMessageResponse = zod.object({
+  "id": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "quantity": zod.int(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),
+  "sourceListing": zod.union([zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string()
+}),zod.null()]),
+  "isInitiator": zod.boolean(),
+  "isProvider": zod.boolean(),
+  "canAccept": zod.boolean(),
+  "plan": zod.union([zod.object({
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "scheduledFor": zod.coerce.date(),
+  "notes": zod.string().max(sendSupportMessageResponsePlanOneNotesMax)
+}),zod.null()]),
+  "planAgreedByYou": zod.boolean(),
+  "planAgreedByOther": zod.boolean(),
+  "fulfilledByYou": zod.boolean(),
+  "fulfilledByOther": zod.boolean(),
+  "messages": zod.array(zod.object({
+  "id": zod.int(),
+  "body": zod.string(),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const GetSupportDemonstrationsResponseItem = zod.object({
+  "id": zod.string(),
+  "scenario": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "city": zod.string(),
+  "offerTitle": zod.string(),
+  "requestTitle": zod.string(),
+  "availability": zod.string(),
+  "quantity": zod.int(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "matchReason": zod.string()
+})
+export const GetSupportDemonstrationsResponse = zod.array(GetSupportDemonstrationsResponseItem)
+
+

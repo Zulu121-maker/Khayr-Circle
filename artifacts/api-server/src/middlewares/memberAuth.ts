@@ -53,7 +53,7 @@ export const onboardingRequired: RequestHandler = (_req, res, next) => {
 };
 
 // Same-origin cookies authenticate the browser; reject cross-site writes as well.
-export const sameOriginWrite: RequestHandler = (req, res, next) => {
+export const sameOriginRequest: RequestHandler = (req, res, next) => {
   const origin = req.get("origin");
   let foreignOrigin = false;
   if (origin) {
@@ -67,9 +67,15 @@ export const sameOriginWrite: RequestHandler = (req, res, next) => {
     res.status(403).json({ error: "Cross-site requests are not allowed.", code: "ORIGIN_REJECTED" });
     return;
   }
-  if (!req.is("application/json")) {
-    res.status(415).json({ error: "A JSON request body is required." });
-    return;
-  }
   next();
+};
+
+export const sameOriginWrite: RequestHandler = (req, res, next) => {
+  sameOriginRequest(req, res, () => {
+    if (!req.is("application/json")) {
+      res.status(415).json({ error: "A JSON request body is required." });
+      return;
+    }
+    next();
+  });
 };

@@ -8,7 +8,8 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:member-validation": "node --test tests/member-validation.test.mjs"
+    "test:member-validation": "node --test tests/member-validation.test.mjs",
+    "test:support": "node tests/run-support-tests.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

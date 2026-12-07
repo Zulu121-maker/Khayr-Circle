@@ -1,13 +1,13 @@
 import { Link, Redirect } from 'wouter';
 import { ArrowUpRight, Bell, CalendarHeart, HandHeart, HeartHandshake, History, RefreshCw, Settings, UsersRound, Utensils } from 'lucide-react';
-import { getGetMemberDashboardQueryKey, useGetMemberDashboard, type Member } from '@workspace/api-client-react';
+import { getGetMemberDashboardQueryKey, getGetSupportActivityQueryKey, useGetMemberDashboard, useGetSupportActivity, type Member } from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { errorCode, errorMessage, errorStatus, firstName, formatDate } from '@/lib/member';
 
 const MODULES = [
-  { key: 'give', title: 'Give support', Icon: HandHeart, copy: 'Offer food, time, expertise, resources, rides or know-how, quietly and on your terms.', wide: true },
-  { key: 'request', title: 'Request support', Icon: HeartHandshake, copy: 'Describe practical support in your own words, privately and with dignity.', wide: true },
+  { key: 'give', href: '/support/new/offer', title: 'Give support', Icon: HandHeart, copy: 'Offer food, time, expertise, resources, rides or know-how, quietly and on your terms.', wide: true },
+  { key: 'request', href: '/support/new/request', title: 'Request support', Icon: HeartHandshake, copy: 'Describe practical support in your own words, privately and with dignity.', wide: true },
   { key: 'pledges', title: 'Khayr Pledges', Icon: CalendarHeart, copy: 'Make a recurring commitment of care with a clear schedule and follow-through.' },
   { key: 'circles', title: 'Care Circles', Icon: UsersRound, copy: 'Small, consent-based private groups that look after someone together.' },
   { key: 'table', title: 'Community Table', Icon: Utensils, copy: 'Shared meals and gatherings where there is always room for one more.' },
@@ -39,6 +39,31 @@ function Activity() {
   );
 }
 
+function SupportSummary() {
+  const q = useGetSupportActivity({ query: { queryKey: getGetSupportActivityQueryKey(), retry: false } });
+  const d = q.data;
+  const active = d?.matches.filter((m) => m.status === 'Pending' || m.status === 'Matched') ?? [];
+  return (
+    <section className="kc-panel" aria-labelledby="support-title">
+      <div className="kc-panel-head"><h2 id="support-title" className="serif"><HeartHandshake size={18} /> Give and receive</h2><Link href="/activity" className="kc-text-link" data-testid="link-all-activity">View all <ArrowUpRight size={14} /></Link></div>
+      {q.isLoading ? <span className="kc-skel" style={{ height: 60 }} /> : q.error ? (
+        <div className="kc-inline-error" role="alert"><p>{errorMessage(q.error, 'We could not load your support activity.')}</p><button className="kc-btn kc-btn-quiet" onClick={() => q.refetch()} data-testid="button-retry-support"><RefreshCw size={14} /> Retry</button></div>
+      ) : d && (
+        <>
+          <div className="kcs-summary">
+            <Link href="/activity" data-testid="link-summary-offers"><strong>{d.offers.length}</strong><span>Offers</span></Link>
+            <Link href="/activity" data-testid="link-summary-requests"><strong>{d.requests.length}</strong><span>Requests</span></Link>
+            <Link href="/activity" data-testid="link-summary-matches"><strong>{active.length}</strong><span>Active matches</span></Link>
+            <Link href="/activity" data-testid="link-summary-fulfilled"><strong>{d.fulfilledCount}</strong><span>Fulfilled</span></Link>
+          </div>
+          {active.length ? <ul className="kc-timeline">{active.slice(0, 4).map((m) => <li key={m.id}><span className="kc-dot" /><div><p><Link href={`/matches/${m.id}`} className="kc-text-link" data-testid={`link-dash-match-${m.id}`}>{m.listing.title}</Link></p><time>{m.status}{m.canAccept ? ' · your acceptance needed' : ''}</time></div></li>)}</ul>
+            : <p className="kc-empty">No active matches. <Link href="/explore" className="kc-text-link">Explore listings</Link></p>}
+        </>
+      )}
+    </section>
+  );
+}
+
 function Hour() {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -57,9 +82,15 @@ function DashboardBody({ member }: { member: Member }) {
       </header>
 
       <section aria-labelledby="modules-title">
-        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">These are being built carefully, with full fulfilment pathways. They are not available yet.</p></div>
+        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">Give and request support are open. Other pathways are still being built carefully.</p></div>
         <div className="kc-modules">
-          {MODULES.map(({ key, title, Icon, copy, wide }) => (
+          {MODULES.map(({ key, href, title, Icon, copy, wide }) => href ? (
+            <Link key={key} href={href} className={`kc-module kcs-module-link${wide ? ' is-wide' : ''}`} data-testid={`card-module-${key}`}>
+              <div className="kc-module-top"><span className="kc-module-icon"><Icon size={20} strokeWidth={1.4} /></span><span className="kcs-go">Open <ArrowUpRight size={12} /></span></div>
+              <h3 className="serif">{title}</h3>
+              <p>{copy}</p>
+            </Link>
+          ) : (
             <article key={key} className={`kc-module${wide ? ' is-wide' : ''}`} aria-disabled="true" data-testid={`card-module-${key}`}>
               <div className="kc-module-top"><span className="kc-module-icon"><Icon size={20} strokeWidth={1.4} /></span><Soon /></div>
               <h3 className="serif">{title}</h3>
@@ -72,9 +103,10 @@ function DashboardBody({ member }: { member: Member }) {
       <div className="kc-lower">
         <Activity />
         <div className="kc-lower-side">
+          <SupportSummary />
           <section className="kc-panel" aria-labelledby="notif-title">
             <div className="kc-panel-head"><h2 id="notif-title" className="serif"><Bell size={18} /> Notifications</h2><Soon /></div>
-            <p className="kc-empty">Updates about your offers, requests and circles will arrive here once those features open.</p>
+            <p className="kc-empty">Notifications are coming soon. Check My activity for updates on your offers, requests and matches.</p>
           </section>
           <section className="kc-panel kc-profile-card" aria-labelledby="profile-title">
             <div className="kc-panel-head"><h2 id="profile-title" className="serif"><Settings size={18} /> Profile and settings</h2></div>

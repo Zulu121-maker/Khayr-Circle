@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk } from '@clerk/react';
-import { LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react';
+import { Compass, History, LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react';
 import type { Member } from '@workspace/api-client-react';
 import logoDark from '@/assets/logo-dark.svg';
 import { basePath, initials } from '@/lib/member';
 
 const NAV = [
   { href: '/dashboard', label: 'Overview', Icon: LayoutGrid },
+  { href: '/explore', label: 'Explore', Icon: Compass },
+  { href: '/activity', label: 'My activity', Icon: History },
   { href: '/settings', label: 'Profile & settings', Icon: Settings },
 ];
 
@@ -33,7 +35,7 @@ export function MemberShell({ member, children }: { member: Member; children: Re
         </div>
         <nav className="kc-nav" aria-label="Member navigation">
           {NAV.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${location === href ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
+            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${(location === href || (href === '/activity' && location.startsWith('/matches'))) ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
               <Icon size={16} strokeWidth={1.6} /> {label}
             </Link>
           ))}

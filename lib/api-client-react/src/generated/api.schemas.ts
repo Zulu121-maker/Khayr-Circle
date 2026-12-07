@@ -69,3 +69,247 @@ export interface MemberDashboard {
   activity: MemberActivity[];
 }
 
+export type SupportCategory = typeof SupportCategory[keyof typeof SupportCategory];
+
+
+export const SupportCategory = {
+  Food_and_groceries: 'Food and groceries',
+  Clothing_and_household_essentials: 'Clothing and household essentials',
+  Transportation: 'Transportation',
+  Time_and_companionship: 'Time and companionship',
+  Education_and_mentorship: 'Education and mentorship',
+  Professional_services: 'Professional services',
+  Other_practical_support: 'Other practical support',
+} as const;
+
+export type SupportStatus = typeof SupportStatus[keyof typeof SupportStatus];
+
+
+export const SupportStatus = {
+  Open: 'Open',
+  Pending: 'Pending',
+  Matched: 'Matched',
+  Fulfilled: 'Fulfilled',
+  Cancelled: 'Cancelled',
+} as const;
+
+export type SupportInputKind = typeof SupportInputKind[keyof typeof SupportInputKind];
+
+
+export const SupportInputKind = {
+  Offer: 'Offer',
+  Request: 'Request',
+} as const;
+
+export interface SupportInput {
+  kind: SupportInputKind;
+  category: SupportCategory;
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 1200
+     */
+  description: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  availability: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  availableFrom: string;
+  /** @nullable */
+  availableUntil: string | null;
+  /** @nullable */
+  expiresOn: string | null;
+  communityConsent: true;
+}
+
+export type SupportListingKind = typeof SupportListingKind[keyof typeof SupportListingKind];
+
+
+export const SupportListingKind = {
+  Offer: 'Offer',
+  Request: 'Request',
+} as const;
+
+export interface SupportListing {
+  id: number;
+  kind: SupportListingKind;
+  category: SupportCategory;
+  title: string;
+  description: string;
+  city: string;
+  quantity: number;
+  remainingQuantity: number;
+  reservedQuantity: number;
+  fulfilledQuantity: number;
+  availability: string;
+  availableFrom: string;
+  /** @nullable */
+  availableUntil: string | null;
+  /** @nullable */
+  expiresOn: string | null;
+  status: SupportStatus;
+  isMine: boolean;
+  createdAt: string;
+  matchReason: string;
+}
+
+export interface SupportInterest {
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  sourceListingId: number | null;
+  consent: true;
+}
+
+export type SupportMatchActionAction = typeof SupportMatchActionAction[keyof typeof SupportMatchActionAction];
+
+
+export const SupportMatchActionAction = {
+  accept: 'accept',
+  cancel: 'cancel',
+  agree_plan: 'agree_plan',
+  fulfil: 'fulfil',
+} as const;
+
+export interface SupportMatchAction {
+  action: SupportMatchActionAction;
+  consent: true;
+}
+
+export type SupportPlanInputMethod = typeof SupportPlanInputMethod[keyof typeof SupportPlanInputMethod];
+
+
+export const SupportPlanInputMethod = {
+  Pickup: 'Pickup',
+  Volunteer_delivery: 'Volunteer delivery',
+  Provider_delivery: 'Provider delivery',
+  External_courier: 'External courier',
+  Appointment: 'Appointment',
+  Virtual_session: 'Virtual session',
+} as const;
+
+export interface SupportPlanInput {
+  method: SupportPlanInputMethod;
+  scheduledFor: string;
+  /** @maxLength 1000 */
+  notes: string;
+}
+
+export interface SupportMessageInput {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  body: string;
+}
+
+export interface SupportMessage {
+  id: number;
+  body: string;
+  isMine: boolean;
+  createdAt: string;
+}
+
+export interface SupportMatch {
+  id: number;
+  status: SupportStatus;
+  quantity: number;
+  listing: SupportListing;
+  sourceListing: SupportListing | null;
+  isInitiator: boolean;
+  isProvider: boolean;
+  canAccept: boolean;
+  plan: SupportPlanInput | null;
+  planAgreedByYou: boolean;
+  planAgreedByOther: boolean;
+  fulfilledByYou: boolean;
+  fulfilledByOther: boolean;
+  messages: SupportMessage[];
+  createdAt: string;
+}
+
+export interface SupportActivity {
+  offers: SupportListing[];
+  requests: SupportListing[];
+  matches: SupportMatch[];
+  fulfilledCount: number;
+}
+
+export type SupportReportReason = typeof SupportReportReason[keyof typeof SupportReportReason];
+
+
+export const SupportReportReason = {
+  Privacy_concern: 'Privacy concern',
+  Money_or_prohibited_items: 'Money or prohibited items',
+  Unsafe_or_inappropriate: 'Unsafe or inappropriate',
+  Misleading_listing: 'Misleading listing',
+  Other: 'Other',
+} as const;
+
+export interface SupportReport {
+  reason: SupportReportReason;
+  /** @maxLength 500 */
+  details: string;
+}
+
+export interface SupportReceipt {
+  message: string;
+}
+
+export interface SupportDemonstration {
+  id: string;
+  scenario: string;
+  description: string;
+  category: SupportCategory;
+  city: string;
+  offerTitle: string;
+  requestTitle: string;
+  availability: string;
+  quantity: number;
+  status: SupportStatus;
+  matchReason: string;
+}
+
+export type ExploreSupportParams = {
+kind?: ExploreSupportKind;
+category?: string;
+/**
+ * @maxLength 100
+ */
+city?: string;
+/**
+ * @minimum 1
+ */
+forListingId?: number;
+};
+
+export type ExploreSupportKind = typeof ExploreSupportKind[keyof typeof ExploreSupportKind];
+
+
+export const ExploreSupportKind = {
+  Offer: 'Offer',
+  Request: 'Request',
+} as const;
+

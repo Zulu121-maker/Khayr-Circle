@@ -13,6 +13,13 @@ import OnboardingPage from '@/pages/onboarding';
 import DashboardPage from '@/pages/dashboard';
 import SettingsPage from '@/pages/settings';
 import './member.css';
+import './support.css';
+import { NewOfferPage, NewRequestPage } from '@/pages/support-new';
+import SupportDetailPage from '@/pages/support-detail';
+import SupportEditPage from '@/pages/support-edit';
+import ExplorePage from '@/pages/explore';
+import ActivityPage from '@/pages/activity';
+import MatchPage from '@/pages/match';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
@@ -429,6 +436,13 @@ function Router() {
         <Route path="/onboarding" component={OnboardingPage} />
         <Route path="/dashboard" component={DashboardPage} />
         <Route path="/settings" component={SettingsPage} />
+        <Route path="/support/new/offer" component={NewOfferPage} />
+        <Route path="/support/new/request" component={NewRequestPage} />
+        <Route path="/support/:id/edit" component={SupportEditPage} />
+        <Route path="/support/:id" component={SupportDetailPage} />
+        <Route path="/explore" component={ExplorePage} />
+        <Route path="/activity" component={ActivityPage} />
+        <Route path="/matches/:id" component={MatchPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

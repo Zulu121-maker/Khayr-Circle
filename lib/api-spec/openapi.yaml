@@ -93,6 +93,190 @@ paths:
                 $ref: "#/components/schemas/MemberDashboard"
         "401": { description: Sign-in required }
         "403": { description: Complete onboarding first }
+  /support/listings:
+    get:
+      operationId: exploreSupport
+      tags: [support]
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [Offer, Request] } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: forListingId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Anonymous, available community listings ranked by local compatibility
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/SupportListing" } }
+    post:
+      operationId: createSupport
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportListing" }
+  /support/listings/{listingId}:
+    parameters:
+      - { name: listingId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getSupport
+      tags: [support]
+      responses:
+        "200":
+          description: Anonymous listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportListing" }
+    patch:
+      operationId: updateSupport
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportInput" }
+      responses:
+        "200":
+          description: Updated own listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportListing" }
+  /support/listings/{listingId}/withdraw:
+    parameters:
+      - { name: listingId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: withdrawSupport
+      tags: [support]
+      responses:
+        "200":
+          description: Withdrawn; unfinished reservations cancelled atomically
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportListing" }
+  /support/listings/{listingId}/interest:
+    parameters:
+      - { name: listingId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: expressSupportInterest
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportInterest" }
+      responses:
+        "201":
+          description: Pending reservation; initiating member agreed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportMatch" }
+  /support/listings/{listingId}/reports:
+    parameters:
+      - { name: listingId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: reportSupport
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportReport" }
+      responses:
+        "201":
+          description: Private report recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportReceipt" }
+  /support/activity:
+    get:
+      operationId: getSupportActivity
+      tags: [support]
+      responses:
+        "200":
+          description: Only the current member's real support activity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportActivity" }
+  /support/matches/{matchId}:
+    parameters:
+      - { name: matchId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getSupportMatch
+      tags: [support]
+      responses:
+        "200":
+          description: Participant-only match and consent-gated coordination
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportMatch" }
+  /support/matches/{matchId}/actions:
+    parameters:
+      - { name: matchId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOnSupportMatch
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportMatchAction" }
+      responses:
+        "200":
+          description: Authorized match transition
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportMatch" }
+  /support/matches/{matchId}/plan:
+    parameters:
+      - { name: matchId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: saveSupportPlan
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportPlanInput" }
+      responses:
+        "200":
+          description: Plan proposed; other participant must agree
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportMatch" }
+  /support/matches/{matchId}/messages:
+    parameters:
+      - { name: matchId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: sendSupportMessage
+      tags: [support]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SupportMessageInput" }
+      responses:
+        "200":
+          description: Private participant message saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportMatch" }
+  /support/demonstrations:
+    get:
+      operationId: getSupportDemonstrations
+      tags: [support]
+      responses:
+        "200":
+          description: Fictional read-only examples, never live listings or member activity
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/SupportDemonstration" } }
 components:
   schemas:
     HealthStatus:
@@ -159,4 +343,141 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MemberActivity"
+    SupportCategory:
+      type: string
+      enum: [Food and groceries, Clothing and household essentials, Transportation, Time and companionship, Education and mentorship, Professional services, Other practical support]
+    SupportStatus:
+      type: string
+      enum: [Open, Pending, Matched, Fulfilled, Cancelled]
+    SupportInput:
+      type: object
+      required: [kind, category, title, description, city, quantity, availability, availableFrom, availableUntil, expiresOn, communityConsent]
+      properties:
+        kind: { type: string, enum: [Offer, Request] }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        title: { type: string, minLength: 3, maxLength: 100 }
+        description: { type: string, minLength: 10, maxLength: 1200 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        quantity: { type: integer, minimum: 1, maximum: 10000 }
+        availability: { type: string, minLength: 3, maxLength: 300 }
+        availableFrom: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        availableUntil: { type: [string, "null"] }
+        expiresOn: { type: [string, "null"] }
+        communityConsent: { type: boolean, enum: [true] }
+    SupportListing:
+      type: object
+      required: [id, kind, category, title, description, city, quantity, remainingQuantity, reservedQuantity, fulfilledQuantity, availability, availableFrom, availableUntil, expiresOn, status, isMine, createdAt, matchReason]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [Offer, Request] }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        title: { type: string }
+        description: { type: string }
+        city: { type: string }
+        quantity: { type: integer }
+        remainingQuantity: { type: integer }
+        reservedQuantity: { type: integer }
+        fulfilledQuantity: { type: integer }
+        availability: { type: string }
+        availableFrom: { type: string }
+        availableUntil: { type: [string, "null"] }
+        expiresOn: { type: [string, "null"] }
+        status: { $ref: "#/components/schemas/SupportStatus" }
+        isMine: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        matchReason: { type: string }
+    SupportInterest:
+      type: object
+      required: [quantity, sourceListingId, consent]
+      properties:
+        quantity: { type: integer, minimum: 1, maximum: 10000 }
+        sourceListingId: { type: [integer, "null"], minimum: 1 }
+        consent: { type: boolean, enum: [true] }
+    SupportMatchAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [accept, cancel, agree_plan, fulfil] }
+        consent: { type: boolean, enum: [true] }
+    SupportPlanInput:
+      type: object
+      required: [method, scheduledFor, notes]
+      properties:
+        method:
+          type: string
+          enum: [Pickup, Volunteer delivery, Provider delivery, External courier, Appointment, Virtual session]
+        scheduledFor: { type: string, format: date-time }
+        notes: { type: string, maxLength: 1000 }
+    SupportMessageInput:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 1000 }
+    SupportMessage:
+      type: object
+      required: [id, body, isMine, createdAt]
+      properties:
+        id: { type: integer }
+        body: { type: string }
+        isMine: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SupportMatch:
+      type: object
+      required: [id, status, quantity, listing, sourceListing, isInitiator, isProvider, canAccept, plan, planAgreedByYou, planAgreedByOther, fulfilledByYou, fulfilledByOther, messages, createdAt]
+      properties:
+        id: { type: integer }
+        status: { $ref: "#/components/schemas/SupportStatus" }
+        quantity: { type: integer }
+        listing: { $ref: "#/components/schemas/SupportListing" }
+        sourceListing:
+          oneOf:
+            - { $ref: "#/components/schemas/SupportListing" }
+            - { type: "null" }
+        isInitiator: { type: boolean }
+        isProvider: { type: boolean }
+        canAccept: { type: boolean }
+        plan:
+          oneOf:
+            - { $ref: "#/components/schemas/SupportPlanInput" }
+            - { type: "null" }
+        planAgreedByYou: { type: boolean }
+        planAgreedByOther: { type: boolean }
+        fulfilledByYou: { type: boolean }
+        fulfilledByOther: { type: boolean }
+        messages: { type: array, items: { $ref: "#/components/schemas/SupportMessage" } }
+        createdAt: { type: string, format: date-time }
+    SupportActivity:
+      type: object
+      required: [offers, requests, matches, fulfilledCount]
+      properties:
+        offers: { type: array, items: { $ref: "#/components/schemas/SupportListing" } }
+        requests: { type: array, items: { $ref: "#/components/schemas/SupportListing" } }
+        matches: { type: array, items: { $ref: "#/components/schemas/SupportMatch" } }
+        fulfilledCount: { type: integer }
+    SupportReport:
+      type: object
+      required: [reason, details]
+      properties:
+        reason: { type: string, enum: [Privacy concern, Money or prohibited items, Unsafe or inappropriate, Misleading listing, Other] }
+        details: { type: string, maxLength: 500 }
+    SupportReceipt:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    SupportDemonstration:
+      type: object
+      required: [id, scenario, description, category, city, offerTitle, requestTitle, availability, quantity, status, matchReason]
+      properties:
+        id: { type: string }
+        scenario: { type: string }
+        description: { type: string }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        city: { type: string }
+        offerTitle: { type: string }
+        requestTitle: { type: string }
+        availability: { type: string }
+        quantity: { type: integer }
+        status: { $ref: "#/components/schemas/SupportStatus" }
+        matchReason: { type: string }
 

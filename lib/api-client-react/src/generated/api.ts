@@ -25,11 +25,23 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ExploreSupportParams,
   HealthStatus,
   Member,
   MemberDashboard,
   MemberOnboarding,
-  MemberPreferences
+  MemberPreferences,
+  SupportActivity,
+  SupportDemonstration,
+  SupportInput,
+  SupportInterest,
+  SupportListing,
+  SupportMatch,
+  SupportMatchAction,
+  SupportMessageInput,
+  SupportPlanInput,
+  SupportReceipt,
+  SupportReport
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -527,6 +539,1136 @@ export function useGetMemberDashboard<TData = Awaited<ReturnType<typeof getMembe
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetMemberDashboardQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getExploreSupportUrl = (params?: ExploreSupportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/support/listings?${stringifiedParams}` : `/api/support/listings`
+}
+
+export const exploreSupport = async (params?: ExploreSupportParams, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing[]> => {
+
+  return customFetch<SupportListing[]>(getExploreSupportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExploreSupportQueryKey = (params?: ExploreSupportParams,) => {
+    return [
+    `/api/support/listings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getExploreSupportQueryOptions = <TData = Awaited<ReturnType<typeof exploreSupport>>, TError = ErrorType<unknown>>(params?: ExploreSupportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExploreSupportQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exploreSupport>>> = ({ signal }) => exploreSupport(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ExploreSupportQueryResult = NonNullable<Awaited<ReturnType<typeof exploreSupport>>>
+export type ExploreSupportQueryError = ErrorType<unknown>
+
+
+export function useExploreSupport<TData = Awaited<ReturnType<typeof exploreSupport>>, TError = ErrorType<unknown>>(
+ params: undefined |  ExploreSupportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exploreSupport>>,
+          TError,
+          Awaited<ReturnType<typeof exploreSupport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useExploreSupport<TData = Awaited<ReturnType<typeof exploreSupport>>, TError = ErrorType<unknown>>(
+ params?: ExploreSupportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof exploreSupport>>,
+          TError,
+          Awaited<ReturnType<typeof exploreSupport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useExploreSupport<TData = Awaited<ReturnType<typeof exploreSupport>>, TError = ErrorType<unknown>>(
+ params?: ExploreSupportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useExploreSupport<TData = Awaited<ReturnType<typeof exploreSupport>>, TError = ErrorType<unknown>>(
+ params?: ExploreSupportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exploreSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getExploreSupportQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateSupportUrl = () => {
+
+
+
+
+  return `/api/support/listings`
+}
+
+export const createSupport = async (supportInput: SupportInput, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportListing>(getCreateSupportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportInput)
+  }
+);}
+
+
+
+
+
+export const getCreateSupportMutationKey = () => ['createSupport'] as const;
+
+export const getCreateSupportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupport>>, TError,CreateSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSupport>>, TError,CreateSupportMutationVariables, TContext> => {
+
+const mutationKey = getCreateSupportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSupport>>, CreateSupportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSupport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSupportMutationResult = NonNullable<Awaited<ReturnType<typeof createSupport>>>
+    export type CreateSupportMutationBody = BodyType<SupportInput>
+    export type CreateSupportMutationError = ErrorType<unknown>
+    export type CreateSupportMutationVariables = {data: BodyType<SupportInput>}
+
+    export const useCreateSupport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSupport>>, TError,CreateSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createSupport>>,
+        TError,
+        CreateSupportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSupportMutationOptions(options), queryClient);
+    }
+
+export const getGetSupportUrl = (listingId: number,) => {
+
+
+
+
+  return `/api/support/listings/${listingId}`
+}
+
+export const getSupport = async (listingId: number, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing> => {
+
+  return customFetch<SupportListing>(getGetSupportUrl(listingId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportQueryKey = (listingId: number,) => {
+    return [
+    `/api/support/listings/${listingId}`
+    ] as const;
+    }
+
+
+export const getGetSupportQueryOptions = <TData = Awaited<ReturnType<typeof getSupport>>, TError = ErrorType<unknown>>(listingId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportQueryKey(listingId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupport>>> = ({ signal }) => getSupport(listingId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: listingId !== null && listingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportQueryResult = NonNullable<Awaited<ReturnType<typeof getSupport>>>
+export type GetSupportQueryError = ErrorType<unknown>
+
+
+export function useGetSupport<TData = Awaited<ReturnType<typeof getSupport>>, TError = ErrorType<unknown>>(
+ listingId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupport>>,
+          TError,
+          Awaited<ReturnType<typeof getSupport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupport<TData = Awaited<ReturnType<typeof getSupport>>, TError = ErrorType<unknown>>(
+ listingId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupport>>,
+          TError,
+          Awaited<ReturnType<typeof getSupport>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupport<TData = Awaited<ReturnType<typeof getSupport>>, TError = ErrorType<unknown>>(
+ listingId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSupport<TData = Awaited<ReturnType<typeof getSupport>>, TError = ErrorType<unknown>>(
+ listingId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportQueryOptions(listingId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateSupportUrl = (listingId: number,) => {
+
+
+
+
+  return `/api/support/listings/${listingId}`
+}
+
+export const updateSupport = async (listingId: number,
+    supportInput: SupportInput, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportListing>(getUpdateSupportUrl(listingId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateSupportMutationKey = () => ['updateSupport'] as const;
+
+export const getUpdateSupportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSupport>>, TError,UpdateSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSupport>>, TError,UpdateSupportMutationVariables, TContext> => {
+
+const mutationKey = getUpdateSupportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSupport>>, UpdateSupportMutationVariables> = (props) => {
+          const {listingId,data} = props ?? {};
+
+          return  updateSupport(listingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSupportMutationResult = NonNullable<Awaited<ReturnType<typeof updateSupport>>>
+    export type UpdateSupportMutationBody = BodyType<SupportInput>
+    export type UpdateSupportMutationError = ErrorType<unknown>
+    export type UpdateSupportMutationVariables = {listingId: number;data: BodyType<SupportInput>}
+
+    export const useUpdateSupport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSupport>>, TError,UpdateSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateSupport>>,
+        TError,
+        UpdateSupportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateSupportMutationOptions(options), queryClient);
+    }
+
+export const getWithdrawSupportUrl = (listingId: number,) => {
+
+
+
+
+  return `/api/support/listings/${listingId}/withdraw`
+}
+
+export const withdrawSupport = async (listingId: number, options?: Parameters<typeof customFetch>[1]): Promise<SupportListing> => {
+
+  return customFetch<SupportListing>(getWithdrawSupportUrl(listingId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getWithdrawSupportMutationKey = () => ['withdrawSupport'] as const;
+
+export const getWithdrawSupportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawSupport>>, TError,WithdrawSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof withdrawSupport>>, TError,WithdrawSupportMutationVariables, TContext> => {
+
+const mutationKey = getWithdrawSupportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof withdrawSupport>>, WithdrawSupportMutationVariables> = (props) => {
+          const {listingId} = props ?? {};
+
+          return  withdrawSupport(listingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WithdrawSupportMutationResult = NonNullable<Awaited<ReturnType<typeof withdrawSupport>>>
+
+    export type WithdrawSupportMutationError = ErrorType<unknown>
+    export type WithdrawSupportMutationVariables = {listingId: number}
+
+    export const useWithdrawSupport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof withdrawSupport>>, TError,WithdrawSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof withdrawSupport>>,
+        TError,
+        WithdrawSupportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWithdrawSupportMutationOptions(options), queryClient);
+    }
+
+export const getExpressSupportInterestUrl = (listingId: number,) => {
+
+
+
+
+  return `/api/support/listings/${listingId}/interest`
+}
+
+export const expressSupportInterest = async (listingId: number,
+    supportInterest: SupportInterest, options?: Parameters<typeof customFetch>[1]): Promise<SupportMatch> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportMatch>(getExpressSupportInterestUrl(listingId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportInterest)
+  }
+);}
+
+
+
+
+
+export const getExpressSupportInterestMutationKey = () => ['expressSupportInterest'] as const;
+
+export const getExpressSupportInterestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expressSupportInterest>>, TError,ExpressSupportInterestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof expressSupportInterest>>, TError,ExpressSupportInterestMutationVariables, TContext> => {
+
+const mutationKey = getExpressSupportInterestMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof expressSupportInterest>>, ExpressSupportInterestMutationVariables> = (props) => {
+          const {listingId,data} = props ?? {};
+
+          return  expressSupportInterest(listingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExpressSupportInterestMutationResult = NonNullable<Awaited<ReturnType<typeof expressSupportInterest>>>
+    export type ExpressSupportInterestMutationBody = BodyType<SupportInterest>
+    export type ExpressSupportInterestMutationError = ErrorType<unknown>
+    export type ExpressSupportInterestMutationVariables = {listingId: number;data: BodyType<SupportInterest>}
+
+    export const useExpressSupportInterest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof expressSupportInterest>>, TError,ExpressSupportInterestMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof expressSupportInterest>>,
+        TError,
+        ExpressSupportInterestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExpressSupportInterestMutationOptions(options), queryClient);
+    }
+
+export const getReportSupportUrl = (listingId: number,) => {
+
+
+
+
+  return `/api/support/listings/${listingId}/reports`
+}
+
+export const reportSupport = async (listingId: number,
+    supportReport: SupportReport, options?: Parameters<typeof customFetch>[1]): Promise<SupportReceipt> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportReceipt>(getReportSupportUrl(listingId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportReport)
+  }
+);}
+
+
+
+
+
+export const getReportSupportMutationKey = () => ['reportSupport'] as const;
+
+export const getReportSupportMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportSupport>>, TError,ReportSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportSupport>>, TError,ReportSupportMutationVariables, TContext> => {
+
+const mutationKey = getReportSupportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportSupport>>, ReportSupportMutationVariables> = (props) => {
+          const {listingId,data} = props ?? {};
+
+          return  reportSupport(listingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportSupportMutationResult = NonNullable<Awaited<ReturnType<typeof reportSupport>>>
+    export type ReportSupportMutationBody = BodyType<SupportReport>
+    export type ReportSupportMutationError = ErrorType<unknown>
+    export type ReportSupportMutationVariables = {listingId: number;data: BodyType<SupportReport>}
+
+    export const useReportSupport = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportSupport>>, TError,ReportSupportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reportSupport>>,
+        TError,
+        ReportSupportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReportSupportMutationOptions(options), queryClient);
+    }
+
+export const getGetSupportActivityUrl = () => {
+
+
+
+
+  return `/api/support/activity`
+}
+
+export const getSupportActivity = async ( options?: Parameters<typeof customFetch>[1]): Promise<SupportActivity> => {
+
+  return customFetch<SupportActivity>(getGetSupportActivityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportActivityQueryKey = () => {
+    return [
+    `/api/support/activity`
+    ] as const;
+    }
+
+
+export const getGetSupportActivityQueryOptions = <TData = Awaited<ReturnType<typeof getSupportActivity>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportActivityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportActivity>>> = ({ signal }) => getSupportActivity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportActivity>>>
+export type GetSupportActivityQueryError = ErrorType<unknown>
+
+
+export function useGetSupportActivity<TData = Awaited<ReturnType<typeof getSupportActivity>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportActivity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportActivity<TData = Awaited<ReturnType<typeof getSupportActivity>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportActivity>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportActivity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportActivity<TData = Awaited<ReturnType<typeof getSupportActivity>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSupportActivity<TData = Awaited<ReturnType<typeof getSupportActivity>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportActivity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportActivityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSupportMatchUrl = (matchId: number,) => {
+
+
+
+
+  return `/api/support/matches/${matchId}`
+}
+
+export const getSupportMatch = async (matchId: number, options?: Parameters<typeof customFetch>[1]): Promise<SupportMatch> => {
+
+  return customFetch<SupportMatch>(getGetSupportMatchUrl(matchId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportMatchQueryKey = (matchId: number,) => {
+    return [
+    `/api/support/matches/${matchId}`
+    ] as const;
+    }
+
+
+export const getGetSupportMatchQueryOptions = <TData = Awaited<ReturnType<typeof getSupportMatch>>, TError = ErrorType<unknown>>(matchId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportMatchQueryKey(matchId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportMatch>>> = ({ signal }) => getSupportMatch(matchId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: matchId !== null && matchId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportMatch>>>
+export type GetSupportMatchQueryError = ErrorType<unknown>
+
+
+export function useGetSupportMatch<TData = Awaited<ReturnType<typeof getSupportMatch>>, TError = ErrorType<unknown>>(
+ matchId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportMatch>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportMatch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportMatch<TData = Awaited<ReturnType<typeof getSupportMatch>>, TError = ErrorType<unknown>>(
+ matchId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportMatch>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportMatch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportMatch<TData = Awaited<ReturnType<typeof getSupportMatch>>, TError = ErrorType<unknown>>(
+ matchId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSupportMatch<TData = Awaited<ReturnType<typeof getSupportMatch>>, TError = ErrorType<unknown>>(
+ matchId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportMatch>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportMatchQueryOptions(matchId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActOnSupportMatchUrl = (matchId: number,) => {
+
+
+
+
+  return `/api/support/matches/${matchId}/actions`
+}
+
+export const actOnSupportMatch = async (matchId: number,
+    supportMatchAction: SupportMatchAction, options?: Parameters<typeof customFetch>[1]): Promise<SupportMatch> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportMatch>(getActOnSupportMatchUrl(matchId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportMatchAction)
+  }
+);}
+
+
+
+
+
+export const getActOnSupportMatchMutationKey = () => ['actOnSupportMatch'] as const;
+
+export const getActOnSupportMatchMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnSupportMatch>>, TError,ActOnSupportMatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnSupportMatch>>, TError,ActOnSupportMatchMutationVariables, TContext> => {
+
+const mutationKey = getActOnSupportMatchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnSupportMatch>>, ActOnSupportMatchMutationVariables> = (props) => {
+          const {matchId,data} = props ?? {};
+
+          return  actOnSupportMatch(matchId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnSupportMatchMutationResult = NonNullable<Awaited<ReturnType<typeof actOnSupportMatch>>>
+    export type ActOnSupportMatchMutationBody = BodyType<SupportMatchAction>
+    export type ActOnSupportMatchMutationError = ErrorType<unknown>
+    export type ActOnSupportMatchMutationVariables = {matchId: number;data: BodyType<SupportMatchAction>}
+
+    export const useActOnSupportMatch = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnSupportMatch>>, TError,ActOnSupportMatchMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actOnSupportMatch>>,
+        TError,
+        ActOnSupportMatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnSupportMatchMutationOptions(options), queryClient);
+    }
+
+export const getSaveSupportPlanUrl = (matchId: number,) => {
+
+
+
+
+  return `/api/support/matches/${matchId}/plan`
+}
+
+export const saveSupportPlan = async (matchId: number,
+    supportPlanInput: SupportPlanInput, options?: Parameters<typeof customFetch>[1]): Promise<SupportMatch> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportMatch>(getSaveSupportPlanUrl(matchId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportPlanInput)
+  }
+);}
+
+
+
+
+
+export const getSaveSupportPlanMutationKey = () => ['saveSupportPlan'] as const;
+
+export const getSaveSupportPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSupportPlan>>, TError,SaveSupportPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveSupportPlan>>, TError,SaveSupportPlanMutationVariables, TContext> => {
+
+const mutationKey = getSaveSupportPlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveSupportPlan>>, SaveSupportPlanMutationVariables> = (props) => {
+          const {matchId,data} = props ?? {};
+
+          return  saveSupportPlan(matchId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveSupportPlanMutationResult = NonNullable<Awaited<ReturnType<typeof saveSupportPlan>>>
+    export type SaveSupportPlanMutationBody = BodyType<SupportPlanInput>
+    export type SaveSupportPlanMutationError = ErrorType<unknown>
+    export type SaveSupportPlanMutationVariables = {matchId: number;data: BodyType<SupportPlanInput>}
+
+    export const useSaveSupportPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveSupportPlan>>, TError,SaveSupportPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveSupportPlan>>,
+        TError,
+        SaveSupportPlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveSupportPlanMutationOptions(options), queryClient);
+    }
+
+export const getSendSupportMessageUrl = (matchId: number,) => {
+
+
+
+
+  return `/api/support/matches/${matchId}/messages`
+}
+
+export const sendSupportMessage = async (matchId: number,
+    supportMessageInput: SupportMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<SupportMatch> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SupportMatch>(getSendSupportMessageUrl(matchId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(supportMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSendSupportMessageMutationKey = () => ['sendSupportMessage'] as const;
+
+export const getSendSupportMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportMessage>>, TError,SendSupportMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendSupportMessage>>, TError,SendSupportMessageMutationVariables, TContext> => {
+
+const mutationKey = getSendSupportMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendSupportMessage>>, SendSupportMessageMutationVariables> = (props) => {
+          const {matchId,data} = props ?? {};
+
+          return  sendSupportMessage(matchId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendSupportMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendSupportMessage>>>
+    export type SendSupportMessageMutationBody = BodyType<SupportMessageInput>
+    export type SendSupportMessageMutationError = ErrorType<unknown>
+    export type SendSupportMessageMutationVariables = {matchId: number;data: BodyType<SupportMessageInput>}
+
+    export const useSendSupportMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendSupportMessage>>, TError,SendSupportMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendSupportMessage>>,
+        TError,
+        SendSupportMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendSupportMessageMutationOptions(options), queryClient);
+    }
+
+export const getGetSupportDemonstrationsUrl = () => {
+
+
+
+
+  return `/api/support/demonstrations`
+}
+
+export const getSupportDemonstrations = async ( options?: Parameters<typeof customFetch>[1]): Promise<SupportDemonstration[]> => {
+
+  return customFetch<SupportDemonstration[]>(getGetSupportDemonstrationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupportDemonstrationsQueryKey = () => {
+    return [
+    `/api/support/demonstrations`
+    ] as const;
+    }
+
+
+export const getGetSupportDemonstrationsQueryOptions = <TData = Awaited<ReturnType<typeof getSupportDemonstrations>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupportDemonstrationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupportDemonstrations>>> = ({ signal }) => getSupportDemonstrations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupportDemonstrationsQueryResult = NonNullable<Awaited<ReturnType<typeof getSupportDemonstrations>>>
+export type GetSupportDemonstrationsQueryError = ErrorType<unknown>
+
+
+export function useGetSupportDemonstrations<TData = Awaited<ReturnType<typeof getSupportDemonstrations>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportDemonstrations>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportDemonstrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportDemonstrations<TData = Awaited<ReturnType<typeof getSupportDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupportDemonstrations>>,
+          TError,
+          Awaited<ReturnType<typeof getSupportDemonstrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupportDemonstrations<TData = Awaited<ReturnType<typeof getSupportDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSupportDemonstrations<TData = Awaited<ReturnType<typeof getSupportDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupportDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupportDemonstrationsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
