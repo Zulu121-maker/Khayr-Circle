@@ -7,6 +7,7 @@ import {
 } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
 import { validateCarePlan } from "../circles/match-guards";
+import { noClientRecords, validateProfessionalListing } from "../professionals/eligibility";
 
 export async function matchView(store: Store, id: number, actorId: number, includeMessages = true) {
   const match = await matchById(store, id, actorId);
@@ -42,7 +43,7 @@ export async function expressInterest(actor: Member, listingId: number, input: S
 export async function expressInterestInStore(tx: Store, actor: Member, listingId: number, input: SupportInterest) {
     ensure(input.consent === true, 400, "Your agreement is required.");
     const target = await listingById(tx, listingId);
-    noRegulatedSupport(`${target.title}\n${target.description}`);
+    await validateProfessionalListing(tx, target);
     ensure(target.ownerId !== actor.id, 400, "You cannot respond to your own listing.");
     const source = input.sourceListingId ? await listingById(tx, input.sourceListingId) : null;
     const pairKey = source ? [target.id, source.id].sort((a, b) => a - b).join(":") : `direct:${target.id}:${actor.id}`;
@@ -53,7 +54,7 @@ export async function expressInterestInStore(tx: Store, actor: Member, listingId
     ensure(!possible.some(activeMatch), 409, "You already have an active reservation for this listing or pair. Manage it in My Activity.");
     ensure(isAvailable(target) && remaining(target) >= input.quantity, 409, "That quantity is no longer available or the listing has expired.");
     if (source) {
-      noRegulatedSupport(`${source.title}\n${source.description}`);
+      await validateProfessionalListing(tx, source);
       ensure(source.ownerId === actor.id, 404, "Your source listing was not found.");
       ensure(source.kind !== target.kind && source.category === target.category && overlaps(source, target), 409, "Choose an opposite listing with the same category and overlapping availability.");
       ensure(isAvailable(source) && remaining(source) >= input.quantity, 409, "Your source listing does not have that quantity available.");
@@ -81,6 +82,9 @@ export async function actOnMatchInStore(tx: Store, actor: Member, id: number, in
     ensure(activeMatch(match), 409, "This match is already closed.");
     const isOwner = match.ownerId === actor.id;
     const listings = await Promise.all(linkedListingIds(match).map((listingId) => listingById(tx, listingId)));
+    if (input.action !== "cancel") for (const listing of listings) {
+      await validateProfessionalListing(tx, listing, match.scheduledFor ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(match.scheduledFor) : undefined);
+    }
     if (input.action === "cancel") {
       for (const listing of listings) await changeCapacity(tx, listing.id, -match.quantity, match.status === "Matched" ? -match.quantity : 0);
       await tx.update(supportMatchesTable).set({ status: "Cancelled", updatedAt: new Date() }).where(eq(supportMatchesTable.id, id));
@@ -125,6 +129,9 @@ export async function savePlan(actor: Member, id: number, input: Omit<SupportPla
     await validateCarePlan(tx, id, day, [match.ownerId, match.initiatorId]);
     for (const listingId of linkedListingIds(match)) {
       const listing = await listingById(tx, listingId);
+      await validateProfessionalListing(tx, listing, day);
+      if (listing.professionalProfileId) noClientRecords(input.notes);
+      if (listing.professionalRegulated) ensure(input.method === "External professional channel", 400, "Regulated appointments must be arranged through an external professional channel, not provided within KhayrCircle.");
       ensure(day >= listing.availableFrom && (!listing.availableUntil || day <= listing.availableUntil) && (!listing.expiresOn || day <= listing.expiresOn), 400, "Choose a time within both listings' availability and expiry.");
     }
     const isOwner = actor.id === match.ownerId;
@@ -143,6 +150,10 @@ export async function sendMessage(actor: Member, id: number, body: string) {
     const text = body.trim();
     ensure(text.length > 0, 400, "Write a message before sending.");
     noMoney(text);
+    for (const listingId of linkedListingIds(match)) {
+      const listing = await listingById(tx, listingId);
+      if (listing.professionalProfileId) noClientRecords(text);
+    }
     await tx.insert(supportMessagesTable).values({ matchId: id, authorId: actor.id, body: text });
     return matchView(tx, id, actor.id);
   });

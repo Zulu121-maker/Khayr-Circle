@@ -30,6 +30,8 @@ import NewCirclePage from '@/pages/circle-new';
 import CircleJoinPage from '@/pages/circle-join';
 import CircleDemosPage from '@/pages/circle-demos';
 import CircleDetailPage from '@/pages/circle-detail';
+import './professionals.css';
+import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
@@ -462,6 +464,11 @@ function Router() {
         <Route path="/circles/join" component={CircleJoinPage} />
         <Route path="/circles/demos" component={CircleDemosPage} />
         <Route path="/circles/:id" component={CircleDetailPage} />
+        <Route path="/professionals" component={ProfessionalsPage} />
+        <Route path="/professionals/profile" component={ProfessionalProfilePage} />
+        <Route path="/professionals/contribute" component={ProfessionalContributePage} />
+        <Route path="/professionals/reviews" component={ProfessionalReviewsPage} />
+        <Route path="/professionals/demos" component={ProfessionalDemosPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

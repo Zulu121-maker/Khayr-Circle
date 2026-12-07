@@ -8,6 +8,8 @@ import {
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, ConfirmBox, InlineError, PrivacyNote, StatusPill, authRedirect } from '@/components/support/support-ui';
+import { ProBadge, ProNotice } from '@/components/professionals/pro-ui';
+import { proBlocked } from '@/lib/professionals';
 import { errorMessage, errorStatus, formatDate } from '@/lib/member';
 import { REPORT_REASONS, formatDay, isExpired, useInvalidateSupport } from '@/lib/support';
 
@@ -17,6 +19,7 @@ function Facts({ l }: { l: SupportListing }) {
     <section className="kc-panel">
       <div className="kc-panel-head"><span className="kcs-kind">{l.kind === 'Offer' ? 'Support offered' : 'Support needed'} · {l.category}</span><StatusPill status={l.status} /></div>
       {l.pledgeId != null && <p style={{ margin: '0 0 10px' }}><span className="kcp-badge" data-testid="badge-pledge">Khayr Pledge period{l.contributorType ? ` · ${l.contributorType}` : ''}</span></p>}
+      {l.professional && <p style={{ margin: '0 0 10px' }}><ProBadge badge={l.professional} /></p>}
       <h1 className="serif" style={{ margin: 0, overflowWrap: 'anywhere', color: 'var(--forest)', fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.08, fontWeight: 600 }} data-testid="text-listing-title">{l.title}</h1>
       <p className="kcs-desc">{l.description}</p>
       <div className="kcs-meter" aria-hidden="true"><i className="f" style={{ width: `${(l.fulfilledQuantity / total) * 100}%` }} /><i className="r" style={{ width: `${(l.reservedQuantity / total) * 100}%` }} /></div>
@@ -31,7 +34,7 @@ function Facts({ l }: { l: SupportListing }) {
       {l.eligibility && <div className="kcp-criteria" style={{ marginTop: 16 }} data-testid="text-eligibility"><strong>Stated criteria</strong> {l.eligibility}<small>Practical criteria only. No proof is collected; requesters confirm fit and the owner decides.</small></div>}
       {!l.acceptingInterest && l.status !== 'Fulfilled' && l.status !== 'Cancelled' && <p className="kc-help" style={{ marginTop: 12 }}>This listing is not accepting new interest right now.</p>}
       {l.matchReason && <p className="kcs-reason" style={{ marginTop: 16 }}>{l.matchReason}</p>}
-      {l.category === 'Professional services' && <p className="kc-help" style={{ marginTop: 12 }}>Expertise in community listings is not verified by KhayrCircle.</p>}
+      {l.professional ? <ProNotice badge={l.professional} /> : l.category === 'Professional services' && <p className="kc-help" style={{ marginTop: 12 }}>Expertise in general listings is self-described and not verified. Verified regulated contributions are found in <Link href="/professionals" className="kc-text-link">Professional Giving</Link>.</p>}
     </section>
   );
 }
@@ -95,7 +98,7 @@ function InterestPanel({ l }: { l: SupportListing }) {
   }, [activity.data, l]);
   const sourceRow = options.find((o) => String(o.id) === source);
   const criteria = [l.eligibility && { t: 'This listing', c: l.eligibility }, sourceRow?.eligibility && { t: 'Your paired listing', c: sourceRow.eligibility }].filter(Boolean) as { t: string; c: string }[];
-  const unavailable = !l.acceptingInterest || l.remainingQuantity < 1 || isExpired(l) || l.status === 'Cancelled' || l.status === 'Fulfilled';
+  const unavailable = !!proBlocked(l.professional) || !l.acceptingInterest || l.remainingQuantity < 1 || isExpired(l) || l.status === 'Cancelled' || l.status === 'Fulfilled';
   const submit = () => {
     const n = Number(qty);
     if (!Number.isInteger(n) || n < 1 || n > l.remainingQuantity) return setErr(`Choose a whole number from 1 to ${l.remainingQuantity}.`);

@@ -4,6 +4,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { membersTable } from "./members";
 import { pledgesTable } from "./pledges";
+import { professionalProfilesTable } from "./professionals";
 
 export const supportStatus = pgEnum("support_status", ["Open", "Pending", "Matched", "Fulfilled", "Cancelled"]);
 
@@ -11,6 +12,12 @@ export const supportListingsTable = pgTable("support_listings", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").notNull().references(() => membersTable.id, { onDelete: "cascade" }),
   pledgeId: integer("pledge_id").references(() => pledgesTable.id, { onDelete: "cascade" }),
+  professionalProfileId: integer("professional_profile_id").references(() => professionalProfilesTable.id),
+  professionalCategory: text("professional_category"),
+  professionalRegulated: boolean("professional_regulated"),
+  professionalStatus: text("professional_status"),
+  professionalExpiresOn: date("professional_expires_on", { mode: "string" }),
+  professionalArrangements: boolean("professional_arrangements").notNull().default(false),
   pledgeAccepting: boolean("pledge_accepting").notNull().default(true),
   unit: text("unit"),
   eligibility: text("eligibility").notNull().default(""),

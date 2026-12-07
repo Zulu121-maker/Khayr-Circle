@@ -16,4 +16,5 @@ export const SupportPlanInputMethod = {
   External_courier: 'External courier',
   Appointment: 'Appointment',
   Virtual_session: 'Virtual session',
+  External_professional_channel: 'External professional channel',
 } as const;

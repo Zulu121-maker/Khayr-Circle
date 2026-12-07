@@ -50,6 +50,11 @@ import type {
   PledgeAction,
   PledgeDemonstration,
   PledgeInput,
+  ProfessionalAccount,
+  ProfessionalConsent,
+  ProfessionalDecision,
+  ProfessionalInput,
+  ProfessionalReviewRecord,
   SupportActivity,
   SupportDemonstration,
   SupportInput,
@@ -2231,6 +2236,443 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getActOnPledgeMutationOptions(options), queryClient);
+    }
+
+export const getGetMyProfessionalUrl = () => {
+
+
+
+
+  return `/api/professionals/me`
+}
+
+export const getMyProfessional = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProfessionalAccount> => {
+
+  return customFetch<ProfessionalAccount>(getGetMyProfessionalUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyProfessionalQueryKey = () => {
+    return [
+    `/api/professionals/me`
+    ] as const;
+    }
+
+
+export const getGetMyProfessionalQueryOptions = <TData = Awaited<ReturnType<typeof getMyProfessional>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyProfessionalQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyProfessional>>> = ({ signal }) => getMyProfessional({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyProfessionalQueryResult = NonNullable<Awaited<ReturnType<typeof getMyProfessional>>>
+export type GetMyProfessionalQueryError = ErrorType<unknown>
+
+
+export function useGetMyProfessional<TData = Awaited<ReturnType<typeof getMyProfessional>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProfessional>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProfessional>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyProfessional<TData = Awaited<ReturnType<typeof getMyProfessional>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProfessional>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProfessional>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyProfessional<TData = Awaited<ReturnType<typeof getMyProfessional>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMyProfessional<TData = Awaited<ReturnType<typeof getMyProfessional>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyProfessional>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyProfessionalQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveProfessionalUrl = () => {
+
+
+
+
+  return `/api/professionals/me`
+}
+
+export const saveProfessional = async (professionalInput: ProfessionalInput, options?: Parameters<typeof customFetch>[1]): Promise<ProfessionalAccount> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfessionalAccount>(getSaveProfessionalUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(professionalInput)
+  }
+);}
+
+
+
+
+
+export const getSaveProfessionalMutationKey = () => ['saveProfessional'] as const;
+
+export const getSaveProfessionalMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveProfessional>>, TError,SaveProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveProfessional>>, TError,SaveProfessionalMutationVariables, TContext> => {
+
+const mutationKey = getSaveProfessionalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveProfessional>>, SaveProfessionalMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveProfessional(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveProfessionalMutationResult = NonNullable<Awaited<ReturnType<typeof saveProfessional>>>
+    export type SaveProfessionalMutationBody = BodyType<ProfessionalInput>
+    export type SaveProfessionalMutationError = ErrorType<unknown>
+    export type SaveProfessionalMutationVariables = {data: BodyType<ProfessionalInput>}
+
+    export const useSaveProfessional = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveProfessional>>, TError,SaveProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveProfessional>>,
+        TError,
+        SaveProfessionalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveProfessionalMutationOptions(options), queryClient);
+    }
+
+export const getSubmitProfessionalUrl = () => {
+
+
+
+
+  return `/api/professionals/me/submit`
+}
+
+export const submitProfessional = async (professionalConsent: ProfessionalConsent, options?: Parameters<typeof customFetch>[1]): Promise<ProfessionalAccount> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfessionalAccount>(getSubmitProfessionalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(professionalConsent)
+  }
+);}
+
+
+
+
+
+export const getSubmitProfessionalMutationKey = () => ['submitProfessional'] as const;
+
+export const getSubmitProfessionalMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitProfessional>>, TError,SubmitProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitProfessional>>, TError,SubmitProfessionalMutationVariables, TContext> => {
+
+const mutationKey = getSubmitProfessionalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitProfessional>>, SubmitProfessionalMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitProfessional(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitProfessionalMutationResult = NonNullable<Awaited<ReturnType<typeof submitProfessional>>>
+    export type SubmitProfessionalMutationBody = BodyType<ProfessionalConsent>
+    export type SubmitProfessionalMutationError = ErrorType<unknown>
+    export type SubmitProfessionalMutationVariables = {data: BodyType<ProfessionalConsent>}
+
+    export const useSubmitProfessional = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitProfessional>>, TError,SubmitProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitProfessional>>,
+        TError,
+        SubmitProfessionalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitProfessionalMutationOptions(options), queryClient);
+    }
+
+export const getGetProfessionalReviewsUrl = () => {
+
+
+
+
+  return `/api/professionals/reviews`
+}
+
+export const getProfessionalReviews = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProfessionalReviewRecord[]> => {
+
+  return customFetch<ProfessionalReviewRecord[]>(getGetProfessionalReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProfessionalReviewsQueryKey = () => {
+    return [
+    `/api/professionals/reviews`
+    ] as const;
+    }
+
+
+export const getGetProfessionalReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getProfessionalReviews>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProfessionalReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfessionalReviews>>> = ({ signal }) => getProfessionalReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProfessionalReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getProfessionalReviews>>>
+export type GetProfessionalReviewsQueryError = ErrorType<unknown>
+
+
+export function useGetProfessionalReviews<TData = Awaited<ReturnType<typeof getProfessionalReviews>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfessionalReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getProfessionalReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProfessionalReviews<TData = Awaited<ReturnType<typeof getProfessionalReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProfessionalReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getProfessionalReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProfessionalReviews<TData = Awaited<ReturnType<typeof getProfessionalReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetProfessionalReviews<TData = Awaited<ReturnType<typeof getProfessionalReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionalReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProfessionalReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviewProfessionalUrl = (profileId: number,) => {
+
+
+
+
+  return `/api/professionals/reviews/${profileId}`
+}
+
+export const reviewProfessional = async (profileId: number,
+    professionalDecision: ProfessionalDecision, options?: Parameters<typeof customFetch>[1]): Promise<ProfessionalReviewRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProfessionalReviewRecord>(getReviewProfessionalUrl(profileId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(professionalDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewProfessionalMutationKey = () => ['reviewProfessional'] as const;
+
+export const getReviewProfessionalMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewProfessional>>, TError,ReviewProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewProfessional>>, TError,ReviewProfessionalMutationVariables, TContext> => {
+
+const mutationKey = getReviewProfessionalMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewProfessional>>, ReviewProfessionalMutationVariables> = (props) => {
+          const {profileId,data} = props ?? {};
+
+          return  reviewProfessional(profileId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewProfessionalMutationResult = NonNullable<Awaited<ReturnType<typeof reviewProfessional>>>
+    export type ReviewProfessionalMutationBody = BodyType<ProfessionalDecision>
+    export type ReviewProfessionalMutationError = ErrorType<unknown>
+    export type ReviewProfessionalMutationVariables = {profileId: number;data: BodyType<ProfessionalDecision>}
+
+    export const useReviewProfessional = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewProfessional>>, TError,ReviewProfessionalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewProfessional>>,
+        TError,
+        ReviewProfessionalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewProfessionalMutationOptions(options), queryClient);
     }
 
 export const getGetMyCirclesUrl = () => {

@@ -11,15 +11,20 @@ const CREDENTIAL = /\b(licensed|licence|license|registered|certified|doctor|dr\.
 
 type Errors = Partial<Record<keyof PledgeInput | 'form', string>>;
 
-export function PledgeForm({ initial, defaultCity, lockSchedule, pending, serverError, submitLabel, cancelHref, onSubmit }: {
+/** professional: when set (or when editing a professional pledge) the pledge stays a professional contribution. */
+export function PledgeForm({ initial, defaultCity, lockSchedule, pending, serverError, submitLabel, cancelHref, onSubmit, professional }: {
+  professional?: { regulated: boolean; eligible: boolean; city?: string };
   initial?: Pledge; defaultCity: string; lockSchedule: boolean; pending: boolean; serverError: string | null; submitLabel: string; cancelHref: string;
   onSubmit: (data: PledgeInput) => void;
 }) {
+  const proMode = !!professional || !!initial?.professionalContribution;
+  const verifiedRegulated = !!professional?.regulated && !!professional.eligible;
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [category, setCategory] = useState<SupportCategory | ''>(initial?.category ?? '');
-  const [ctype, setCtype] = useState<PledgeInputContributorType>(initial?.contributorType ?? 'Individual');
-  const [city, setCity] = useState(initial?.city ?? defaultCity);
+  const [category, setCategory] = useState<SupportCategory | ''>(professional?.regulated ? 'Professional services' : (initial?.category ?? (professional ? 'Professional services' : '')));
+  const [ctype, setCtype] = useState<PledgeInputContributorType>(proMode ? 'Professional' : (initial?.contributorType ?? 'Individual'));
+  const lockedCity = proMode && professional?.city ? professional.city : '';
+  const [city, setCity] = useState(lockedCity || (initial?.city ?? defaultCity));
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? 1));
   const [unit, setUnit] = useState(initial?.unit ?? '');
   const [frequency, setFrequency] = useState<PledgeInputFrequency>(initial?.frequency ?? 'Weekly');
@@ -38,6 +43,9 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
     if (title.trim().length < 3 || title.trim().length > 100) e.title = 'Use 3 to 100 characters.';
     if (description.trim().length < 10 || description.trim().length > 1200) e.description = 'Use 10 to 1200 characters.';
     if (!category) e.category = 'Choose a category.';
+    if (professional?.regulated && category !== 'Professional services') e.category = 'Regulated contributions must use Professional services.';
+    if (lockedCity && city.trim() !== lockedCity) e.city = 'Professional contributions use the city on your reviewed profile.';
+    if (proMode && /\b(reg(istration)?\.?\s*(no|number|#)|licen[cs]e\s*(no|number|#))/i.test(`${title} ${description} ${availability} ${eligibility}`)) e.description = 'Do not include registration or licence numbers. Credentials stay private to reviewers.';
     if (!city.trim()) e.city = 'Add a city.';
     if (!Number.isInteger(n) || n < 1 || n > 10000) e.quantity = 'Whole number from 1 to 10000.';
     if (!unit.trim() || unit.trim().length > 40) e.unit = 'Name the unit, up to 40 characters.';
@@ -49,9 +57,10 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
       const s = sensitiveIssue(v) ?? (MONEY.test(v) ? 'Pledges are practical support only. No money, cash, donations or endowments.' : null);
       if (s && !e[k]) e[k] = s;
     }
-    if (ctype === 'Professional' || category === 'Professional services') {
+    if (proMode && professional && !professional.eligible) e.form = 'Your professional profile is not currently eligible. Check its status before saving.';
+    if ((ctype === 'Professional' || category === 'Professional services') && !verifiedRegulated) {
       const t = `${title} ${description} ${unit} ${eligibility}`;
-      if (CREDENTIAL.test(t)) e.description = 'Regulated professional services and credential claims cannot be pledged yet. Offer practical, non-regulated expertise only.';
+      if (CREDENTIAL.test(t)) e.description = 'Regulated services and credential claims need a verified regulated professional profile. Apply through Professional Giving, or offer practical, non-regulated expertise only.';
     }
     if (!consent) e.communityConsent = 'Please confirm the community guidelines.';
     setErrors(e);
@@ -60,6 +69,7 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
       title: title.trim(), description: description.trim(), category: category as SupportCategory, contributorType: ctype, city: city.trim(),
       quantity: n, unit: unit.trim(), frequency, startsOn, endsOn: endsOn || null, availability: availability.trim(), eligibility: eligibility.trim(),
       anonymousContribution: anon, communityConsent: true,
+      ...(proMode ? { professionalContribution: true, contributorType: 'Professional' as const } : {}),
     });
   };
   const err = (k: keyof Errors) => errors[k] ? <span className="kc-error-text" role="alert">{errors[k]}</span> : null;
@@ -75,11 +85,14 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
           <span className="kcs-count">{description.length} / 1200</span>{err('description')}</div>
         <div className="kc-field-row">
           <div className="kc-field"><label className="kc-label" htmlFor="pl-cat">Category</label>
-            <select id="pl-cat" className="kc-input kcs-select" value={category} onChange={(e) => setCategory(e.target.value as SupportCategory)} aria-invalid={!!errors.category} data-testid="select-pledge-category"><option value="">Choose</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>{err('category')}</div>
+            <select id="pl-cat" className="kc-input kcs-select" value={category} disabled={!!professional?.regulated} onChange={(e) => setCategory(e.target.value as SupportCategory)} aria-invalid={!!errors.category} data-testid="select-pledge-category"><option value="">Choose</option>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>{professional?.regulated && <p className="kc-help">Regulated contributions are always listed under Professional services.</p>}{err('category')}</div>
           <div className="kc-field"><span className="kc-label">Contributing as</span>
-            <div className="kc-chips" role="radiogroup">{TYPES.map((t) => <button type="button" key={t} role="radio" aria-checked={ctype === t} className={`kc-chip${ctype === t ? ' is-on' : ''}`} onClick={() => setCtype(t)} data-testid={`chip-type-${t.toLowerCase()}`}>{t}</button>)}</div></div>
+            <div className="kc-chips" role="radiogroup">{TYPES.map((t) => <button type="button" key={t} role="radio" aria-checked={ctype === t} disabled={proMode && t !== 'Professional'} className={`kc-chip${ctype === t ? ' is-on' : ''}`} onClick={() => setCtype(t)} data-testid={`chip-type-${t.toLowerCase()}`}>{t}</button>)}</div></div>
         </div>
-        {(ctype === 'Professional' || category === 'Professional services') && <div className="kcs-notice"><ShieldCheck size={16} /><p style={{ margin: 0 }}><strong>Practical expertise only.</strong> Regulated services such as medical, legal or financial advice are not available until professional verification exists. Do not state credentials; KhayrCircle does not verify them.</p></div>}
+        {proMode ? <div className="kcs-notice"><ShieldCheck size={16} /><p style={{ margin: 0 }}>{verifiedRegulated
+          ? <><strong>Verified regulated contribution.</strong> Members request an appointment connection; the service itself happens through your external practice or channel under your professional obligations. Do not include your practice name or registration number in public text; they stay private to reviewers. Never ask for records, histories, health card numbers, case documents or tax returns, and never charge through KhayrCircle.</>
+          : <><strong>Self-declared professional contribution.</strong> Keep it to non-regulated expertise such as mentorship, workshops or practical help. Do not state licences, credentials, practice names or registration numbers; regulated services need a verified profile.</>}</p></div>
+          : (ctype === 'Professional' || category === 'Professional services') && <div className="kcs-notice"><ShieldCheck size={16} /><p style={{ margin: 0 }}><strong>Practical expertise only here.</strong> Unverified pledges cannot offer regulated services such as medical, legal or financial advice. Licensed professionals can apply for review in <Link href="/professionals/profile" className="kc-text-link">Professional Giving</Link>.</p></div>}
 
         <div className="kcp-step"><span>02</span><h2 className="serif">Capacity and rhythm</h2></div>
         <div className="kc-field-row">
@@ -98,7 +111,7 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
             <input id="pl-end" type="date" className="kc-input" min={startsOn} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} aria-invalid={!!errors.endsOn} data-testid="input-pledge-end" />{err('endsOn')}</div>
         </div>
         <div className="kc-field"><label className="kc-label" htmlFor="pl-city">City</label>
-          <input id="pl-city" className="kc-input" maxLength={100} value={city} onChange={(e) => setCity(e.target.value)} aria-invalid={!!errors.city} data-testid="input-pledge-city" />{err('city')}</div>
+          <input id="pl-city" className="kc-input" maxLength={100} value={city} disabled={!!lockedCity} onChange={(e) => setCity(e.target.value)} aria-invalid={!!errors.city} data-testid="input-pledge-city" />{lockedCity && <p className="kc-help">Fixed to the city on your reviewed professional profile. To offer elsewhere, edit your profile, which requires review again.</p>}{err('city')}</div>
 
         <div className="kcp-step"><span>03</span><h2 className="serif">Availability and fit</h2></div>
         <div className="kc-field"><label className="kc-label" htmlFor="pl-avail">Availability</label>
@@ -111,6 +124,7 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
           <p className="kc-help" style={{ margin: '8px 0 0 30px' }}>Saved privately. In this phase your name and contact details are never published either way.</p></div>
         <div className="kc-ack"><label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-pledge-consent" /><span>I agree to share this pledge's support details, schedule and criteria anonymously with signed-in members, including future periods. It is practical support only, contains no names, contact details, money or sensitive details, and follows the community guidelines.</span></label>{err('communityConsent')}</div>
       </fieldset>
+      {errors.form && <div className="kc-alert" role="alert">{errors.form}</div>}
       {serverError && <div className="kc-alert" role="alert">{serverError}</div>}
       <div className="kc-form-actions">
         <Link href={cancelHref} className="kc-btn kc-btn-quiet" data-testid="link-cancel">Cancel</Link>

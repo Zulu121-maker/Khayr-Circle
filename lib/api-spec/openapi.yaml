@@ -102,6 +102,8 @@ paths:
         - { name: category, in: query, schema: { type: string } }
         - { name: city, in: query, schema: { type: string, maxLength: 100 } }
         - { name: forListingId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: professionalOnly, in: query, schema: { type: string, enum: ["true"] } }
+        - { name: profession, in: query, schema: { $ref: "#/components/schemas/ProfessionalCategory" } }
       responses:
         "200":
           description: Anonymous, available community listings ranked by local compatibility
@@ -348,6 +350,67 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Pledge" }
+  /professionals/me:
+    get:
+      operationId: getMyProfessional
+      responses:
+        "200":
+          description: Private professional profile and reviewer access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfessionalAccount" }
+    put:
+      operationId: saveProfessional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfessionalInput" }
+      responses:
+        "200":
+          description: Saved private draft, previous verification invalidated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfessionalAccount" }
+  /professionals/me/submit:
+    post:
+      operationId: submitProfessional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfessionalConsent" }
+      responses:
+        "200":
+          description: Submitted for manual review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfessionalAccount" }
+  /professionals/reviews:
+    get:
+      operationId: getProfessionalReviews
+      responses:
+        "200":
+          description: Authorized reviewers only, including private credentials and audit notes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ProfessionalReviewRecord" } }
+  /professionals/reviews/{profileId}:
+    post:
+      operationId: reviewProfessional
+      parameters:
+        - { name: profileId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfessionalDecision" }
+      responses:
+        "200":
+          description: Decision and private audit history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfessionalReviewRecord" }
   /circles:
     get:
       operationId: getMyCircles
@@ -776,6 +839,7 @@ components:
       type: object
       required: [kind, category, title, description, city, quantity, availability, availableFrom, availableUntil, expiresOn, communityConsent]
       properties:
+        professionalContribution: { type: boolean }
         kind: { type: string, enum: [Offer, Request] }
         category: { $ref: "#/components/schemas/SupportCategory" }
         title: { type: string, minLength: 3, maxLength: 100 }
@@ -791,6 +855,10 @@ components:
       type: object
       required: [id, kind, category, title, description, city, quantity, remainingQuantity, reservedQuantity, fulfilledQuantity, availability, availableFrom, availableUntil, expiresOn, status, isMine, createdAt, matchReason, pledgeId, unit, eligibility, contributorType, acceptingInterest]
       properties:
+        professional:
+          oneOf:
+            - { $ref: "#/components/schemas/ProfessionalBadge" }
+            - { type: "null" }
         id: { type: integer }
         kind: { type: string, enum: [Offer, Request] }
         category: { $ref: "#/components/schemas/SupportCategory" }
@@ -834,7 +902,7 @@ components:
       properties:
         method:
           type: string
-          enum: [Pickup, Volunteer delivery, Provider delivery, External courier, Appointment, Virtual session]
+          enum: [Pickup, Volunteer delivery, Provider delivery, External courier, Appointment, Virtual session, External professional channel]
         scheduledFor: { type: string, format: date-time }
         notes: { type: string, maxLength: 1000 }
     SupportMessageInput:
@@ -913,6 +981,7 @@ components:
       type: object
       required: [title, description, category, contributorType, city, quantity, unit, frequency, startsOn, endsOn, availability, eligibility, anonymousContribution, communityConsent]
       properties:
+        professionalContribution: { type: boolean }
         title: { type: string, minLength: 3, maxLength: 100 }
         description: { type: string, minLength: 10, maxLength: 1200 }
         category: { $ref: "#/components/schemas/SupportCategory" }
@@ -945,6 +1014,7 @@ components:
       type: object
       required: [id, title, description, category, contributorType, city, quantity, unit, frequency, startsOn, endsOn, availability, eligibility, anonymousContribution, status, nextPeriodStart, availableQuantity, reservedQuantity, fulfilledQuantity, periods, createdAt]
       properties:
+        professionalContribution: { type: boolean }
         id: { type: integer }
         title: { type: string }
         description: { type: string }
@@ -982,4 +1052,90 @@ components:
         eligibility: { type: string }
         regulated: { type: boolean }
         notice: { type: string }
+    ProfessionalCategory:
+      type: string
+      enum: [Physician or healthcare provider, Dentist, Pharmacist, Physiotherapist, Lawyer, Accountant, Teacher or tutor, Career mentor, Technology professional, Business owner or consultant, Other professional]
+    ProfessionalStatus:
+      type: string
+      enum: [Not submitted, Pending review, Verified, Rejected, Suspended, Expired]
+    ProfessionalInput:
+      type: object
+      required: [category, regulated, expertise, practiceName, city, jurisdiction, registrationNumber, registryUrl, services, contributionMethod, arrangements, consent]
+      properties:
+        category: { $ref: "#/components/schemas/ProfessionalCategory" }
+        regulated: { type: boolean }
+        expertise: { type: string, minLength: 3, maxLength: 600 }
+        practiceName: { type: string, maxLength: 150 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        jurisdiction: { type: string, maxLength: 150 }
+        registrationNumber: { type: string, maxLength: 100 }
+        registryUrl: { type: string, maxLength: 500 }
+        services: { type: string, minLength: 10, maxLength: 1000 }
+        contributionMethod: { type: string, enum: [External professional practice, External professional channel, Community session, Practical assistance] }
+        arrangements: { type: string, minLength: 10, maxLength: 600 }
+        consent: { type: boolean, enum: [true] }
+    ProfessionalProfile:
+      allOf:
+        - { $ref: "#/components/schemas/ProfessionalInput" }
+        - type: object
+          required: [id, version, status, expiresOn, arrangementsConfirmed, eligible, updatedAt]
+          properties:
+            id: { type: integer }
+            version: { type: integer }
+            status: { $ref: "#/components/schemas/ProfessionalStatus" }
+            expiresOn: { type: ["string", "null"] }
+            arrangementsConfirmed: { type: boolean }
+            eligible: { type: boolean }
+            updatedAt: { type: string }
+    ProfessionalAccount:
+      type: object
+      required: [profile, isReviewer]
+      properties:
+        profile:
+          oneOf:
+            - { $ref: "#/components/schemas/ProfessionalProfile" }
+            - { type: "null" }
+        isReviewer: { type: boolean }
+    ProfessionalConsent:
+      type: object
+      required: [consent]
+      properties:
+        consent: { type: boolean, enum: [true] }
+    ProfessionalDecision:
+      type: object
+      required: [status, version, notes, expiresOn, registryChecked, arrangementsConfirmed, consent]
+      properties:
+        status: { type: string, enum: [Verified, Rejected, Suspended, Expired] }
+        version: { type: integer, minimum: 1 }
+        notes: { type: string, minLength: 10, maxLength: 1500 }
+        expiresOn: { type: ["string", "null"] }
+        registryChecked: { type: boolean }
+        arrangementsConfirmed: { type: boolean }
+        consent: { type: boolean, enum: [true] }
+    ProfessionalReviewRecord:
+      type: object
+      required: [profile, applicantName, isOwn, history]
+      properties:
+        applicantName: { type: string }
+        profile: { $ref: "#/components/schemas/ProfessionalProfile" }
+        isOwn: { type: boolean }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/ProfessionalAudit" }
+    ProfessionalAudit:
+      type: object
+      required: [status, notes, createdAt]
+      properties:
+        status: { type: string }
+        notes: { type: string }
+        createdAt: { type: string }
+    ProfessionalBadge:
+      type: object
+      required: [category, regulated, status, expiresOn, externalOnly]
+      properties:
+        category: { $ref: "#/components/schemas/ProfessionalCategory" }
+        regulated: { type: boolean }
+        status: { $ref: "#/components/schemas/ProfessionalStatus" }
+        expiresOn: { type: ["string", "null"] }
+        externalOnly: { type: boolean }
 

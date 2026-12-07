@@ -9,6 +9,7 @@ import {
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, ConfirmBox, InlineError, authRedirect } from '@/components/support/support-ui';
+import { ProBadge } from '@/components/professionals/pro-ui';
 import { CareDisclaimer, CirclePill, InviteLinkBox } from '@/components/circles/circle-ui';
 import { useToast } from '@/hooks/use-toast';
 import { CIRCLE_CATEGORIES, DEFAULT_TIMEFRAME, POLL, addDays, circleCounts, isOpenTask, isoDay, labelFor, me, niceDateTime, niceDay, useInvalidateCircles, useCareMetadata } from '@/lib/circles';
@@ -39,7 +40,7 @@ function Resources({ c, t }: { c: CareCircle; t: CircleTask }) {
       {q.isLoading ? <span className="kc-skel" style={{ height: 40, display: 'block' }} /> : q.error ? <InlineError error={q.error} fallback="Resources could not load." onRetry={() => q.refetch()} /> : !q.data?.length ? <p className="kc-empty">No compatible offers or active pledges right now.</p> : (
         <ul className="kcc-mini">{q.data.map((l) => (
           <li key={l.id} style={{ flexWrap: 'wrap' }}>
-            <div><strong>{l.title}</strong><br /><span>{l.city} · {l.remainingQuantity} {l.unit ?? ''} open{l.pledgeId ? ' · Khayr Pledge' : ''}</span>{l.eligibility && <label className="kc-help" style={{ display: 'flex', gap: 6, marginTop: 4 }}><input type="checkbox" checked={!!elig[l.id]} onChange={(e) => setElig({ ...elig, [l.id]: e.target.checked })} data-testid={`checkbox-elig-${l.id}`} /> The beneficiary meets: {l.eligibility}</label>}</div>
+            <div><strong>{l.title}</strong><br /><span>{l.city} · {l.remainingQuantity} {l.unit ?? ''} open{l.pledgeId ? ' · Khayr Pledge' : ''}</span>{l.professional && <><br /><ProBadge badge={l.professional} />{l.professional.regulated && <span className="kc-help" style={{ display: 'block' }}>External appointment connection only. No clinical care or records.</span>}</>}{l.eligibility && <label className="kc-help" style={{ display: 'flex', gap: 6, marginTop: 4 }}><input type="checkbox" checked={!!elig[l.id]} onChange={(e) => setElig({ ...elig, [l.id]: e.target.checked })} data-testid={`checkbox-elig-${l.id}`} /> The beneficiary meets: {l.eligibility}</label>}</div>
             <button className="kc-btn kc-btn-primary" disabled={pending || (!!l.eligibility && !elig[l.id])} onClick={() => run(t.id, { action: 'reserve', listingId: l.id, ...(l.eligibility ? { eligibilityConfirmed: true } : {}) }, 'Reservation requested. The provider must accept.')} data-testid={`button-reserve-${l.id}`}>Reserve {t.quantity}</button>
           </li>))}</ul>
       )}
@@ -145,7 +146,7 @@ function NewTask({ c, onDone }: { c: CareCircle; onDone: () => void }) {
           <div className="kc-field"><label className="kc-label" htmlFor="t-u">Unit</label><input id="t-u" className="kc-input" maxLength={40} value={f.unit} onChange={up('unit')} data-testid="input-task-unit" /></div>
           <div className="kc-field"><label className="kc-label" htmlFor="t-p">Propose to (optional)</label><select id="t-p" className="kc-input kcs-select" value={f.participantId} onChange={up('participantId')} data-testid="select-task-participant"><option value="">Leave open</option>{c.participants.filter((p) => p.active && p.role === 'Contributor').map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></div>
         </div>
-        <p className="kc-help">Assignments always need the contributor’s acceptance and never carry over to the next occurrence. Regulated care such as nursing or personal care cannot be booked here. Contributors can hold at most one assigned task per day.</p>
+        <p className="kc-help">Assignments always need the contributor’s acceptance and never carry over to the next occurrence. Regulated care such as nursing, personal care or clinical services cannot be booked here; a verified professional offer can only be reserved as an external appointment connection. Contributors can hold at most one assigned task per day.</p>
         {err && <p className="kc-error-text">{err}</p>}
       </fieldset>
       <div className="kc-form-actions"><button className="kc-btn kc-btn-primary" disabled={create.isPending} data-testid="button-create-task">{create.isPending ? 'Adding' : 'Add task'}</button></div>

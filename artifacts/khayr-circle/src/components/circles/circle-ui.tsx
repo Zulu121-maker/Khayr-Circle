@@ -13,7 +13,7 @@ export function CareDisclaimer() {
   return (
     <div className="kcc-disclaimer" role="note">
       <AlertTriangle size={16} />
-      <p style={{ margin: 0 }}><strong>Not for emergencies or professional care.</strong> In danger, call 911. Care Circles coordinate everyday practical help between neighbours; they do not replace medical, mental health, legal or other licensed professional care. Never request or share diagnoses, records, documents or money here.</p>
+      <p style={{ margin: 0 }}><strong>Not for emergencies or professional care.</strong> In danger, call 911. Care Circles coordinate everyday practical help between neighbours; they do not provide medical, mental health, legal or other licensed professional care. A verified professional offer can be reserved only as an external appointment connection: the service happens in the professional's own practice, and no circle or beneficiary details are shared with them. Never request or share diagnoses, records, documents or money here.</p>
     </div>
   );
 }

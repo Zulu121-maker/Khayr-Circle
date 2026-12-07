@@ -12,6 +12,7 @@ import type { PledgeStatus } from './pledgeStatus';
 import type { SupportCategory } from './supportCategory';
 
 export interface Pledge {
+  professionalContribution?: boolean;
   id: number;
   title: string;
   description: string;

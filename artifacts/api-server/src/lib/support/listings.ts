@@ -3,11 +3,15 @@ import { db, supportListingsTable, supportMatchesTable, supportReportsTable, typ
 import type { ExploreSupportParams, SupportInput, SupportReport } from "@workspace/api-zod";
 import { activeMatch, accountEvent, changeCapacity, cityKey, cleanListing, ensure, isAvailable, linkedListingIds, listingById, listingView, overlaps, supportWrite } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
+import { contributionAuthorization, snapshot } from "../professionals/eligibility";
 
 export async function createListing(actor: Member, input: SupportInput) {
-  const data = cleanListing(input, actor.fullName);
   return supportWrite(async (tx) => {
-    const [row] = await tx.insert(supportListingsTable).values({ ...data, ownerId: actor.id }).returning();
+    ensure(!input.professionalContribution || input.kind === "Offer", 400, "Professional profiles authorize offers, not client records or public regulated-service requests.");
+    const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}`, input.city);
+    ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services, not everyday support categories.");
+    const data = cleanListing(input, actor.fullName, Boolean(p?.regulated));
+    const [row] = await tx.insert(supportListingsTable).values({ ...data, ...(p ? snapshot(p) : {}), ownerId: actor.id }).returning();
     await accountEvent(tx, [actor.id], data.kind === "Offer" ? "Created a support offer" : "Created a private support request");
     return listingView(row, actor.id);
   });
@@ -25,14 +29,18 @@ export async function getListing(actor: Member, id: number) {
   return listingView(row, actor.id);
 }
 export async function updateListing(actor: Member, id: number, input: SupportInput) {
-  const data = cleanListing(input, actor.fullName);
   return supportWrite(async (tx) => {
     const row = await listingById(tx, id);
     ensure(row.ownerId === actor.id, 404, "Listing not found.");
+    ensure(!row.professionalProfileId || input.professionalContribution === true, 400, "A professional contribution cannot discard its verification safeguards.");
+    ensure(!input.professionalContribution || input.kind === "Offer", 400, "Professional profiles authorize offers only.");
+    const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}`, input.city);
+    ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");
+    const data = cleanListing(input, actor.fullName, Boolean(p?.regulated));
     ensure(!row.pledgeId, 409, "Manage future settings in My Khayr Pledges; period history cannot be edited here.");
     ensure(row.status === "Open" && row.reservedQuantity === 0 && row.fulfilledQuantity === 0, 409, "Only open listings without reservations or fulfilled commitments can be edited. Cancel active matches first.");
     ensure(data.kind === row.kind, 400, "A listing's offer/request type cannot be changed.");
-    const [saved] = await tx.update(supportListingsTable).set({ ...data, communityConsentAt: new Date(), updatedAt: new Date() })
+    const [saved] = await tx.update(supportListingsTable).set({ ...data, ...(p ? snapshot(p) : {}), communityConsentAt: new Date(), updatedAt: new Date() })
       .where(eq(supportListingsTable.id, id)).returning();
     await accountEvent(tx, [actor.id], "Updated a support listing");
     return listingView(saved, actor.id);
@@ -69,6 +77,8 @@ export async function exploreListings(actor: Member, filters: ExploreSupportPara
   }
   const rows = await db.select().from(supportListingsTable).where(inArray(supportListingsTable.status, ["Open", "Pending", "Matched"]));
   const ranked = rows.filter((row) => isAvailable(row)
+    && (!filters.professionalOnly || Boolean(row.professionalProfileId))
+    && (!filters.profession || row.professionalCategory === filters.profession)
     && (!filters.kind || row.kind === filters.kind)
     && (!filters.category || row.category === filters.category)
     && (!filters.city || cityKey(row.city) === cityKey(filters.city))

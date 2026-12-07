@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, MapPin, Package, RefreshCw, ShieldCheck, Spar
 import type { SupportListing, SupportStatus } from '@workspace/api-client-react';
 import { errorCode, errorMessage, errorStatus } from '@/lib/member';
 import { formatDay } from '@/lib/support';
+import { ProBadge } from '@/components/professionals/pro-ui';
 
 export function StatusPill({ status }: { status: SupportStatus }) {
   return <span className={`kcs-pill kcs-pill-${status}`} data-testid="status-support">{status}</span>;
@@ -47,6 +48,7 @@ export function ListingCard({ listing, showReason = false }: { listing: SupportL
       <div>
         <span className="kcs-kind">{listing.kind === 'Offer' ? 'Support offered' : 'Support needed'} · {listing.category}{listing.isMine ? ' · Yours' : ''}</span>
         {listing.pledgeId != null && <span className="kcp-badge" data-testid={`badge-pledge-${listing.id}`}>Khayr Pledge{listing.contributorType ? ` · ${listing.contributorType}` : ''}</span>}
+        {listing.professional && <ProBadge badge={listing.professional} />}
         <h3 className="serif">{listing.title}</h3>
       </div>
       <div className="kcs-card-side"><StatusPill status={listing.status} /><ArrowRight size={16} color="#9c7d45" /></div>

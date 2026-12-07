@@ -3,3 +3,4 @@
 - [Pledge privacy decisions](pledge-privacy-decisions.md) — attribution preferences do not publish profiles; eligibility uses practical confirmation, not sensitive proof.
 - [Care coordination decisions](care-coordination-decisions.md) — recurring care needs fresh assignments; free-form timeframes require conservative daily conflict protection.
 - [Preview DOM ownership](preview-dom-ownership.md) — external browser tooling may re-parent native selects; inspect actual DOM parents before blaming React versions.
+- [Professional giving safeguards](professional-giving-safeguards.md) — manual credential review authorizes external connections, not on-platform advice or disclosure of professional identity.

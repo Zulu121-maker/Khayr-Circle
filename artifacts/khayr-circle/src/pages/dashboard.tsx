@@ -1,5 +1,5 @@
 import { Link, Redirect } from 'wouter';
-import { ArrowUpRight, Bell, CalendarHeart, HandHeart, HeartHandshake, History, RefreshCw, Settings, UsersRound, Utensils } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Bell, CalendarHeart, HandHeart, HeartHandshake, History, RefreshCw, Settings, UsersRound, Utensils } from 'lucide-react';
 import { getGetMemberDashboardQueryKey, getGetSupportActivityQueryKey, useGetMemberDashboard, useGetSupportActivity, type Member } from '@workspace/api-client-react';
 import { PledgeOverview } from '@/components/pledges/pledge-ui';
 import { CirclesOverview } from '@/components/circles/circle-ui';
@@ -12,6 +12,7 @@ const MODULES = [
   { key: 'request', href: '/support/new/request', title: 'Request support', Icon: HeartHandshake, copy: 'Describe practical support in your own words, privately and with dignity.', wide: true },
   { key: 'pledges', href: '/pledges', title: 'Khayr Pledges', Icon: CalendarHeart, copy: 'Commit meals, time or know-how weekly, monthly or once, with capacity that resets each period.' },
   { key: 'circles', href: '/circles', title: 'Care Circles', Icon: UsersRound, copy: 'Small, consent-based private groups that look after someone together.' },
+  { key: 'professionals', href: '/professionals', title: 'Professional Giving', Icon: Briefcase, copy: 'Contribute expertise privately: mentorship, workshops, or verified appointment connections through external practices.' },
   { key: 'table', title: 'Community Table', Icon: Utensils, copy: 'Shared meals and gatherings where there is always room for one more.' },
 ];
 
@@ -84,7 +85,7 @@ function DashboardBody({ member }: { member: Member }) {
       </header>
 
       <section aria-labelledby="modules-title">
-        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">Give, request, Khayr Pledges and Care Circles are open. Other pathways are still being built carefully.</p></div>
+        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">Give, request, Khayr Pledges, Care Circles and Professional Giving are open. Other pathways are still being built carefully.</p></div>
         <div className="kc-modules">
           {MODULES.map(({ key, href, title, Icon, copy, wide }) => href ? (
             <Link key={key} href={href} className={`kc-module kcs-module-link${wide ? ' is-wide' : ''}`} data-testid={`card-module-${key}`}>

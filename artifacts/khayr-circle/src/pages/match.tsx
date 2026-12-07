@@ -10,6 +10,7 @@ import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, ConfirmBox, InlineError, PrivacyNote, StatusPill, authRedirect } from '@/components/support/support-ui';
 import { errorMessage, formatDate } from '@/lib/member';
 import { PLAN_METHODS, sensitiveIssue, toLocalInput, useInvalidateSupport } from '@/lib/support';
+import { ProBadge } from '@/components/professionals/pro-ui';
 import { nextStep } from '@/pages/activity';
 
 function Steps({ m }: { m: SupportMatch }) {
@@ -27,13 +28,16 @@ function Steps({ m }: { m: SupportMatch }) {
 function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unknown> }) {
   const save = useSaveSupportPlan();
   const [editing, setEditing] = useState(!m.plan);
-  const [method, setMethod] = useState<SupportPlanInputMethod | ''>(m.plan?.method ?? '');
+  const regulated = !!m.listing.professional?.regulated || !!m.sourceListing?.professional?.regulated;
+  const methods = regulated ? (['External professional channel'] as SupportPlanInputMethod[]) : PLAN_METHODS;
+  const [method, setMethod] = useState<SupportPlanInputMethod | ''>(regulated ? 'External professional channel' : (m.plan?.method ?? ''));
   const [when, setWhen] = useState(toLocalInput(m.plan?.scheduledFor));
   const [notes, setNotes] = useState(m.plan?.notes ?? '');
   const [err, setErr] = useState<string | null>(null);
   const locked = m.status !== 'Matched' || m.fulfilledByYou || m.fulfilledByOther;
   const submit = () => {
     if (!method) return setErr('Choose a fulfilment method.');
+    if (regulated && method !== 'External professional channel') return setErr('Regulated professional matches must use the external professional channel.');
     const d = new Date(when);
     if (!when || Number.isNaN(d.getTime())) return setErr('Choose a date and time.');
     if (notes.length > 1000) return setErr('Notes must be 1000 characters or fewer.');
@@ -44,6 +48,7 @@ function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unkno
   return (
     <section className="kc-panel">
       <div className="kc-panel-head"><h2 className="serif">Fulfilment plan</h2><span className="kc-private">Private</span></div>
+      {regulated && <div className="kcs-notice" style={{ marginBottom: 14 }} data-testid="notice-regulated-plan"><Lock size={16} /><p style={{ margin: 0 }}><strong>External professional channel only.</strong> This match connects to an appointment through the professional's own practice. Plan notes and messages are for logistics only: never share medical histories, diagnoses, health card numbers, legal documents, tax returns or account details. No consultation happens on KhayrCircle.</p></div>}
       <p className="kc-help" style={{ marginBottom: 14 }}>Responsible for delivering support: <strong>{m.isProvider ? 'You (supporting member)' : 'The other member (supporting member, anonymous)'}</strong>. Saving a plan records your agreement and asks the other member to agree again.</p>
       {m.plan && !editing ? (
         <dl className="kcs-dl" style={{ marginTop: 0 }}>
@@ -57,12 +62,12 @@ function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unkno
         <div className="kc-fields" style={{ gap: 14 }}>
           <div className="kc-field-row">
             <div className="kc-field"><label className="kc-label" htmlFor="pl-method">Method</label>
-              <select id="pl-method" className="kc-input kcs-select" value={method} onChange={(e) => setMethod(e.target.value as SupportPlanInputMethod)} data-testid="select-plan-method"><option value="">Choose</option>{PLAN_METHODS.map((p) => <option key={p} value={p}>{p}</option>)}</select></div>
+              <select id="pl-method" className="kc-input kcs-select" value={method} onChange={(e) => setMethod(e.target.value as SupportPlanInputMethod)} data-testid="select-plan-method"><option value="">Choose</option>{methods.map((p) => <option key={p} value={p}>{p}</option>)}</select></div>
             <div className="kc-field"><label className="kc-label" htmlFor="pl-when">Date and time</label>
               <input id="pl-when" type="datetime-local" className="kc-input" value={when} onChange={(e) => setWhen(e.target.value)} data-testid="input-plan-when" /></div>
           </div>
           <div className="kc-field"><label className="kc-label" htmlFor="pl-notes">Private notes <em>optional</em></label>
-            <textarea id="pl-notes" className="kc-input" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Only what is needed, for example a public meeting point." data-testid="input-plan-notes" /></div>
+            <textarea id="pl-notes" className="kc-input" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={regulated ? 'Logistics only, such as appointment timing. No symptoms, records, case or tax details.' : 'Only what is needed, for example a public meeting point.'} data-testid="input-plan-notes" /></div>
         </div>
       ) : <p className="kc-empty">No plan was saved.</p>}
       {(err || save.error) && <div className="kc-alert" role="alert">{err ?? errorMessage(save.error, 'We could not save the plan.')}</div>}
@@ -125,6 +130,7 @@ function Body() {
           <header className="kc-page-head">
             <p className="kc-kicker">Match · {m.listing.category}</p>
             <h1 className="serif">{m.listing.title}</h1>
+            {m.listing.professional && <ProBadge badge={m.listing.professional} />}
             <div className="kcs-actions" style={{ alignItems: 'center' }}><StatusPill status={m.status} /><span className="kc-help">Quantity {m.quantity} · {m.isProvider ? 'You are the supporting member' : 'You are receiving support'} · <Link href={`/support/${m.listing.id}`} className="kc-text-link">View listing</Link></span></div>
           </header>
           <div className="kcs-grid">

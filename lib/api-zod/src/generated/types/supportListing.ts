@@ -5,11 +5,13 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ProfessionalBadge } from './professionalBadge';
 import type { SupportCategory } from './supportCategory';
 import type { SupportListingKind } from './supportListingKind';
 import type { SupportStatus } from './supportStatus';
 
 export interface SupportListing {
+  professional?: ProfessionalBadge | null;
   id: number;
   kind: SupportListingKind;
   category: SupportCategory;

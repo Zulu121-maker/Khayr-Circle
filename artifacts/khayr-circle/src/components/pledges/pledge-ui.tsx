@@ -35,6 +35,7 @@ export function PledgeCard({ p }: { p: Pledge }) {
         <span className="kcs-kind">{p.frequency} · {p.category}</span>
         <PledgeStatusPill status={p.status} />
       </div>
+      {p.professionalContribution && <span className="kcp-badge" data-testid={`badge-pro-pledge-${p.id}`}>Professional contribution</span>}
       <h3 className="serif">{p.title}</h3>
       <p className="kcp-cadence">{cadence(p)}</p>
       <CapacityBar available={p.availableQuantity} reserved={p.reservedQuantity} fulfilled={p.fulfilledQuantity} unit={p.unit} compact />

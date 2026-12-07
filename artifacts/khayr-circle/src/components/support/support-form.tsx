@@ -47,6 +47,7 @@ export function SupportForm({ kind, defaultCity, initial, pending, error, saved,
     onSubmit({
       kind, category: category as SupportCategory, title: title.trim(), description: description.trim(), city: city.trim(), quantity: q,
       availability: availability.trim(), availableFrom, availableUntil: availableUntil || null, expiresOn: isOffer ? (expiresOn || null) : null, communityConsent: true,
+      ...(initial?.professional ? { professionalContribution: true } : {}),
     });
   };
 
@@ -116,7 +117,8 @@ export function SupportForm({ kind, defaultCity, initial, pending, error, saved,
           <AlertTriangle size={16} />
           <p style={{ margin: 0 }}><strong>Keep it practical and private.</strong> No cash, e-transfers, payments or gift cards. Do not include financial, medical or immigration details, or any name, address, email or phone number.</p>
         </div>
-        {category === 'Professional services' && <p className="kc-help">Only non-regulated practical expertise is available in this phase. Professional credentials are not verified here; regulated medical, legal, immigration and financial advice must wait for appropriate verification.</p>}
+        {initial?.professional ? <p className="kc-help">This remains a professional contribution ({initial.professional.regulated ? 'verified regulated' : 'self-declared non-regulated'}). Regulated services stay connection-only through external professional channels.</p>
+          : category === 'Professional services' && <p className="kc-help">General listings carry practical, non-regulated expertise only. Licensed professionals can apply for review and offer regulated appointment connections through Professional Giving at /professionals.</p>}
         <div className="kc-ack">
           <label>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-consent" />

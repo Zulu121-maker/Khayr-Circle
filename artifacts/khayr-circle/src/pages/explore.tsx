@@ -57,6 +57,7 @@ function Body() {
         <p className="kc-kicker">Explore · Barrie and nearby first</p>
         <h1 className="serif">Care, close <em>to home.</em></h1>
         <p>Anonymous listings from signed-in members. Matches are ranked by city, category, dates and what remains available.</p>
+        <p style={{ marginTop: 10 }}><Link href="/professionals" className="kc-text-link" data-testid="link-explore-professionals">Browse professional support by profession and city</Link></p>
       </header>
       {forId && (
         <div className="kcs-notice" style={{ marginBottom: 18 }}>

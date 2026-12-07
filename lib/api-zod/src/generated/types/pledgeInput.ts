@@ -10,6 +10,7 @@ import type { PledgeInputFrequency } from './pledgeInputFrequency';
 import type { SupportCategory } from './supportCategory';
 
 export interface PledgeInput {
+  professionalContribution?: boolean;
   /**
      * @minLength 3
      * @maxLength 100

@@ -3,10 +3,14 @@ import { pgTable, serial, integer, text, date, boolean, timestamp, check, index 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { membersTable } from "./members";
+import { professionalProfilesTable } from "./professionals";
 
 export const pledgesTable = pgTable("pledges", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").notNull().references(() => membersTable.id, { onDelete: "cascade" }),
+  professionalProfileId: integer("professional_profile_id").references(() => professionalProfilesTable.id),
+  professionalCategory: text("professional_category"),
+  professionalRegulated: boolean("professional_regulated"),
   title: text("title").notNull(), description: text("description").notNull(),
   category: text("category").notNull(),
   contributorType: text("contributor_type").$type<"Individual" | "Business" | "Professional">().notNull(),

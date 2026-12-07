@@ -51,7 +51,21 @@ Phase 5 activates **Care Circles**:
 - Compatible offers and active pledge capacity use the existing reservation, eligibility, mutual acceptance, plan and two-party fulfilment ledger. Prospective resource providers do not automatically join a circle or receive its private details.
 - Three interactive fictional scenarios use isolated, temporary browser state, never real member accounts, tasks or resources.
 
-**Community Table and notifications remain Coming soon.** No payments, cash transfers, gift cards, financial endowments, Waqf, ratings, rankings, public identities, full Professional Giving/partner portal, paid integrations or external messaging were added. Regulated services and credential claims are blocked across support creation and booking, including misclassified listings; keyword safeguards are not comprehensive moderation or professional verification.
+Phase 6 activates **Professional Giving**:
+
+- Existing members keep one account and create one private professional profile. Expertise, practice details, jurisdiction, registration number, optional official registry URL and external delivery arrangements are visible only to the owner and authorized reviewers.
+- Manual review has Not submitted, Pending review, Verified, Rejected, Suspended and Expired states. Only server-authorized reviewers can decide; self-verification is forbidden. Regulated bookings require current approval and confirmed external arrangements, not self-reported credentials.
+- Anonymous professional offers and one-time/weekly/monthly pledges reuse the existing listings, period capacity, mutual acceptance, matching, private logistics and two-party fulfilment system. Professional support integrates with Explore and Care Circle appointment-connection tasks without exposing circle details.
+- Profile edits invalidate prior approval, cancel unfinished linked reservations and pause active professional pledges. Rejection, suspension and expiry also stop affected activity; completed history remains. Reapproval does not automatically resume paused pledges.
+- Profession/city filters, current capacity, personal contributions/commitments and distinct credential versus self-declared labels are available from the member dashboard and Explore. Five fictional professional examples and an uninsured-student illustration use isolated browser state, never genuine credentials or bookings.
+
+**Community Table, full mosque/charity partner administration and notifications remain Coming soon.** No payments, commissions, billing, cash transfers, gift cards, endowments, Waqf, rankings, public member identities, telemedicine, consultation tools, paid integrations or external messaging were added. KhayrCircle connects members to external professional services; it does not provide healthcare, legal or financial advice, guarantee competence or handle emergencies.
+
+### Initial credential reviewers
+
+Reviewer access is **denied by default**. The project owner may configure `KHAYR_PROFESSIONAL_REVIEWER_EMAILS` as a comma-separated list of explicitly trusted existing accounts, then restart the API. In each environment separately, startup resolves exact verified primary Clerk emails and requires completed local member onboarding before granting a database reviewer role. No account is created and no first-user or browser-controlled admin shortcut exists. Development identity/grants do not transfer to production; nothing here publishes the app.
+
+The grant key is retained so subsequent startups do not restore a role revoked by setting that row's `active` field to `false`. There is deliberately no public role-grant endpoint or full user-administration portal. Configure operator access and retention procedures before public rollout. Reviews require human registry/scope/arrangement checks; approval is not a competency or safety certification.
 
 See [member privacy and security](docs/member-privacy-and-security.md) for consent, stored data, authorization, matching integrity and operational limitations. This work does not publish the application or change production data.
 
@@ -63,6 +77,7 @@ See [member privacy and security](docs/member-privacy-and-security.md) for conse
 - `pnpm --filter @workspace/api-server run test:support` runs support integration tests against the development database. It creates uniquely identified synthetic members and removes only those members and their linked test data on completion.
 - `pnpm --filter @workspace/api-server run test:pledges` covers cadence, renewal/idempotency, concurrent capacity, cancellation, safe edits, pause/resume, eligibility, matching/fulfilment and ownership. Its simulated clocks are scoped to its own synthetic pledge IDs, never all members.
 - `pnpm --filter @workspace/api-server run test:circles` covers beneficiary consent, invitation security, scoped roles, tasks/recurrence, concurrent assignments, private message audiences, pledge/match capacity, removal, withdrawal and closure. It removes only its own synthetic fixtures; clock simulation is scoped to its own circles.
+- `pnpm --filter @workspace/api-server run test:professionals` covers private profiles, reviewer permissions and self-verification, credential transitions/expiry, anonymous outputs, regulated-service gates, shared capacity/fulfilment, profile invalidation and Care Circle integration. It removes only its own synthetic members and review-role fixtures.
 - `pnpm --filter @workspace/api-spec run codegen` regenerates API hooks and validators after contract changes.
 - `pnpm --filter @workspace/db run push` applies schema changes to the development database only.
 - Clerk keys are managed as secrets. Never commit their values or log member data.

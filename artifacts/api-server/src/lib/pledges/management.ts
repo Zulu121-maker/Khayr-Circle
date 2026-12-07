@@ -4,14 +4,15 @@ import type { PledgeInput, PledgeAction } from "@workspace/api-zod";
 import { accountEvent, cleanListing, ensure, isAvailable, listingView, publicText, remaining, supportWrite, today, validDay, type Store } from "../support/common";
 import { currentStart, nextStart, periodEnd } from "./schedule";
 import { generatePeriod, refreshPledgePeriods } from "./periods";
+import { contributionAuthorization, snapshot } from "../professionals/eligibility";
 
 async function ownPledge(store: Store, id: number, actor: Member) {
   const [pledge] = await store.select().from(pledgesTable).where(and(eq(pledgesTable.id, id), eq(pledgesTable.ownerId, actor.id)));
   ensure(pledge, 404, "Pledge not found.");
   return pledge;
 }
-function cleanPledge(input: PledgeInput, actor: Member, editing = false) {
-  const { communityConsent, ...rest } = input;
+function cleanPledge(input: PledgeInput, actor: Member, editing = false, regulatedAllowed = false) {
+  const { communityConsent, professionalContribution: _professional, ...rest } = input;
   ensure(communityConsent === true, 400, "Agree to anonymous community sharing before saving.");
   ensure(validDay(input.startsOn) && (!input.endsOn || validDay(input.endsOn)), 400, "Choose valid calendar dates.");
   ensure(editing || input.startsOn >= today(), 400, "A new pledge must start today or later.");
@@ -26,9 +27,9 @@ function cleanPledge(input: PledgeInput, actor: Member, editing = false) {
     kind: "Offer", category: data.category, title: data.title, description: data.description,
     city: data.city, quantity: data.quantity, availability: data.availability,
     availableFrom: data.startsOn, availableUntil: data.endsOn, expiresOn: null, communityConsent: true,
-  }, actor.fullName);
+  }, actor.fullName, regulatedAllowed);
   publicText(`${data.unit}\n${data.eligibility}`, actor.fullName);
-  ensure(!/\b(healthcare|medical|clinical|diagnos\w*|treatment|therapy|legal advice|immigration advice|investment advice|financial advice|licensed|licenced|certified)\b/i.test(`${data.title}\n${data.description}\n${data.availability}`),
+  ensure(regulatedAllowed || !/\b(healthcare|medical|clinical|diagnos\w*|treatment|therapy|legal advice|immigration advice|investment advice|financial advice|licensed|licenced|certified)\b/i.test(`${data.title}\n${data.description}\n${data.availability}`),
     400, "Regulated services and credential claims require verification and cannot be booked in this phase. Share only non-regulated practical support.");
   ensure(!/\b(bank statement|income proof|medical record|diagnos\w*|passport|visa status|immigration status|social insurance|SIN number|credit score)\b/i.test(data.eligibility),
     400, "Use reasonable practical criteria without requesting sensitive information or proof.");
@@ -40,7 +41,7 @@ export async function pledgeView(store: Store, pledge: PledgeRow, actor: Member)
     .where(eq(pledgePeriodsTable.pledgeId, pledge.id)).orderBy(desc(pledgePeriodsTable.startsOn));
   const { ownerId: _owner, communityConsentAt: _consent, updatedAt: _updated, ...view } = pledge;
   return {
-    ...view, createdAt: pledge.createdAt.toISOString(),
+    ...view, professionalContribution: Boolean(pledge.professionalProfileId), createdAt: pledge.createdAt.toISOString(),
     availableQuantity: periods.reduce((n, p) => n + (isAvailable(p.listing) ? remaining(p.listing) : 0), 0),
     reservedQuantity: periods.reduce((n, p) => n + p.listing.reservedQuantity, 0),
     fulfilledQuantity: periods.reduce((n, p) => n + p.listing.fulfilledQuantity, 0),
@@ -50,10 +51,12 @@ export async function pledgeView(store: Store, pledge: PledgeRow, actor: Member)
   };
 }
 export async function createPledge(actor: Member, input: PledgeInput) {
-  const data = cleanPledge(input, actor);
   return supportWrite(async (tx) => {
+    const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
+    ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");
+    const data = cleanPledge(input, actor, false, Boolean(p?.regulated));
     const [pledge] = await tx.insert(pledgesTable).values({
-      ...data, ownerId: actor.id, nextPeriodStart: (() => {
+      ...data, ...(p ? { professionalProfileId: p.id, professionalCategory: p.category, professionalRegulated: p.regulated } : {}), ownerId: actor.id, nextPeriodStart: (() => {
         const next = nextStart(data, data.startsOn);
         return next && (!data.endsOn || next <= data.endsOn) ? next : null;
       })(),
@@ -74,11 +77,14 @@ export async function getMyPledges(actor: Member) {
   return Promise.all(pledges.map((p) => pledgeView(db, p, actor)));
 }
 export async function updatePledge(actor: Member, id: number, input: PledgeInput) {
-  const data = cleanPledge(input, actor, true);
   await ownPledge(db, id, actor);
   await refreshPledgePeriods(today(), id);
   return supportWrite(async (tx) => {
     const pledge = await ownPledge(tx, id, actor);
+    ensure(!pledge.professionalProfileId || input.professionalContribution === true, 400, "Professional pledges cannot discard verification safeguards.");
+    const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
+    ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");
+    const data = cleanPledge(input, actor, true, Boolean(p?.regulated));
     ensure(["Active", "Paused"].includes(pledge.status), 409, "Closed pledges cannot be edited. Create a new pledge instead.");
     ensure(data.frequency === pledge.frequency && data.startsOn === pledge.startsOn && data.unit === pledge.unit,
       400, "Frequency, start date and unit anchor the history and cannot change. Create another pledge for a different schedule or unit.");
@@ -86,7 +92,7 @@ export async function updatePledge(actor: Member, id: number, input: PledgeInput
     if (pledge.frequency === "One-time") {
       ensure(periods.every((p) => !p.reservedQuantity && !p.fulfilledQuantity), 409, "This one-time pledge has commitments. Manage those matches or create a new pledge; its terms cannot be rewritten.");
     }
-    const [saved] = await tx.update(pledgesTable).set({ ...data, communityConsentAt: new Date(), updatedAt: new Date() }).where(eq(pledgesTable.id, id)).returning();
+    const [saved] = await tx.update(pledgesTable).set({ ...data, ...(p ? { professionalProfileId: p.id, professionalCategory: p.category, professionalRegulated: p.regulated } : {}), communityConsentAt: new Date(), updatedAt: new Date() }).where(eq(pledgesTable.id, id)).returning();
     for (const row of periods) {
       if ((row.availableFrom > today() || pledge.frequency === "One-time") && !row.reservedQuantity && !row.fulfilledQuantity) {
         // Unstarted periods are never bookable. Updating them cannot alter an agreement.
@@ -94,6 +100,7 @@ export async function updatePledge(actor: Member, id: number, input: PledgeInput
         const endsOn = periodEnd(saved, row.availableFrom);
         const inRange = !saved.endsOn || row.availableFrom <= saved.endsOn;
         await tx.update(supportListingsTable).set({
+          ...(p ? snapshot(p) : {}),
           title: saved.title, description: saved.description, category: saved.category,
           contributorType: saved.contributorType, city: saved.city, quantity: saved.quantity,
           availability: saved.availability, eligibility: saved.eligibility, availableUntil: endsOn, expiresOn: endsOn,
@@ -120,6 +127,10 @@ export async function actOnPledge(actor: Member, id: number, input: PledgeAction
     ensure(["Active", "Paused"].includes(pledge.status), 409, "This pledge is already closed.");
     if (input.action === "pause") ensure(pledge.status === "Active", 409, "This pledge is already paused.");
     if (input.action === "resume") ensure(pledge.status === "Paused", 409, "Only paused pledges can resume.");
+    if (input.action === "resume" && pledge.professionalProfileId) {
+      const p = await contributionAuthorization(tx, actor.id, true, `${pledge.title}\n${pledge.description}\n${pledge.availability}\n${pledge.eligibility}`, pledge.city);
+      ensure(p && p.category === pledge.professionalCategory && p.regulated === pledge.professionalRegulated, 409, "The professional scope changed. Update future pledge settings or create a new contribution.");
+    }
     const status = input.action === "pause" ? "Paused" : input.action === "resume" ? "Active" : "Discontinued";
     const [saved] = await tx.update(pledgesTable).set({ status, updatedAt: new Date() }).where(eq(pledgesTable.id, id)).returning();
     // No match status, reservation counter or fulfilment record is changed here.

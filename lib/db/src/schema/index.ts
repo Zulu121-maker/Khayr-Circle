@@ -25,3 +25,6 @@ export * from "./circles";
 export * from "./circle-access";
 export * from "./circle-tasks";
 export * from "./circle-messages";
+export * from "./professionals";
+export * from "./professional-reviewers";
+export * from "./professional-reviews";

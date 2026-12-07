@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ExploreSupportKind } from './exploreSupportKind';
+import type { ExploreSupportProfessionalOnly } from './exploreSupportProfessionalOnly';
+import type { ProfessionalCategory } from './professionalCategory';
 
 export type ExploreSupportParams = {
 kind?: ExploreSupportKind;
@@ -18,4 +20,6 @@ city?: string;
  * @minimum 1
  */
 forListingId?: number;
+professionalOnly?: ExploreSupportProfessionalOnly;
+profession?: ProfessionalCategory;
 };

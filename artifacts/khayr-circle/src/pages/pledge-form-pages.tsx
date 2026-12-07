@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from 'wouter';
 import { ArrowLeft, Info } from 'lucide-react';
-import { getGetPledgeQueryKey, useCreatePledge, useGetPledge, useUpdatePledge, type Member } from '@workspace/api-client-react';
+import { getGetMyProfessionalQueryKey, getGetPledgeQueryKey, useCreatePledge, useGetMyProfessional, useGetPledge, useUpdatePledge, type Member } from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, InlineError, authRedirect } from '@/components/support/support-ui';
@@ -30,6 +30,8 @@ function EditBody({ member }: { member: Member }) {
   const [, navigate] = useLocation();
   const q = useGetPledge(id, { query: { enabled: Number.isFinite(id), queryKey: getGetPledgeQueryKey(id), retry: false } });
   const update = useUpdatePledge();
+  const pro = useGetMyProfessional({ query: { enabled: !!q.data?.professionalContribution, queryKey: getGetMyProfessionalQueryKey(), retry: false } });
+  const prof = pro.data?.profile;
   const invalidate = useInvalidatePledges();
   const redirect = authRedirect(q.error) ?? authRedirect(update.error);
   if (redirect) return <>{redirect}</>;
@@ -47,7 +49,8 @@ function EditBody({ member }: { member: Member }) {
           ) : (
             <>
               <div className="kcs-notice" style={{ marginBottom: 16 }}><Info size={16} /><p style={{ margin: 0 }}><strong>Changes apply to future periods only.</strong> {p.frequency === 'One-time' ? 'This unreserved pledge will update in place.' : 'The current period, past periods and any existing reservations stay as they are. Frequency and start date are fixed.'}</p></div>
-              <PledgeForm initial={p} defaultCity={member.city} lockSchedule pending={update.isPending} submitLabel="Save changes" cancelHref={`/pledges/${id}`}
+              {p.professionalContribution && <div className="kcs-notice" style={{ marginBottom: 16 }}><Info size={16} /><p style={{ margin: 0 }}><strong>Professional contribution.</strong> This stays a professional pledge. {prof?.eligible ? (prof.regulated ? 'Your regulated profile is currently verified.' : 'Your self-declared profile is active.') : 'Your professional profile is not currently eligible, so saving may be refused. Check it in Professional Giving.'}</p></div>}
+              <PledgeForm professional={p.professionalContribution && prof ? { regulated: prof.regulated, eligible: prof.eligible, city: prof.city } : undefined} initial={p} defaultCity={member.city} lockSchedule pending={update.isPending} submitLabel="Save changes" cancelHref={`/pledges/${id}`}
                 serverError={update.error ? (errorStatus(update.error) === 409 ? errorMessage(update.error, 'This pledge has commitments that cannot be changed.') : errorMessage(update.error, 'We could not save your changes.')) : null}
                 onSubmit={(data) => update.mutate({ pledgeId: id, data: { ...data, frequency: p.frequency, startsOn: p.startsOn.slice(0, 10), unit: p.unit } }, { onSuccess: async () => { await invalidate(); navigate(`/pledges/${id}`); } })} />
             </>

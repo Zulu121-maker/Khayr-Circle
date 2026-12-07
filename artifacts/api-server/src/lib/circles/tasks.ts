@@ -65,6 +65,7 @@ function compatible(offer: Awaited<ReturnType<typeof listingById>>, scope: Await
     && offer.category === series.category && cityKey(offer.city) === cityKey(scope.circle.city) && remaining(offer) >= series.quantity
     && offer.availableFrom <= task.dueOn && (!offer.availableUntil || offer.availableUntil >= task.dueOn)
     && (!offer.expiresOn || offer.expiresOn >= task.dueOn)
+    && (!offer.professionalRegulated || Boolean(offer.professionalExpiresOn && offer.professionalExpiresOn >= task.dueOn))
     // A pledge's unit must match. Ordinary offers have an unspecified unit and need human review.
     && (!offer.unit || offer.unit.trim().toLowerCase() === series.unit.trim().toLowerCase());
 }
@@ -122,7 +123,9 @@ export async function actOnCircleTask(actor: Member, circleId: number, taskId: n
         const offer = await listingById(tx, input.listingId);
         ensure(compatible(offer, scope, task, series), 409, "This offer no longer fits the task's city, category, date, unit or quantity.");
         await noConflict(tx, offer.ownerId, task);
-        careText([offer.title, offer.description, offer.eligibility].join("\n"), actor);
+        // The provider remains outside the circle. Professional authorization is
+        // checked by the shared reservation engine; no task/beneficiary context is copied.
+        if (!offer.professionalProfileId) careText([offer.title, offer.description, offer.eligibility].join("\n"), actor);
         const match = await expressInterestInStore(tx, actor, offer.id, {
           quantity: series.quantity, sourceListingId: null, consent: true, eligibilityConfirmed: input.eligibilityConfirmed ?? false,
         });

@@ -1,7 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { pledgesTable, pledgePeriodsTable, supportListingsTable, type PledgeRow } from "@workspace/db";
+import { pledgesTable, pledgePeriodsTable, supportListingsTable, professionalProfilesTable, type PledgeRow } from "@workspace/db";
 import { supportWrite, today, type Store } from "../support/common";
 import { nextStart, periodEnd } from "./schedule";
+import { snapshot } from "../professionals/eligibility";
 
 export async function generatePeriod(tx: Store, pledge: PledgeRow, start: string) {
   if (pledge.endsOn && start > pledge.endsOn) return;
@@ -10,7 +11,11 @@ export async function generatePeriod(tx: Store, pledge: PledgeRow, start: string
   )).limit(1);
   if (existing) return; // Never reset counters or rewrite a period on retries/resume.
   const endsOn = periodEnd(pledge, start);
+  const [p] = pledge.professionalProfileId ? await tx.select().from(professionalProfilesTable).where(eq(professionalProfilesTable.id, pledge.professionalProfileId)) : [];
   const [listing] = await tx.insert(supportListingsTable).values({
+    ...(p ? { ...snapshot(p), professionalCategory: pledge.professionalCategory, professionalRegulated: pledge.professionalRegulated,
+      professionalArrangements: snapshot(p).professionalArrangements && p.category === pledge.professionalCategory
+        && p.regulated === pledge.professionalRegulated && p.city.trim().toLowerCase() === pledge.city.trim().toLowerCase() } : {}),
     ownerId: pledge.ownerId, pledgeId: pledge.id, pledgeAccepting: pledge.status === "Active",
     kind: "Offer", title: pledge.title, description: pledge.description, category: pledge.category,
     contributorType: pledge.contributorType, city: pledge.city, quantity: pledge.quantity, unit: pledge.unit,

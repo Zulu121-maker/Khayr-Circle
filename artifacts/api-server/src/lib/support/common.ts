@@ -23,6 +23,10 @@ export const cityKey = (city: string) => city.trim().toLocaleLowerCase("en-CA").
 export const remaining = (row: SupportListingRow) => row.quantity - row.reservedQuantity - row.fulfilledQuantity;
 export function isAvailable(row: SupportListingRow) {
   return !["Cancelled", "Fulfilled"].includes(row.status) && remaining(row) > 0
+    && (!row.professionalProfileId || (row.professionalArrangements
+      && !["Rejected", "Suspended", "Expired"].includes(row.professionalStatus || "")
+      && (!row.professionalRegulated || (row.professionalStatus === "Verified" && Boolean(row.professionalExpiresOn && row.professionalExpiresOn >= today())))
+      && (!row.professionalExpiresOn || row.professionalExpiresOn >= today())))
     && (!row.pledgeId || (row.pledgeAccepting && row.availableFrom <= today()))
     && (!row.expiresOn || row.expiresOn >= today()) && (!row.availableUntil || row.availableUntil >= today());
 }
@@ -54,6 +58,11 @@ export function listingView(row: SupportListingRow, actorId: number, matchReason
     createdAt: row.createdAt.toISOString(), matchReason,
     pledgeId: row.pledgeId, unit: row.unit, eligibility: row.eligibility,
     contributorType: row.contributorType, acceptingInterest: isAvailable(row),
+    professional: row.professionalProfileId ? {
+      category: row.professionalCategory, regulated: row.professionalRegulated,
+      status: row.professionalStatus === "Verified" && (!row.professionalExpiresOn || row.professionalExpiresOn < today()) ? "Expired" : row.professionalStatus,
+      expiresOn: row.professionalExpiresOn, externalOnly: Boolean(row.professionalRegulated),
+    } : null,
   };
 }
 export async function changeCapacity(store: Store, id: number, reservedDelta: number, matchedDelta = 0, fulfilledDelta = 0) {
@@ -81,8 +90,8 @@ export function noMoney(text: string) {
     400, "Only practical support is allowed. Remove requests or offers involving money, payments, e-transfers or gift cards.");
 }
 export function noRegulatedSupport(text: string) {
-  ensure(!/\b(medical|healthcare|clinical|diagnos\w*|treatment|therapy|nurs(?:e|es|ing)|dental|dentist|dentistry|physiotherap\w*|psychotherap\w*|psycholog\w*|psychiatr\w*|counsell?ing|personal care|legal (?:advice|representation|services)|immigration (?:advice|consult\w*|representation|services)|investment advice|financial advice|licensed|licenced|certified)\b/i.test(text),
-    400, "Professional verification is not available. Only non-regulated practical support can be booked.");
+  ensure(!/\b(medical|healthcare|clinical|physician|doctors?|pharmacists?|accountants?|CPA|attorneys?|lawyers?|diagnos\w*|treatment|therapy|nurs(?:e|es|ing)|dental|dentists?|dentistry|physiotherap\w*|psychotherap\w*|psycholog\w*|psychiatr\w*|counsell?ing|personal care|legal (?:advice|representation|services)|immigration (?:advice|consult\w*|representation|services)|investment advice|financial (?:advice|planning)|tax (?:preparation|advice|filing)|licensed|licenced|certified)\b/i.test(text),
+    400, "Use Professional Giving for regulated services; approved credentials and external service arrangements are required. Ordinary listings remain non-regulated practical support.");
 }
 export function publicText(text: string, fullName: string) {
   noMoney(text);
@@ -98,13 +107,13 @@ export function validDay(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T12:00:00Z`))
     && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value;
 }
-export function cleanListing(input: SupportInput, fullName: string) {
-  const { communityConsent, ...rest } = input;
+export function cleanListing(input: SupportInput, fullName: string, regulatedAllowed = false) {
+  const { communityConsent, professionalContribution: _professional, ...rest } = input;
   ensure(communityConsent === true, 400, "Acknowledge anonymous community visibility before sharing a listing.");
   const data = { ...rest, title: rest.title.trim(), description: rest.description.trim(), city: rest.city.trim(), availability: rest.availability.trim() };
   ensure(data.title.length >= 3 && data.description.length >= 10 && data.city.length > 0 && data.availability.length >= 3, 400, "Complete the listing fields.");
   publicText([data.title, data.description, data.city, data.availability].join("\n"), fullName);
-  noRegulatedSupport(`${data.title}\n${data.description}`);
+  if (!regulatedAllowed) noRegulatedSupport(`${data.title}\n${data.description}\n${data.availability}`);
   ensure(validDay(data.availableFrom) && (!data.availableUntil || validDay(data.availableUntil)) && (!data.expiresOn || validDay(data.expiresOn)), 400, "Enter valid calendar dates.");
   ensure(!data.availableUntil || data.availableUntil >= data.availableFrom, 400, "The availability end must not precede its start.");
   ensure(!data.availableUntil || data.availableUntil >= today(), 400, "Availability cannot end in the past.");

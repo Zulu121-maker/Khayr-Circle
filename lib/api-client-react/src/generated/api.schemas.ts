@@ -419,6 +419,7 @@ export const SupportInputKind = {
 } as const;
 
 export interface SupportInput {
+  professionalContribution?: boolean;
   kind: SupportInputKind;
   category: SupportCategory;
   /**
@@ -463,7 +464,46 @@ export const SupportListingKind = {
   Request: 'Request',
 } as const;
 
+export type ProfessionalCategory = typeof ProfessionalCategory[keyof typeof ProfessionalCategory];
+
+
+export const ProfessionalCategory = {
+  Physician_or_healthcare_provider: 'Physician or healthcare provider',
+  Dentist: 'Dentist',
+  Pharmacist: 'Pharmacist',
+  Physiotherapist: 'Physiotherapist',
+  Lawyer: 'Lawyer',
+  Accountant: 'Accountant',
+  Teacher_or_tutor: 'Teacher or tutor',
+  Career_mentor: 'Career mentor',
+  Technology_professional: 'Technology professional',
+  Business_owner_or_consultant: 'Business owner or consultant',
+  Other_professional: 'Other professional',
+} as const;
+
+export type ProfessionalStatus = typeof ProfessionalStatus[keyof typeof ProfessionalStatus];
+
+
+export const ProfessionalStatus = {
+  Not_submitted: 'Not submitted',
+  Pending_review: 'Pending review',
+  Verified: 'Verified',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export interface ProfessionalBadge {
+  category: ProfessionalCategory;
+  regulated: boolean;
+  status: ProfessionalStatus;
+  /** @nullable */
+  expiresOn: string | null;
+  externalOnly: boolean;
+}
+
 export interface SupportListing {
+  professional?: ProfessionalBadge | null;
   id: number;
   kind: SupportListingKind;
   category: SupportCategory;
@@ -534,6 +574,7 @@ export const SupportPlanInputMethod = {
   External_courier: 'External courier',
   Appointment: 'Appointment',
   Virtual_session: 'Virtual session',
+  External_professional_channel: 'External professional channel',
 } as const;
 
 export interface SupportPlanInput {
@@ -637,6 +678,7 @@ export const PledgeInputFrequency = {
 } as const;
 
 export interface PledgeInput {
+  professionalContribution?: boolean;
   /**
      * @minLength 3
      * @maxLength 100
@@ -734,6 +776,7 @@ export const PledgeStatus = {
 } as const;
 
 export interface Pledge {
+  professionalContribution?: boolean;
   id: number;
   title: string;
   description: string;
@@ -774,6 +817,110 @@ export interface PledgeDemonstration {
   notice: string;
 }
 
+export type ProfessionalInputContributionMethod = typeof ProfessionalInputContributionMethod[keyof typeof ProfessionalInputContributionMethod];
+
+
+export const ProfessionalInputContributionMethod = {
+  External_professional_practice: 'External professional practice',
+  External_professional_channel: 'External professional channel',
+  Community_session: 'Community session',
+  Practical_assistance: 'Practical assistance',
+} as const;
+
+export interface ProfessionalInput {
+  category: ProfessionalCategory;
+  regulated: boolean;
+  /**
+     * @minLength 3
+     * @maxLength 600
+     */
+  expertise: string;
+  /** @maxLength 150 */
+  practiceName: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /** @maxLength 150 */
+  jurisdiction: string;
+  /** @maxLength 100 */
+  registrationNumber: string;
+  /** @maxLength 500 */
+  registryUrl: string;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  services: string;
+  contributionMethod: ProfessionalInputContributionMethod;
+  /**
+     * @minLength 10
+     * @maxLength 600
+     */
+  arrangements: string;
+  consent: true;
+}
+
+export type ProfessionalProfile = ProfessionalInput & ({
+  id: number;
+  version: number;
+  status: ProfessionalStatus;
+  /** @nullable */
+  expiresOn: string | null;
+  arrangementsConfirmed: boolean;
+  eligible: boolean;
+  updatedAt: string;
+});
+
+export interface ProfessionalAccount {
+  profile: ProfessionalProfile | null;
+  isReviewer: boolean;
+}
+
+export interface ProfessionalConsent {
+  consent: true;
+}
+
+export type ProfessionalDecisionStatus = typeof ProfessionalDecisionStatus[keyof typeof ProfessionalDecisionStatus];
+
+
+export const ProfessionalDecisionStatus = {
+  Verified: 'Verified',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export interface ProfessionalDecision {
+  status: ProfessionalDecisionStatus;
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  notes: string;
+  /** @nullable */
+  expiresOn: string | null;
+  registryChecked: boolean;
+  arrangementsConfirmed: boolean;
+  consent: true;
+}
+
+export interface ProfessionalAudit {
+  status: string;
+  notes: string;
+  createdAt: string;
+}
+
+export interface ProfessionalReviewRecord {
+  applicantName: string;
+  profile: ProfessionalProfile;
+  isOwn: boolean;
+  history: ProfessionalAudit[];
+}
+
 export type ExploreSupportParams = {
 kind?: ExploreSupportKind;
 category?: string;
@@ -785,6 +932,8 @@ city?: string;
  * @minimum 1
  */
 forListingId?: number;
+professionalOnly?: ExploreSupportProfessionalOnly;
+profession?: ProfessionalCategory;
 };
 
 export type ExploreSupportKind = typeof ExploreSupportKind[keyof typeof ExploreSupportKind];
@@ -793,5 +942,12 @@ export type ExploreSupportKind = typeof ExploreSupportKind[keyof typeof ExploreS
 export const ExploreSupportKind = {
   Offer: 'Offer',
   Request: 'Request',
+} as const;
+
+export type ExploreSupportProfessionalOnly = typeof ExploreSupportProfessionalOnly[keyof typeof ExploreSupportProfessionalOnly];
+
+
+export const ExploreSupportProfessionalOnly = {
+  true: 'true',
 } as const;
 

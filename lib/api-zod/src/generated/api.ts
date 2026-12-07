@@ -134,10 +134,19 @@ export const ExploreSupportQueryParams = zod.object({
   "kind": zod.enum(['Offer', 'Request']).optional(),
   "category": zod.coerce.string().optional(),
   "city": zod.coerce.string().max(exploreSupportQueryCityMax).optional(),
-  "forListingId": zod.coerce.number().int().min(1).optional()
+  "forListingId": zod.coerce.number().int().min(1).optional(),
+  "professionalOnly": zod.enum(['true']).optional(),
+  "profession": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']).optional()
 })
 
 export const ExploreSupportResponseItem = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -182,6 +191,7 @@ export const createSupportBodyAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\
 
 
 export const CreateSupportBody = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
   "title": zod.string().min(createSupportBodyTitleMin).max(createSupportBodyTitleMax),
@@ -196,6 +206,13 @@ export const CreateSupportBody = zod.object({
 })
 
 export const CreateSupportResponse = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -230,6 +247,13 @@ export const GetSupportParams = zod.object({
 })
 
 export const GetSupportResponse = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -280,6 +304,7 @@ export const updateSupportBodyAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\
 
 
 export const UpdateSupportBody = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
   "title": zod.string().min(updateSupportBodyTitleMin).max(updateSupportBodyTitleMax),
@@ -294,6 +319,13 @@ export const UpdateSupportBody = zod.object({
 })
 
 export const UpdateSupportResponse = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -328,6 +360,13 @@ export const WithdrawSupportParams = zod.object({
 })
 
 export const WithdrawSupportResponse = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -383,6 +422,13 @@ export const ExpressSupportInterestResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -408,6 +454,13 @@ export const ExpressSupportInterestResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -436,7 +489,7 @@ export const ExpressSupportInterestResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(expressSupportInterestResponsePlanOneNotesMax)
 }),zod.null()]),
@@ -481,6 +534,13 @@ export const getSupportActivityResponseMatchesItemPlanOneNotesMax = 1000;
 
 export const GetSupportActivityResponse = zod.object({
   "offers": zod.array(zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -506,6 +566,13 @@ export const GetSupportActivityResponse = zod.object({
   "acceptingInterest": zod.boolean()
 })),
   "requests": zod.array(zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -535,6 +602,13 @@ export const GetSupportActivityResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -560,6 +634,13 @@ export const GetSupportActivityResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -588,7 +669,7 @@ export const GetSupportActivityResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(getSupportActivityResponseMatchesItemPlanOneNotesMax)
 }),zod.null()]),
@@ -624,6 +705,13 @@ export const GetSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -649,6 +737,13 @@ export const GetSupportMatchResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -677,7 +772,7 @@ export const GetSupportMatchResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(getSupportMatchResponsePlanOneNotesMax)
 }),zod.null()]),
@@ -716,6 +811,13 @@ export const ActOnSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -741,6 +843,13 @@ export const ActOnSupportMatchResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -769,7 +878,7 @@ export const ActOnSupportMatchResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(actOnSupportMatchResponsePlanOneNotesMax)
 }),zod.null()]),
@@ -799,7 +908,7 @@ export const saveSupportPlanBodyNotesMax = 1000;
 
 
 export const SaveSupportPlanBody = zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(saveSupportPlanBodyNotesMax)
 })
@@ -813,6 +922,13 @@ export const SaveSupportPlanResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -838,6 +954,13 @@ export const SaveSupportPlanResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -866,7 +989,7 @@ export const SaveSupportPlanResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(saveSupportPlanResponsePlanOneNotesMax)
 }),zod.null()]),
@@ -908,6 +1031,13 @@ export const SendSupportMessageResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "quantity": zod.int(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -933,6 +1063,13 @@ export const SendSupportMessageResponse = zod.object({
   "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -961,7 +1098,7 @@ export const SendSupportMessageResponse = zod.object({
   "isProvider": zod.boolean(),
   "canAccept": zod.boolean(),
   "plan": zod.union([zod.object({
-  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session']),
+  "method": zod.enum(['Pickup', 'Volunteer delivery', 'Provider delivery', 'External courier', 'Appointment', 'Virtual session', 'External professional channel']),
   "scheduledFor": zod.coerce.date(),
   "notes": zod.string().max(sendSupportMessageResponsePlanOneNotesMax)
 }),zod.null()]),
@@ -996,6 +1133,7 @@ export const GetSupportDemonstrationsResponse = zod.array(GetSupportDemonstratio
 
 
 export const GetMyPledgesResponseItem = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "id": zod.int(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1020,6 +1158,13 @@ export const GetMyPledgesResponseItem = zod.object({
   "startsOn": zod.string(),
   "endsOn": zod.string().nullable(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1072,6 +1217,7 @@ export const createPledgeBodyEligibilityMax = 300;
 export const createPledgeBodyAnonymousContributionDefault = true;
 
 export const CreatePledgeBody = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "title": zod.string().min(createPledgeBodyTitleMin).max(createPledgeBodyTitleMax),
   "description": zod.string().min(createPledgeBodyDescriptionMin).max(createPledgeBodyDescriptionMax),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1089,6 +1235,7 @@ export const CreatePledgeBody = zod.object({
 })
 
 export const CreatePledgeResponse = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "id": zod.int(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1113,6 +1260,13 @@ export const CreatePledgeResponse = zod.object({
   "startsOn": zod.string(),
   "endsOn": zod.string().nullable(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1167,6 +1321,7 @@ export const GetPledgeParams = zod.object({
 })
 
 export const GetPledgeResponse = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "id": zod.int(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1191,6 +1346,13 @@ export const GetPledgeResponse = zod.object({
   "startsOn": zod.string(),
   "endsOn": zod.string().nullable(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1249,6 +1411,7 @@ export const updatePledgeBodyEligibilityMax = 300;
 export const updatePledgeBodyAnonymousContributionDefault = true;
 
 export const UpdatePledgeBody = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "title": zod.string().min(updatePledgeBodyTitleMin).max(updatePledgeBodyTitleMax),
   "description": zod.string().min(updatePledgeBodyDescriptionMin).max(updatePledgeBodyDescriptionMax),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1266,6 +1429,7 @@ export const UpdatePledgeBody = zod.object({
 })
 
 export const UpdatePledgeResponse = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "id": zod.int(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1290,6 +1454,13 @@ export const UpdatePledgeResponse = zod.object({
   "startsOn": zod.string(),
   "endsOn": zod.string().nullable(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1332,6 +1503,7 @@ export const ActOnPledgeBody = zod.object({
 })
 
 export const ActOnPledgeResponse = zod.object({
+  "professionalContribution": zod.boolean().optional(),
   "id": zod.int(),
   "title": zod.string(),
   "description": zod.string(),
@@ -1356,6 +1528,13 @@ export const ActOnPledgeResponse = zod.object({
   "startsOn": zod.string(),
   "endsOn": zod.string().nullable(),
   "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
@@ -1382,6 +1561,322 @@ export const ActOnPledgeResponse = zod.object({
 })
 })),
   "createdAt": zod.coerce.date()
+})
+
+
+export const getMyProfessionalResponseProfileOneOneExpertiseMin = 3;
+export const getMyProfessionalResponseProfileOneOneExpertiseMax = 600;
+
+export const getMyProfessionalResponseProfileOneOnePracticeNameMax = 150;
+
+export const getMyProfessionalResponseProfileOneOneCityMax = 100;
+
+export const getMyProfessionalResponseProfileOneOneJurisdictionMax = 150;
+
+export const getMyProfessionalResponseProfileOneOneRegistrationNumberMax = 100;
+
+export const getMyProfessionalResponseProfileOneOneRegistryUrlMax = 500;
+
+export const getMyProfessionalResponseProfileOneOneServicesMin = 10;
+export const getMyProfessionalResponseProfileOneOneServicesMax = 1000;
+
+export const getMyProfessionalResponseProfileOneOneArrangementsMin = 10;
+export const getMyProfessionalResponseProfileOneOneArrangementsMax = 600;
+
+
+
+export const GetMyProfessionalResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(getMyProfessionalResponseProfileOneOneExpertiseMin).max(getMyProfessionalResponseProfileOneOneExpertiseMax),
+  "practiceName": zod.string().max(getMyProfessionalResponseProfileOneOnePracticeNameMax),
+  "city": zod.string().min(1).max(getMyProfessionalResponseProfileOneOneCityMax),
+  "jurisdiction": zod.string().max(getMyProfessionalResponseProfileOneOneJurisdictionMax),
+  "registrationNumber": zod.string().max(getMyProfessionalResponseProfileOneOneRegistrationNumberMax),
+  "registryUrl": zod.string().max(getMyProfessionalResponseProfileOneOneRegistryUrlMax),
+  "services": zod.string().min(getMyProfessionalResponseProfileOneOneServicesMin).max(getMyProfessionalResponseProfileOneOneServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(getMyProfessionalResponseProfileOneOneArrangementsMin).max(getMyProfessionalResponseProfileOneOneArrangementsMax),
+  "consent": zod.literal(true)
+}).and(zod.object({
+  "id": zod.int(),
+  "version": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "arrangementsConfirmed": zod.boolean(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const saveProfessionalBodyExpertiseMin = 3;
+export const saveProfessionalBodyExpertiseMax = 600;
+
+export const saveProfessionalBodyPracticeNameMax = 150;
+
+export const saveProfessionalBodyCityMax = 100;
+
+export const saveProfessionalBodyJurisdictionMax = 150;
+
+export const saveProfessionalBodyRegistrationNumberMax = 100;
+
+export const saveProfessionalBodyRegistryUrlMax = 500;
+
+export const saveProfessionalBodyServicesMin = 10;
+export const saveProfessionalBodyServicesMax = 1000;
+
+export const saveProfessionalBodyArrangementsMin = 10;
+export const saveProfessionalBodyArrangementsMax = 600;
+
+
+
+export const SaveProfessionalBody = zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(saveProfessionalBodyExpertiseMin).max(saveProfessionalBodyExpertiseMax),
+  "practiceName": zod.string().max(saveProfessionalBodyPracticeNameMax),
+  "city": zod.string().min(1).max(saveProfessionalBodyCityMax),
+  "jurisdiction": zod.string().max(saveProfessionalBodyJurisdictionMax),
+  "registrationNumber": zod.string().max(saveProfessionalBodyRegistrationNumberMax),
+  "registryUrl": zod.string().max(saveProfessionalBodyRegistryUrlMax),
+  "services": zod.string().min(saveProfessionalBodyServicesMin).max(saveProfessionalBodyServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(saveProfessionalBodyArrangementsMin).max(saveProfessionalBodyArrangementsMax),
+  "consent": zod.literal(true)
+})
+
+export const saveProfessionalResponseProfileOneOneExpertiseMin = 3;
+export const saveProfessionalResponseProfileOneOneExpertiseMax = 600;
+
+export const saveProfessionalResponseProfileOneOnePracticeNameMax = 150;
+
+export const saveProfessionalResponseProfileOneOneCityMax = 100;
+
+export const saveProfessionalResponseProfileOneOneJurisdictionMax = 150;
+
+export const saveProfessionalResponseProfileOneOneRegistrationNumberMax = 100;
+
+export const saveProfessionalResponseProfileOneOneRegistryUrlMax = 500;
+
+export const saveProfessionalResponseProfileOneOneServicesMin = 10;
+export const saveProfessionalResponseProfileOneOneServicesMax = 1000;
+
+export const saveProfessionalResponseProfileOneOneArrangementsMin = 10;
+export const saveProfessionalResponseProfileOneOneArrangementsMax = 600;
+
+
+
+export const SaveProfessionalResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(saveProfessionalResponseProfileOneOneExpertiseMin).max(saveProfessionalResponseProfileOneOneExpertiseMax),
+  "practiceName": zod.string().max(saveProfessionalResponseProfileOneOnePracticeNameMax),
+  "city": zod.string().min(1).max(saveProfessionalResponseProfileOneOneCityMax),
+  "jurisdiction": zod.string().max(saveProfessionalResponseProfileOneOneJurisdictionMax),
+  "registrationNumber": zod.string().max(saveProfessionalResponseProfileOneOneRegistrationNumberMax),
+  "registryUrl": zod.string().max(saveProfessionalResponseProfileOneOneRegistryUrlMax),
+  "services": zod.string().min(saveProfessionalResponseProfileOneOneServicesMin).max(saveProfessionalResponseProfileOneOneServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(saveProfessionalResponseProfileOneOneArrangementsMin).max(saveProfessionalResponseProfileOneOneArrangementsMax),
+  "consent": zod.literal(true)
+}).and(zod.object({
+  "id": zod.int(),
+  "version": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "arrangementsConfirmed": zod.boolean(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const SubmitProfessionalBody = zod.object({
+  "consent": zod.literal(true)
+})
+
+export const submitProfessionalResponseProfileOneOneExpertiseMin = 3;
+export const submitProfessionalResponseProfileOneOneExpertiseMax = 600;
+
+export const submitProfessionalResponseProfileOneOnePracticeNameMax = 150;
+
+export const submitProfessionalResponseProfileOneOneCityMax = 100;
+
+export const submitProfessionalResponseProfileOneOneJurisdictionMax = 150;
+
+export const submitProfessionalResponseProfileOneOneRegistrationNumberMax = 100;
+
+export const submitProfessionalResponseProfileOneOneRegistryUrlMax = 500;
+
+export const submitProfessionalResponseProfileOneOneServicesMin = 10;
+export const submitProfessionalResponseProfileOneOneServicesMax = 1000;
+
+export const submitProfessionalResponseProfileOneOneArrangementsMin = 10;
+export const submitProfessionalResponseProfileOneOneArrangementsMax = 600;
+
+
+
+export const SubmitProfessionalResponse = zod.object({
+  "profile": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(submitProfessionalResponseProfileOneOneExpertiseMin).max(submitProfessionalResponseProfileOneOneExpertiseMax),
+  "practiceName": zod.string().max(submitProfessionalResponseProfileOneOnePracticeNameMax),
+  "city": zod.string().min(1).max(submitProfessionalResponseProfileOneOneCityMax),
+  "jurisdiction": zod.string().max(submitProfessionalResponseProfileOneOneJurisdictionMax),
+  "registrationNumber": zod.string().max(submitProfessionalResponseProfileOneOneRegistrationNumberMax),
+  "registryUrl": zod.string().max(submitProfessionalResponseProfileOneOneRegistryUrlMax),
+  "services": zod.string().min(submitProfessionalResponseProfileOneOneServicesMin).max(submitProfessionalResponseProfileOneOneServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(submitProfessionalResponseProfileOneOneArrangementsMin).max(submitProfessionalResponseProfileOneOneArrangementsMax),
+  "consent": zod.literal(true)
+}).and(zod.object({
+  "id": zod.int(),
+  "version": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "arrangementsConfirmed": zod.boolean(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),zod.null()]),
+  "isReviewer": zod.boolean()
+})
+
+
+export const getProfessionalReviewsResponseProfileOneExpertiseMin = 3;
+export const getProfessionalReviewsResponseProfileOneExpertiseMax = 600;
+
+export const getProfessionalReviewsResponseProfileOnePracticeNameMax = 150;
+
+export const getProfessionalReviewsResponseProfileOneCityMax = 100;
+
+export const getProfessionalReviewsResponseProfileOneJurisdictionMax = 150;
+
+export const getProfessionalReviewsResponseProfileOneRegistrationNumberMax = 100;
+
+export const getProfessionalReviewsResponseProfileOneRegistryUrlMax = 500;
+
+export const getProfessionalReviewsResponseProfileOneServicesMin = 10;
+export const getProfessionalReviewsResponseProfileOneServicesMax = 1000;
+
+export const getProfessionalReviewsResponseProfileOneArrangementsMin = 10;
+export const getProfessionalReviewsResponseProfileOneArrangementsMax = 600;
+
+
+
+export const GetProfessionalReviewsResponseItem = zod.object({
+  "applicantName": zod.string(),
+  "profile": zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(getProfessionalReviewsResponseProfileOneExpertiseMin).max(getProfessionalReviewsResponseProfileOneExpertiseMax),
+  "practiceName": zod.string().max(getProfessionalReviewsResponseProfileOnePracticeNameMax),
+  "city": zod.string().min(1).max(getProfessionalReviewsResponseProfileOneCityMax),
+  "jurisdiction": zod.string().max(getProfessionalReviewsResponseProfileOneJurisdictionMax),
+  "registrationNumber": zod.string().max(getProfessionalReviewsResponseProfileOneRegistrationNumberMax),
+  "registryUrl": zod.string().max(getProfessionalReviewsResponseProfileOneRegistryUrlMax),
+  "services": zod.string().min(getProfessionalReviewsResponseProfileOneServicesMin).max(getProfessionalReviewsResponseProfileOneServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(getProfessionalReviewsResponseProfileOneArrangementsMin).max(getProfessionalReviewsResponseProfileOneArrangementsMax),
+  "consent": zod.literal(true)
+}).and(zod.object({
+  "id": zod.int(),
+  "version": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "arrangementsConfirmed": zod.boolean(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "status": zod.string(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+export const GetProfessionalReviewsResponse = zod.array(GetProfessionalReviewsResponseItem)
+
+
+
+
+
+export const ReviewProfessionalParams = zod.object({
+  "profileId": zod.coerce.number().int().min(1)
+})
+
+
+export const reviewProfessionalBodyNotesMin = 10;
+export const reviewProfessionalBodyNotesMax = 1500;
+
+
+
+export const ReviewProfessionalBody = zod.object({
+  "status": zod.enum(['Verified', 'Rejected', 'Suspended', 'Expired']),
+  "version": zod.int().min(1),
+  "notes": zod.string().min(reviewProfessionalBodyNotesMin).max(reviewProfessionalBodyNotesMax),
+  "expiresOn": zod.string().nullable(),
+  "registryChecked": zod.boolean(),
+  "arrangementsConfirmed": zod.boolean(),
+  "consent": zod.literal(true)
+})
+
+export const reviewProfessionalResponseProfileOneExpertiseMin = 3;
+export const reviewProfessionalResponseProfileOneExpertiseMax = 600;
+
+export const reviewProfessionalResponseProfileOnePracticeNameMax = 150;
+
+export const reviewProfessionalResponseProfileOneCityMax = 100;
+
+export const reviewProfessionalResponseProfileOneJurisdictionMax = 150;
+
+export const reviewProfessionalResponseProfileOneRegistrationNumberMax = 100;
+
+export const reviewProfessionalResponseProfileOneRegistryUrlMax = 500;
+
+export const reviewProfessionalResponseProfileOneServicesMin = 10;
+export const reviewProfessionalResponseProfileOneServicesMax = 1000;
+
+export const reviewProfessionalResponseProfileOneArrangementsMin = 10;
+export const reviewProfessionalResponseProfileOneArrangementsMax = 600;
+
+
+
+export const ReviewProfessionalResponse = zod.object({
+  "applicantName": zod.string(),
+  "profile": zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "expertise": zod.string().min(reviewProfessionalResponseProfileOneExpertiseMin).max(reviewProfessionalResponseProfileOneExpertiseMax),
+  "practiceName": zod.string().max(reviewProfessionalResponseProfileOnePracticeNameMax),
+  "city": zod.string().min(1).max(reviewProfessionalResponseProfileOneCityMax),
+  "jurisdiction": zod.string().max(reviewProfessionalResponseProfileOneJurisdictionMax),
+  "registrationNumber": zod.string().max(reviewProfessionalResponseProfileOneRegistrationNumberMax),
+  "registryUrl": zod.string().max(reviewProfessionalResponseProfileOneRegistryUrlMax),
+  "services": zod.string().min(reviewProfessionalResponseProfileOneServicesMin).max(reviewProfessionalResponseProfileOneServicesMax),
+  "contributionMethod": zod.enum(['External professional practice', 'External professional channel', 'Community session', 'Practical assistance']),
+  "arrangements": zod.string().min(reviewProfessionalResponseProfileOneArrangementsMin).max(reviewProfessionalResponseProfileOneArrangementsMax),
+  "consent": zod.literal(true)
+}).and(zod.object({
+  "id": zod.int(),
+  "version": zod.int(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "arrangementsConfirmed": zod.boolean(),
+  "eligible": zod.boolean(),
+  "updatedAt": zod.string()
+})),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "status": zod.string(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
 })
 
 
@@ -1870,6 +2365,13 @@ export const GetCircleTaskResourcesParams = zod.object({
 })
 
 export const GetCircleTaskResourcesResponseItem = zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
   "id": zod.int(),
   "kind": zod.enum(['Offer', 'Request']),
   "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),

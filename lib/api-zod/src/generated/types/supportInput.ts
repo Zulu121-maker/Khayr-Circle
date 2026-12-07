@@ -9,6 +9,7 @@ import type { SupportCategory } from './supportCategory';
 import type { SupportInputKind } from './supportInputKind';
 
 export interface SupportInput {
+  professionalContribution?: boolean;
   kind: SupportInputKind;
   category: SupportCategory;
   /**
