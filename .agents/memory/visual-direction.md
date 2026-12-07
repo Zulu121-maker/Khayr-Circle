@@ -5,7 +5,7 @@ description: User-approved visual references and scope boundaries for KhayrCircl
 
 Treat the supplied landing-reference and stories-reference images as the primary design specification, not loose inspiration. Use the supplied individual photographs and SVG logos as actual local website assets rather than displaying the reference screenshots.
 
-**Why:** The user explicitly approved these designs for the premium visual redesign.
+**Why:** The user explicitly approved these designs for the premium visual redesign, then approved the redesigned landing page overall. Subsequent work should be targeted refinements, not another full redesign.
 
 **How to apply:** Match the emerald hero, white and gold editorial typography, geometric watermark, full-width community dining photograph, ivory welcome area, gold philosophy icons, and editorial image/text stories. Maintain the same visual language in other sections and responsive mobile stacking.
 

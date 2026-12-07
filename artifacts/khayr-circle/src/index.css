@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -440,6 +440,38 @@ button:focus-visible, a:focus-visible { outline: 2px solid #aa8e53; outline-offs
 .beginnings-photo { position: relative; overflow: hidden; }
 .beginnings-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% center; }
 .closing-logo { display: block; width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 50%; }
+
+/* Targeted refinements: a shorter opening, distinct welcome imagery, and Quranic foundation. */
+.hero-photo { position: relative; border-top: 1px solid rgba(212,183,125,.4); }
+.hero-photo::before { content: ''; position: absolute; inset: 0 0 auto; height: 48px; z-index: 1; background: linear-gradient(to bottom, rgba(9,46,37,.34), transparent); pointer-events: none; }
+.beginnings-photo { margin: 0; background: #343e38; }
+.beginnings-photo img { object-position: 50% 36%; }
+.beginnings-photo-credit { position: absolute; inset: auto 0 0; z-index: 1; padding: 36px 20px 15px; color: var(--ivory); background: linear-gradient(transparent, rgba(7,31,25,.92)); font-size: 12px; line-height: 1.6; }
+.beginnings-photo-credit a { text-decoration: underline; text-underline-offset: 3px; }
+.quran-verse { margin: 0 0 30px; padding: 28px 0; border-top: 1px solid var(--gold); border-bottom: 1px solid #d8caaa; }
+.quran-verse blockquote { margin: 0; }
+.foundations-copy .verse-arabic { max-width: none; margin: 0 0 20px; color: var(--forest); font-family: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif; font-size: clamp(30px, 3.1vw, 42px); font-weight: 500; line-height: 2; letter-spacing: normal; text-align: right; overflow-wrap: anywhere; }
+.foundations-copy .verse-translation { margin: 0 0 20px; color: var(--forest); font-family: var(--app-font-serif); font-size: clamp(20px, 2vw, 25px); line-height: 1.6; }
+.quran-verse figcaption { color: #806635; font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+.quran-verse cite { font-style: normal; }
+.foundations-copy .foundations-statement { margin: 0 0 24px; color: var(--forest); font-size: 15px; font-weight: 700; line-height: 1.9; }
+.gold-eyebrow, .story-category { color: #806635; }
+.contribution-item p, .contribution-aside > p:not(.eyebrow), .journey-copy > p:not(.eyebrow), .journey-trust p, .step-label p,
+.beginnings-content > p:not(.eyebrow), .foundations-copy > p:not(.foundation-lead):not(.foundations-statement), .path-item p, .section-intro { font-size: 14px; }
+.text-link, .beginning-list li, .journey-trust strong { font-size: 13px; line-height: 1.7; }
+.place-inner > div:nth-child(2) > p:last-child, .closing-note, .footer-column a, .footer-column button,
+.footer-column small, .onboarding-dialog small, .contribution-footnote { font-size: 12px; line-height: 1.8; }
+.footer-column small, .footer-bottom { color: rgba(248,245,237,.72); }
+.footer-bottom { font-size: 10px; line-height: 1.7; }
+.contribution-top > span:last-child, .step-number, .foundation-values span { color: #806635; font-size: 11px; }
+.scenario-note, .welcome-coda, .place-inner > div:nth-child(2) > p:last-child { font-size: 14px; }
+.foundations-copy { min-width: 0; }
+@media (min-width: 901px) {
+  .hero-section { padding: 28px 0 32px; }
+  .hero-copy h1 { margin: 14px 0 16px; font-size: clamp(54px, 4.65vw, 68px); line-height: 1.04; }
+  .hero-sub { max-width: 650px; font-size: 16px; }
+  .hero-actions { margin-top: 22px; }
+}
 
 @media (max-width: 900px) {
   .hero-watermark { right: -160px; width: 420px; opacity: .35; }

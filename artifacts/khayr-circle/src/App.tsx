@@ -10,6 +10,7 @@ import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
 import elderlyPhoto from './assets/elderly.jpg';
 import familyPhoto from './assets/family.jpg';
+import welcomePhoto from './assets/new-beginnings-welcome.jpg';
 import logoDark from './assets/logo-dark.svg';
 
 const queryClient = new QueryClient();
@@ -249,9 +250,10 @@ function Home() {
         </section>
 
         <section className="beginnings-section">
-          <div className="beginnings-photo">
-            <img src={heroIftar} alt="Community members of different generations sharing a meal together outdoors" loading="lazy" />
-          </div>
+          <figure className="beginnings-photo">
+            <img src={welcomePhoto} alt="Three Muslim women from different backgrounds smiling and sharing study time around a laptop" loading="lazy" />
+            <figcaption className="beginnings-photo-credit">Representative photograph · <a href="https://www.pexels.com/photo/6281988/" target="_blank" rel="noopener noreferrer">Pexels</a></figcaption>
+          </figure>
           <div className="beginnings-content">
             <p className="eyebrow">NEW BEGINNINGS</p>
             <h2 className="serif">A place to land.<br /><em>A reason to stay.</em></h2>
@@ -267,13 +269,21 @@ function Home() {
           </div>
         </section>
 
-        <section className="foundations-section section-pad">
+        <section className="foundations-section section-pad" aria-labelledby="foundations-title">
           <div className="wrap foundations-layout">
             <div className="foundations-title">
               <p className="eyebrow">WHAT HOLDS US TOGETHER</p>
-              <h2 className="serif">Rooted in<br /><em>what matters.</em></h2>
+              <h2 id="foundations-title" className="serif">Rooted in<br /><em>what matters.</em></h2>
             </div>
             <div className="foundations-copy">
+              <figure className="quran-verse">
+                <blockquote cite="https://quran.com/5/2">
+                  <p className="verse-arabic" lang="ar" dir="rtl">وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ</p>
+                  <p className="verse-translation">“Cooperate with one another in goodness and righteousness.”</p>
+                </blockquote>
+                <figcaption><cite>Quran — Al-Ma'idah 5:2.</cite></figcaption>
+              </figure>
+              <p className="foundations-statement">Rooted in the Quran. Inspired by the Sunnah. Open to humanity.</p>
               <p className="foundation-lead">Inspired by the values found across the Quran and Sunnah, we hold generosity, dignity, compassion, and collective responsibility as the heart of community care.</p>
               <p>These foundations are a compass, not a claim of perfection. They ask us to give without diminishing, receive without shame, and remember that wellbeing is something we tend together.</p>
               <div className="foundation-values"><span>GENEROSITY</span><span>DIGNITY</span><span>COMPASSION</span><span>RESPONSIBILITY</span></div>
