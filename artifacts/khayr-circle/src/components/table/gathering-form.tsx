@@ -47,7 +47,8 @@ export function GatheringForm({ initial, host, canPublish, pending, serverError,
   const needsCancel = hasRequests && termsChanged;
   const wasPublished = initial?.status === 'Published';
 
-  const toggle = <T extends string>(list: T[], set: (v: T[]) => void, v: T) => {
+  const toggle = <T extends string>(list: T[], set: (v: T[]) => void, v: T, errKey?: keyof Errs) => {
+    if (errKey) setErrors((prev) => (prev[errKey] ? { ...prev, [errKey]: undefined } : prev));
     if (v === 'Not specified') { set(list.includes(v) ? [] : [v]); return; }
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list.filter((x) => x !== 'Not specified'), v]);
   };
@@ -123,9 +124,9 @@ export function GatheringForm({ initial, host, canPublish, pending, serverError,
       <fieldset className="kc-fields">
         <legend className="kct-legend serif">Welcome details</legend>
         <div className="kc-field"><span className="kc-label">Dietary accommodations <em>host-provided</em></span>
-          <div className="kct-toggles" role="group" aria-label="Dietary accommodations">{DIETARY.map((d) => <button type="button" key={d} aria-pressed={dietary.includes(d)} className={dietary.includes(d) ? 'is-on' : ''} onClick={() => toggle(dietary, setDietary, d)} data-testid={`toggle-dietary-${d}`}>{d}</button>)}</div>{err('dietary')}</div>
+          <div className="kct-toggles" role="group" aria-label="Dietary accommodations">{DIETARY.map((d) => <button type="button" key={d} aria-pressed={dietary.includes(d)} className={dietary.includes(d) ? 'is-on' : ''} onClick={() => toggle(dietary, setDietary, d, 'dietary')} data-testid={`toggle-dietary-${d}`}>{d}</button>)}</div>{err('dietary')}</div>
         <div className="kc-field"><span className="kc-label">Accessibility</span>
-          <div className="kct-toggles" role="group" aria-label="Accessibility">{ACCESSIBILITY.map((d) => <button type="button" key={d} aria-pressed={access.includes(d)} className={access.includes(d) ? 'is-on' : ''} onClick={() => toggle(access, setAccess, d)} data-testid={`toggle-access-${d}`}>{d}</button>)}</div>{err('accessibility')}</div>
+          <div className="kct-toggles" role="group" aria-label="Accessibility">{ACCESSIBILITY.map((d) => <button type="button" key={d} aria-pressed={access.includes(d)} className={access.includes(d) ? 'is-on' : ''} onClick={() => toggle(access, setAccess, d, 'accessibility')} data-testid={`toggle-access-${d}`}>{d}</button>)}</div>{err('accessibility')}</div>
         <div className="kc-field"><label className="kc-label" htmlFor="g-ainfo">Accessibility notes <em>optional</em></label>
           <textarea id="g-ainfo" className="kc-input kcs-textarea" style={{ minHeight: 80 }} maxLength={500} value={accessInfo} onChange={(e) => setAccessInfo(e.target.value)} data-testid="input-access-info" />{err('accessibilityInfo')}</div>
         <div className="kc-field"><label className="kc-label" htmlFor="g-elig">Who this is for <em>optional, practical only</em></label>

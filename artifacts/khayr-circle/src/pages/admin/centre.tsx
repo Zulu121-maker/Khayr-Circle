@@ -61,7 +61,7 @@ function ReportCard({ report, onUpdated }: { report: AdminReportItem; onUpdated:
         <div>
           <span className={`kca-badge ${badgeClass}`}>{report.status}</span>{' '}
           <span className="kca-badge kca-badge-dismissed">{report.source === 'support' ? 'Support / Table' : 'Care Circle'}</span>
-          <strong style={{ marginLeft: 8 }}>{report.targetLabel}</strong>
+          <strong style={{ marginLeft: 8 }}>Report #{report.id} · {report.targetLabel}</strong>
         </div>
         <small className="kc-help">Filed {formatDate(report.createdAt, true)}</small>
       </div>

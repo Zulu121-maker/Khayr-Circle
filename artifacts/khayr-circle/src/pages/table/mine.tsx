@@ -67,7 +67,7 @@ function Body() {
   if (redirect) return <>{redirect}</>;
   const hosting = q.data?.hosting ?? [];
   const counts: Record<Tab, number> = { ...Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])) as Record<Exclude<Tab, 'hosting'>, number>, hosting: hosting.length };
-  const LABEL: Record<Tab, string> = { upcoming: 'Upcoming', pending: 'Pending requests', confirmed: 'Confirmed', past: 'Past and closed', hosting: 'I am hosting' };
+  const LABEL: Record<Tab, string> = { upcoming: 'My upcoming', pending: 'My pending requests', confirmed: 'My confirmed', past: 'Past and closed', hosting: 'I am hosting' };
   const EMPTY: Record<Tab, [string, string]> = {
     upcoming: ['Nothing on the calendar yet', 'When you request a seat, it appears here while the host reviews it.'],
     pending: ['No pending requests', 'Requests wait here until a host confirms or declines.'],
