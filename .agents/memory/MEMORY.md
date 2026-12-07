@@ -1,1 +1,2 @@
-- [Approved visual direction](visual-direction.md) — supplied landing and stories references define the approved design; preserve the public-page scope.
+- [Approved visual direction](visual-direction.md) — preserve the approved landing design; separately requested member pages may extend the product.
+- [Preview dependency consistency](preview-dependency-consistency.md) — stale Vite prebundles can survive restarts; distinguish cache versions from installed packages.

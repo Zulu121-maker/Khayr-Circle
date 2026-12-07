@@ -1,0 +1,53 @@
+import { useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'wouter';
+import { useClerk } from '@clerk/react';
+import { LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react';
+import type { Member } from '@workspace/api-client-react';
+import logoDark from '@/assets/logo-dark.svg';
+import { basePath, initials } from '@/lib/member';
+
+const NAV = [
+  { href: '/dashboard', label: 'Overview', Icon: LayoutGrid },
+  { href: '/settings', label: 'Profile & settings', Icon: Settings },
+];
+
+export function SignOutButton({ className = 'kc-signout' }: { className?: string }) {
+  const { signOut } = useClerk();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button type="button" className={className} disabled={busy} onClick={() => { setBusy(true); signOut({ redirectUrl: basePath || '/' }).catch(() => setBusy(false)); }} data-testid="button-sign-out">
+      <LogOut size={15} /> {busy ? 'Signing out' : 'Sign out'}
+    </button>
+  );
+}
+
+export function MemberShell({ member, children }: { member: Member; children: ReactNode }) {
+  const [location] = useLocation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="kc-app">
+      <aside className={`kc-side${open ? ' is-open' : ''}`}>
+        <div className="kc-side-top">
+          <Link href="/dashboard" className="kc-brand" data-testid="link-brand"><img src={logoDark} alt="" /><span>KhayrCircle</span></Link>
+          <button className="kc-menu" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
+        </div>
+        <nav className="kc-nav" aria-label="Member navigation">
+          {NAV.map(({ href, label, Icon }) => (
+            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${location === href ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
+              <Icon size={16} strokeWidth={1.6} /> {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="kc-side-foot">
+          <div className="kc-whoami">
+            <span className="kc-avatar" aria-hidden="true">{initials(member.fullName)}</span>
+            <span><strong data-testid="text-shell-name">{member.fullName}</strong><small>{member.city}</small></span>
+          </div>
+          <SignOutButton />
+          <p className="kc-side-tag">Goodness grows together</p>
+        </div>
+      </aside>
+      <main className="kc-main">{children}</main>
+    </div>
+  );
+}

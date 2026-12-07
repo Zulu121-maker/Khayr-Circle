@@ -9,7 +9,7 @@ Treat the supplied landing-reference and stories-reference images as the primary
 
 **How to apply:** Match the emerald hero, white and gold editorial typography, geometric watermark, full-width community dining photograph, ivory welcome area, gold philosophy icons, and editorial image/text stories. Maintain the same visual language in other sections and responsive mobile stacking.
 
-Keep visual revisions within the existing public landing-page foundation unless the user requests additional modules or architecture changes.
+Keep visual revisions within the existing public landing-page foundation unless the user requests additional modules or architecture changes. The user explicitly authorized Phase 2 member authentication, onboarding, dashboard and profile settings on 2026-12-07, while requiring the approved public landing page to remain visually unchanged.
 
 **Why:** The user limited this stage to visual redesign, preserving permanent product requirements, with approval before further work.
 

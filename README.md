@@ -18,7 +18,25 @@ KhayrCircle is a community care and coordination platform connecting people in t
 
 ## Current scope
 
-The initial release is a public, mobile-responsive landing page. Authentication, member onboarding, support requests, matching, fulfilment, and other future modules are not implemented yet.
+The approved public, mobile-responsive landing page is preserved. Phase 2 adds:
+
+- Managed Clerk registration, sign-in, sign-out and persistent browser sessions.
+- Private onboarding with full name, verified account email, city, optional interests and contribution preferences, and explicit privacy/community acknowledgements.
+- A protected member dashboard, real private account activity, and editable profile settings.
+- One account for giving, receiving and volunteering; no donor/recipient classification.
+
+Give & Receive, Khayr Pledges, Care Circles, Community Table and notifications are clearly marked **Coming soon**. Matching, fulfilment and those full workflows are not implemented or simulated.
+
+See [member privacy and security](docs/member-privacy-and-security.md) for data handling, acknowledgement wording, route protection and operational limitations. No application publication is part of Phase 2.
+
+## Development
+
+- Run the configured web and API workflows; both are needed for authentication and member pages.
+- `pnpm run typecheck` checks the entire workspace.
+- `pnpm --filter @workspace/api-server run test:member-validation` runs member input/privacy regression tests.
+- `pnpm --filter @workspace/api-spec run codegen` regenerates API hooks and validators after contract changes.
+- `pnpm --filter @workspace/db run push` applies schema changes to the development database only.
+- Clerk keys are managed as secrets. Never commit their values or log member data.
 
 ## Brand
 

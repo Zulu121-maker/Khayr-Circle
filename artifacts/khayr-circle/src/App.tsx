@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { ClerkProvider, Show, useClerk } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { SignInPage, SignUpPage } from '@/pages/auth';
+import OnboardingPage from '@/pages/onboarding';
+import DashboardPage from '@/pages/dashboard';
+import SettingsPage from '@/pages/settings';
+import './member.css';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
@@ -14,6 +22,76 @@ import welcomePhoto from './assets/new-beginnings-welcome.jpg';
 import logoDark from './assets/logo-dark.svg';
 
 const queryClient = new QueryClient();
+
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || '/'
+    : path;
+}
+
+if (!clerkPubKey) {
+  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in .env file');
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    socialButtonsPlacement: 'top' as const,
+    socialButtonsVariant: 'blockButton' as const,
+  },
+  variables: {
+    colorPrimary: '#092e25',
+    colorForeground: '#171c19',
+    colorMutedForeground: '#56615a',
+    colorDanger: '#b8332b',
+    colorBackground: '#fbf9f3',
+    colorInput: '#fffdf8',
+    colorInputForeground: '#171c19',
+    colorNeutral: '#171c19',
+    fontFamily: 'Manrope, sans-serif',
+    borderRadius: '0.35rem',
+  },
+  elements: {
+    rootBox: 'w-full min-w-0 max-w-full flex justify-center',
+    cardBox: 'bg-[#fbf9f3] rounded-xl w-[440px] min-w-0 max-w-full overflow-hidden border border-[#e0d8c6] shadow-[0_24px_60px_-30px_rgba(9,46,37,0.35)]',
+    card: 'min-w-0 max-w-full !shadow-none !border-0 !bg-transparent !rounded-none',
+    footer: 'min-w-0 max-w-full !shadow-none !border-0 !bg-transparent !rounded-none',
+    headerTitle: { fontFamily: "'Playfair Display', serif", fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', color: '#092e25' },
+    headerSubtitle: { color: '#56615a', fontSize: '14px' },
+    socialButtonsBlockButtonText: { color: '#092e25', fontWeight: 600 },
+    formFieldLabel: { color: '#092e25', fontWeight: 700, fontSize: '13px' },
+    footerActionLink: { color: '#092e25', fontWeight: 800, textDecoration: 'underline', textUnderlineOffset: '3px' },
+    footerActionText: { color: '#56615a' },
+    dividerText: { color: '#6b746d' },
+    identityPreviewEditButton: { color: '#806635' },
+    formFieldSuccessText: { color: '#092e25' },
+    alertText: { color: '#7d241e' },
+    logoBox: 'justify-center h-14',
+    logoImage: 'h-14 w-14 rounded-full',
+    socialButtonsBlockButton: 'border border-[#d3cab6] bg-[#fffdf8]',
+    formButtonPrimary: 'bg-[#092e25] text-[#f8f5ed] font-bold normal-case min-h-[44px]',
+    formFieldInput: 'border-[#d3cab6] bg-[#fffdf8] text-[#171c19] min-h-[44px]',
+    footerAction: 'justify-center',
+    dividerLine: 'bg-[#e0d8c6]',
+    alert: 'border border-[#e8c3bf] bg-[#fbeeec]',
+    otpCodeFieldInput: 'border-[#d3cab6] text-[#171c19]',
+    formFieldRow: 'mb-1',
+    main: 'gap-5',
+  },
+};
 
 function Mark({ light = false }: { light?: boolean }) {
   return (
@@ -95,10 +173,10 @@ function OnboardingDialog({ open, onClose }: { open: boolean; onClose: () => voi
         <button ref={closeRef} className="dialog-close" onClick={onClose} aria-label="Close dialog"><X size={19} /></button>
         <span className="dialog-mark"><Check size={22} strokeWidth={1.4} /></span>
         <p className="eyebrow">A NOTE FROM KHAYRCIRCLE</p>
-        <h2 id="dialog-title" className="serif">The circle is taking shape.</h2>
-        <p>Sign-in and member onboarding are coming soon. For now, we’re building the foundations for a thoughtful, dignified way to care for one another.</p>
+        <h2 id="dialog-title" className="serif">This page is on its way.</h2>
+        <p>Our privacy policy, terms and contact pages are still being prepared. Members can read the privacy disclosure and community guidelines during account setup.</p>
         <button onClick={onClose} className="btn-primary">Understood <ArrowRight size={15} /></button>
-        <small>No account or personal information is being collected on this page.</small>
+        <small>No personal information is collected through this notice.</small>
       </section>
     </div>
   );
@@ -114,7 +192,10 @@ function Home() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
+  const [, navigate] = useLocation();
   const showSoon = () => { setDialogOpen(true); setMenuOpen(false); };
+  const goSignIn = () => { setMenuOpen(false); navigate('/sign-in'); };
+  const goSignUp = () => { setMenuOpen(false); navigate('/sign-up'); };
   const navLinks = [
     { href: '#about', label: 'About' },
     { href: '#how-it-works', label: 'How It Works' },
@@ -130,8 +211,8 @@ function Home() {
             {navLinks.map((item) => <a className="nav-link" href={item.href} key={item.href}>{item.label}</a>)}
           </nav>
           <div className="header-actions desktop-nav">
-            <button className="sign-in" onClick={showSoon}>Sign In</button>
-            <button className="header-join" onClick={showSoon}>Join the Circle <ArrowRight size={14} /></button>
+            <button className="sign-in" onClick={goSignIn} data-testid="button-sign-in">Sign In</button>
+            <button className="header-join" onClick={goSignUp} data-testid="button-join">Join the Circle <ArrowRight size={14} /></button>
           </div>
           <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-nav">
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -139,8 +220,8 @@ function Home() {
         </div>
         {menuOpen && <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
           {navLinks.map((item) => <a href={item.href} key={item.href} onClick={closeMenu}>{item.label}</a>)}
-          <button onClick={showSoon}>Sign In</button>
-          <button className="mobile-nav-join" onClick={showSoon}>Join the Circle <ArrowRight size={15} /></button>
+          <button onClick={goSignIn}>Sign In</button>
+          <button className="mobile-nav-join" onClick={goSignUp}>Join the Circle <ArrowRight size={15} /></button>
         </nav>}
       </header>
 
@@ -152,7 +233,7 @@ function Home() {
             <h1 id="hero-title" className="serif fade-up delay-1">Different lives.<br />Different struggles.<br /><em>One shared community.</em></h1>
             <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another.</p>
             <div className="hero-actions fade-up delay-2">
-              <button className="btn-gold hero-cta" onClick={showSoon} data-testid="button-hero-join">Be part of the circle <ArrowRight size={16} /></button>
+              <button className="btn-gold hero-cta" onClick={goSignUp} data-testid="button-hero-join">Be part of the circle <ArrowRight size={16} /></button>
               <a className="btn-ghost" href="#community" data-testid="link-our-story">Our story</a>
             </div>
           </div>
@@ -305,8 +386,8 @@ function Home() {
             <img className="closing-logo" src={logoDark} alt="" aria-hidden="true" />
             <p className="eyebrow">GOODNESS GROWS TOGETHER</p>
             <h2 className="serif">One community at a time.<br /><em>One act of Khayr at a time.</em></h2>
-            <button className="btn-gold" onClick={showSoon}>Join the Circle <ArrowRight size={16} /></button>
-            <p className="closing-note">Onboarding is coming soon. The invitation is to begin with care.</p>
+            <button className="btn-gold" onClick={goSignUp} data-testid="button-closing-join">Join the Circle <ArrowRight size={16} /></button>
+            <p className="closing-note">Create a private member account to give, receive and volunteer, all from one place.</p>
           </div>
         </section>
       </main>
@@ -315,7 +396,7 @@ function Home() {
         <div className="wrap footer-grid">
           <div className="footer-brand"><Mark light /><p>Practical care, carried<br />by community.</p><span>GREATER TORONTO AREA · BARRIE</span></div>
           <div className="footer-column"><h2>Explore</h2><a href="#about">About</a><a href="#how-it-works">How It Works</a><a href="#community">Our Community</a></div>
-          <div className="footer-column"><h2>Be part of it</h2><button onClick={showSoon}>Sign In</button><button onClick={showSoon}>Join the Circle</button></div>
+          <div className="footer-column"><h2>Be part of it</h2><button onClick={goSignIn}>Sign In</button><button onClick={goSignUp}>Join the Circle</button></div>
           <div className="footer-column footer-coming" id="coming-soon"><h2>Coming soon</h2><button onClick={showSoon}>Privacy · Coming soon</button><button onClick={showSoon}>Terms · Coming soon</button><button onClick={showSoon}>Contact · Coming soon</button><small>These destinations are not available yet.</small></div>
         </div>
         <div className="wrap footer-bottom"><span>© KHAYRCIRCLE · GOODNESS GROWS TOGETHER</span><span>MADE FOR THE GOOD WE DO TOGETHER</span></div>
@@ -325,8 +406,82 @@ function Home() {
   );
 }
 
+function HomeRedirect() {
+  return (
+    <>
+      <Show when="signed-in">
+        <Redirect to="/dashboard" />
+      </Show>
+      <Show when="signed-out">
+        <Home />
+      </Show>
+    </>
+  );
+}
+
 function Router() {
-  return <RoutedErrorBoundary><Switch><Route path="/" component={Home} /><Route component={NotFound} /></Switch></RoutedErrorBoundary>;
+  return (
+    <RoutedErrorBoundary>
+      <Switch>
+        <Route path="/" component={HomeRedirect} />
+        <Route path="/sign-in/*?" component={SignInPage} />
+        <Route path="/sign-up/*?" component={SignUpPage} />
+        <Route path="/onboarding" component={OnboardingPage} />
+        <Route path="/dashboard" component={DashboardPage} />
+        <Route path="/settings" component={SettingsPage} />
+        <Route component={NotFound} />
+      </Switch>
+    </RoutedErrorBoundary>
+  );
+}
+
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
+  const qc = useQueryClient();
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+        qc.clear();
+      }
+      prevUserIdRef.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener, qc]);
+
+  return null;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      signInFallbackRedirectUrl={`${basePath}/dashboard`}
+      signUpFallbackRedirectUrl={`${basePath}/dashboard`}
+      afterSignOutUrl={basePath || '/'}
+      localization={{
+        signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to your KhayrCircle member account' } },
+        signUp: { start: { title: 'Join the circle', subtitle: 'One private account to give, receive and volunteer' } },
+      }}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <QueryClientProvider client={queryClient}>
+        <ClerkQueryClientCacheInvalidator />
+        <TooltipProvider>
+          <Router />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
+  );
 }
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
@@ -335,7 +490,7 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter><Toaster /></TooltipProvider></QueryClientProvider>;
+  return <WouterRouter base={basePath}><ClerkProviderWithRoutes /></WouterRouter>;
 }
 
 export default App;

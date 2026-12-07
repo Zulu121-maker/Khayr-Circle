@@ -24,6 +24,75 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /member/me:
+    get:
+      operationId: getMember
+      tags: [member]
+      summary: Read the authenticated member's private profile
+      responses:
+        "200":
+          description: Private member profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "401": { description: Sign-in required }
+        "403": { description: Verified email required }
+    patch:
+      operationId: updateMember
+      tags: [member]
+      summary: Update only the authenticated member's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberPreferences"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "400": { description: Invalid profile }
+        "401": { description: Sign-in required }
+        "403": { description: Complete onboarding first }
+  /member/onboarding:
+    put:
+      operationId: completeOnboarding
+      tags: [member]
+      summary: Complete private member onboarding and record acknowledgements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberOnboarding"
+      responses:
+        "200":
+          description: Onboarding completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "400": { description: Invalid profile or missing acknowledgements }
+        "401": { description: Sign-in required }
+        "409": { description: Onboarding already completed }
+  /member/dashboard:
+    get:
+      operationId: getMemberDashboard
+      tags: [member]
+      summary: Read the authenticated member's dashboard and private account activity
+      responses:
+        "200":
+          description: Member dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberDashboard"
+        "401": { description: Sign-in required }
+        "403": { description: Complete onboarding first }
 components:
   schemas:
     HealthStatus:
@@ -33,4 +102,61 @@ components:
           type: string
       required:
         - status
+    Member:
+      type: object
+      required: [id, fullName, email, city, interests, contributionWays, onboardingComplete, createdAt]
+      properties:
+        id: { type: integer }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        city: { type: string }
+        interests:
+          type: array
+          items: { type: string }
+        contributionWays:
+          type: array
+          items: { type: string }
+        onboardingComplete: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    MemberPreferences:
+      type: object
+      required: [fullName, city, interests, contributionWays]
+      properties:
+        fullName: { type: string, minLength: 1, maxLength: 120 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        interests:
+          type: array
+          maxItems: 8
+          items: { type: string, minLength: 1, maxLength: 60 }
+        contributionWays:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            enum: [Food, Time, Expertise, Resources, Transportation, Knowledge]
+    MemberOnboarding:
+      allOf:
+        - $ref: "#/components/schemas/MemberPreferences"
+        - type: object
+          required: [privacyAcknowledged, guidelinesAcknowledged]
+          properties:
+            privacyAcknowledged: { type: boolean, enum: [true] }
+            guidelinesAcknowledged: { type: boolean, enum: [true] }
+    MemberActivity:
+      type: object
+      required: [id, title, occurredAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        occurredAt: { type: string, format: date-time }
+    MemberDashboard:
+      type: object
+      required: [member, activity]
+      properties:
+        member:
+          $ref: "#/components/schemas/Member"
+        activity:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberActivity"
 
