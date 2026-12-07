@@ -277,6 +277,77 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/SupportDemonstration" } }
+  /pledges:
+    get:
+      operationId: getMyPledges
+      responses:
+        "200":
+          description: Private contribution history and pledge management
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Pledge" } }
+    post:
+      operationId: createPledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PledgeInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pledge" }
+  /pledges/demonstrations:
+    get:
+      operationId: getPledgeDemonstrations
+      responses:
+        "200":
+          description: Fictional read-only examples, never reservable
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PledgeDemonstration" } }
+  /pledges/{pledgeId}:
+    parameters:
+      - { name: pledgeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getPledge
+      responses:
+        "200":
+          description: Owner-only pledge and period history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pledge" }
+    patch:
+      operationId: updatePledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PledgeInput" }
+      responses:
+        "200":
+          description: Future settings updated without rewriting commitments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pledge" }
+  /pledges/{pledgeId}/actions:
+    parameters:
+      - { name: pledgeId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOnPledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PledgeAction" }
+      responses:
+        "200":
+          description: Future commitment changed; existing reservations preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pledge" }
 components:
   schemas:
     HealthStatus:
@@ -366,7 +437,7 @@ components:
         communityConsent: { type: boolean, enum: [true] }
     SupportListing:
       type: object
-      required: [id, kind, category, title, description, city, quantity, remainingQuantity, reservedQuantity, fulfilledQuantity, availability, availableFrom, availableUntil, expiresOn, status, isMine, createdAt, matchReason]
+      required: [id, kind, category, title, description, city, quantity, remainingQuantity, reservedQuantity, fulfilledQuantity, availability, availableFrom, availableUntil, expiresOn, status, isMine, createdAt, matchReason, pledgeId, unit, eligibility, contributorType, acceptingInterest]
       properties:
         id: { type: integer }
         kind: { type: string, enum: [Offer, Request] }
@@ -386,10 +457,16 @@ components:
         isMine: { type: boolean }
         createdAt: { type: string, format: date-time }
         matchReason: { type: string }
+        pledgeId: { type: ["integer", "null"] }
+        unit: { type: ["string", "null"] }
+        eligibility: { type: string }
+        contributorType: { type: ["string", "null"] }
+        acceptingInterest: { type: boolean }
     SupportInterest:
       type: object
       required: [quantity, sourceListingId, consent]
       properties:
+        eligibilityConfirmed: { type: boolean, default: false }
         quantity: { type: integer, minimum: 1, maximum: 10000 }
         sourceListingId: { type: [integer, "null"], minimum: 1 }
         consent: { type: boolean, enum: [true] }
@@ -480,4 +557,77 @@ components:
         quantity: { type: integer }
         status: { $ref: "#/components/schemas/SupportStatus" }
         matchReason: { type: string }
+    PledgeInput:
+      type: object
+      required: [title, description, category, contributorType, city, quantity, unit, frequency, startsOn, endsOn, availability, eligibility, anonymousContribution, communityConsent]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 100 }
+        description: { type: string, minLength: 10, maxLength: 1200 }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        contributorType: { type: string, enum: [Individual, Business, Professional] }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        quantity: { type: integer, minimum: 1, maximum: 10000 }
+        unit: { type: string, minLength: 1, maxLength: 40 }
+        frequency: { type: string, enum: [One-time, Weekly, Monthly] }
+        startsOn: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        endsOn: { type: ["string", "null"], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        availability: { type: string, minLength: 3, maxLength: 300 }
+        eligibility: { type: string, maxLength: 300 }
+        anonymousContribution: { type: boolean, default: true }
+        communityConsent: { type: boolean, enum: [true] }
+    PledgeAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [pause, resume, discontinue] }
+        consent: { type: boolean, enum: [true] }
+    PledgePeriod:
+      type: object
+      required: [id, startsOn, endsOn, listing]
+      properties:
+        id: { type: integer }
+        startsOn: { type: string }
+        endsOn: { type: ["string", "null"] }
+        listing: { $ref: "#/components/schemas/SupportListing" }
+    Pledge:
+      type: object
+      required: [id, title, description, category, contributorType, city, quantity, unit, frequency, startsOn, endsOn, availability, eligibility, anonymousContribution, status, nextPeriodStart, availableQuantity, reservedQuantity, fulfilledQuantity, periods, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        contributorType: { type: string, enum: [Individual, Business, Professional] }
+        city: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        frequency: { type: string, enum: [One-time, Weekly, Monthly] }
+        startsOn: { type: string }
+        endsOn: { type: ["string", "null"] }
+        availability: { type: string }
+        eligibility: { type: string }
+        anonymousContribution: { type: boolean }
+        status: { type: string, enum: [Active, Paused, Completed, Discontinued] }
+        nextPeriodStart: { type: ["string", "null"] }
+        availableQuantity: { type: integer }
+        reservedQuantity: { type: integer }
+        fulfilledQuantity: { type: integer }
+        periods: { type: array, items: { $ref: "#/components/schemas/PledgePeriod" } }
+        createdAt: { type: string, format: date-time }
+    PledgeDemonstration:
+      type: object
+      required: [id, title, description, category, contributorType, quantity, unit, frequency, availability, eligibility, regulated, notice]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        category: { $ref: "#/components/schemas/SupportCategory" }
+        contributorType: { type: string }
+        quantity: { type: integer }
+        unit: { type: string }
+        frequency: { type: string }
+        availability: { type: string }
+        eligibility: { type: string }
+        regulated: { type: boolean }
+        notice: { type: string }
 

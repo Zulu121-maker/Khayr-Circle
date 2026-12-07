@@ -3,12 +3,18 @@ import { pgTable, pgEnum, serial, integer, text, timestamp, date, boolean, check
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { membersTable } from "./members";
+import { pledgesTable } from "./pledges";
 
 export const supportStatus = pgEnum("support_status", ["Open", "Pending", "Matched", "Fulfilled", "Cancelled"]);
 
 export const supportListingsTable = pgTable("support_listings", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").notNull().references(() => membersTable.id, { onDelete: "cascade" }),
+  pledgeId: integer("pledge_id").references(() => pledgesTable.id, { onDelete: "cascade" }),
+  pledgeAccepting: boolean("pledge_accepting").notNull().default(true),
+  unit: text("unit"),
+  eligibility: text("eligibility").notNull().default(""),
+  contributorType: text("contributor_type"),
   kind: text("kind").$type<"Offer" | "Request">().notNull(),
   category: text("category").notNull(),
   title: text("title").notNull(),
@@ -48,6 +54,7 @@ export const supportMatchesTable = pgTable("support_matches", {
   status: supportStatus("status").notNull().default("Pending"),
   ownerConsentedAt: timestamp("owner_consented_at", { withTimezone: true }),
   initiatorConsentedAt: timestamp("initiator_consented_at", { withTimezone: true }).notNull().defaultNow(),
+  eligibilityConfirmedAt: timestamp("eligibility_confirmed_at", { withTimezone: true }),
   method: text("method"),
   scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
   planNotes: text("plan_notes").notNull().default(""),

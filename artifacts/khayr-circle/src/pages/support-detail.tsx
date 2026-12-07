@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
-import { ArrowLeft, ArrowRight, Check, Compass, Flag, Pencil, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarHeart, Check, Compass, Flag, Pencil, XCircle } from 'lucide-react';
 import {
   getGetSupportActivityQueryKey, getGetSupportQueryKey, useExpressSupportInterest, useGetSupport, useGetSupportActivity, useReportSupport, useWithdrawSupport,
   type SupportListing, type SupportReportReason,
@@ -16,17 +16,20 @@ function Facts({ l }: { l: SupportListing }) {
   return (
     <section className="kc-panel">
       <div className="kc-panel-head"><span className="kcs-kind">{l.kind === 'Offer' ? 'Support offered' : 'Support needed'} · {l.category}</span><StatusPill status={l.status} /></div>
-      <h1 className="serif" style={{ margin: 0, color: 'var(--forest)', fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.08, fontWeight: 600 }} data-testid="text-listing-title">{l.title}</h1>
+      {l.pledgeId != null && <p style={{ margin: '0 0 10px' }}><span className="kcp-badge" data-testid="badge-pledge">Khayr Pledge period{l.contributorType ? ` · ${l.contributorType}` : ''}</span></p>}
+      <h1 className="serif" style={{ margin: 0, overflowWrap: 'anywhere', color: 'var(--forest)', fontSize: 'clamp(30px,4vw,44px)', lineHeight: 1.08, fontWeight: 600 }} data-testid="text-listing-title">{l.title}</h1>
       <p className="kcs-desc">{l.description}</p>
       <div className="kcs-meter" aria-hidden="true"><i className="f" style={{ width: `${(l.fulfilledQuantity / total) * 100}%` }} /><i className="r" style={{ width: `${(l.reservedQuantity / total) * 100}%` }} /></div>
       <dl className="kcs-dl">
         <div><dt>City</dt><dd>{l.city}</dd></div>
         <div><dt>{l.kind === 'Offer' ? 'Availability' : 'Preferred timeframe'}</dt><dd>{l.availability}</dd></div>
         <div><dt>Dates</dt><dd>{formatDay(l.availableFrom)}{l.availableUntil ? ` to ${formatDay(l.availableUntil)}` : ' onward'}</dd></div>
-        <div><dt>Quantity</dt><dd data-testid="text-remaining">{l.remainingQuantity} available · {l.reservedQuantity} reserved · {l.fulfilledQuantity} fulfilled</dd></div>
+        <div><dt>Quantity</dt><dd data-testid="text-remaining">{l.unit ? `${l.unit} · ` : ''}{l.remainingQuantity} available · {l.reservedQuantity} reserved · {l.fulfilledQuantity} fulfilled</dd></div>
         {l.expiresOn && <div><dt>Expires</dt><dd>{formatDay(l.expiresOn)}{isExpired(l) ? ' (expired)' : ''}</dd></div>}
         <div><dt>Shared</dt><dd>{formatDate(l.createdAt)}</dd></div>
       </dl>
+      {l.eligibility && <div className="kcp-criteria" style={{ marginTop: 16 }} data-testid="text-eligibility"><strong>Stated criteria</strong> {l.eligibility}<small>Practical criteria only. No proof is collected; requesters confirm fit and the owner decides.</small></div>}
+      {!l.acceptingInterest && l.status !== 'Fulfilled' && l.status !== 'Cancelled' && <p className="kc-help" style={{ marginTop: 12 }}>This listing is not accepting new interest right now.</p>}
       {l.matchReason && <p className="kcs-reason" style={{ marginTop: 16 }}>{l.matchReason}</p>}
       {l.category === 'Professional services' && <p className="kc-help" style={{ marginTop: 12 }}>Expertise in community listings is not verified by KhayrCircle.</p>}
     </section>
@@ -45,6 +48,15 @@ function OwnerTools({ l }: { l: SupportListing }) {
     <>
       <section className="kc-panel">
         <div className="kc-panel-head"><h2 className="serif">Manage</h2><span className="kc-private">Your listing</span></div>
+        {l.pledgeId != null ? (
+          <>
+            <div className="kcs-actions">
+              {!closed && l.acceptingInterest && l.remainingQuantity > 0 && <Link href={`/explore?forListingId=${l.id}`} className="kc-btn kc-btn-gold" data-testid="link-find-compatible"><Compass size={15} /> Find compatible support</Link>}
+              <Link href={`/pledges/${l.pledgeId}`} className="kc-btn kc-btn-primary" data-testid="link-manage-pledge"><CalendarHeart size={15} /> Manage pledge</Link>
+            </div>
+            <p className="kc-help" style={{ marginTop: 12 }}>This is one period of your Khayr Pledge. Edit, pause or discontinue from the pledge itself; reservations here are handled in each match.</p>
+          </>
+        ) : <>
         <div className="kcs-actions">
           {!closed && <Link href={`/explore?forListingId=${l.id}`} className="kc-btn kc-btn-gold" data-testid="link-find-compatible"><Compass size={15} /> Find compatible support</Link>}
           {!editLocked && <Link href={`/support/${l.id}/edit`} className="kc-btn kc-btn-quiet" data-testid="link-edit"><Pencil size={14} /> Edit</Link>}
@@ -55,6 +67,7 @@ function OwnerTools({ l }: { l: SupportListing }) {
         {confirm && <ConfirmBox testid="withdraw" text="Withdrawing closes this listing. Any unfinished pending or matched reservations will be cancelled, and quantity held on other listings will be released." confirmLabel="Withdraw listing" pending={withdraw.isPending}
           onCancel={() => setConfirm(false)} onConfirm={() => withdraw.mutate({ listingId: l.id }, { onSuccess: async () => { setConfirm(false); await invalidate(); } })} />}
         {!!withdraw.error && <div className="kc-alert" role="alert">{errorMessage(withdraw.error, 'We could not withdraw this listing.')}</div>}
+        </>}
       </section>
       <section className="kc-panel">
         <div className="kc-panel-head"><h2 className="serif">Matches</h2></div>
@@ -74,18 +87,22 @@ function InterestPanel({ l }: { l: SupportListing }) {
   const [qty, setQty] = useState('1');
   const [source, setSource] = useState('');
   const [consent, setConsent] = useState(false);
+  const [fits, setFits] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const options = useMemo(() => {
     const mine = l.kind === 'Offer' ? activity.data?.requests : activity.data?.offers;
-    return (mine ?? []).filter((s) => s.category === l.category && s.remainingQuantity > 0 && (s.status === 'Open' || s.status === 'Pending' || s.status === 'Matched') && !isExpired(s));
+    return (mine ?? []).filter((s) => s.category === l.category && s.remainingQuantity > 0 && s.acceptingInterest && (s.status === 'Open' || s.status === 'Pending' || s.status === 'Matched') && !isExpired(s));
   }, [activity.data, l]);
-  const unavailable = l.remainingQuantity < 1 || isExpired(l) || l.status === 'Cancelled' || l.status === 'Fulfilled';
+  const sourceRow = options.find((o) => String(o.id) === source);
+  const criteria = [l.eligibility && { t: 'This listing', c: l.eligibility }, sourceRow?.eligibility && { t: 'Your paired listing', c: sourceRow.eligibility }].filter(Boolean) as { t: string; c: string }[];
+  const unavailable = !l.acceptingInterest || l.remainingQuantity < 1 || isExpired(l) || l.status === 'Cancelled' || l.status === 'Fulfilled';
   const submit = () => {
     const n = Number(qty);
     if (!Number.isInteger(n) || n < 1 || n > l.remainingQuantity) return setErr(`Choose a whole number from 1 to ${l.remainingQuantity}.`);
+    if (criteria.length && !fits) return setErr('Please confirm this request fits the stated criteria.');
     if (!consent) return setErr('Please confirm your agreement first.');
     setErr(null);
-    interest.mutate({ listingId: l.id, data: { quantity: n, sourceListingId: source ? Number(source) : null, consent: true } }, { onSuccess: async (m) => { await invalidate(); navigate(`/matches/${m.id}`); } });
+    interest.mutate({ listingId: l.id, data: { quantity: n, sourceListingId: source ? Number(source) : null, consent: true, ...(criteria.length && fits ? { eligibilityConfirmed: true } : {}) } }, { onSuccess: async (m) => { await invalidate(); navigate(`/matches/${m.id}`); } });
   };
   return (
     <section className="kc-panel">
@@ -98,12 +115,16 @@ function InterestPanel({ l }: { l: SupportListing }) {
           </div>
           <div className="kc-field">
             <label className="kc-label" htmlFor="int-src">Pair with your {l.kind === 'Offer' ? 'request' : 'offer'} <em>optional</em></label>
-            <select id="int-src" className="kc-input kcs-select" value={source} onChange={(e) => setSource(e.target.value)} disabled={activity.isLoading} data-testid="select-source-listing">
+            <select id="int-src" className="kc-input kcs-select" value={source} onChange={(e) => { setSource(e.target.value); setFits(false); }} disabled={activity.isLoading} data-testid="select-source-listing">
               <option value="">{activity.isLoading ? 'Loading your listings' : 'No pairing'}</option>
               {options.map((o) => <option key={o.id} value={o.id}>{o.title} ({o.remainingQuantity} left)</option>)}
             </select>
             <p className="kc-help">Pairing reserves quantity on both listings. Only compatible {l.category.toLowerCase()} listings are shown.</p>
           </div>
+          {criteria.length > 0 && <div className="kc-ack" data-testid="panel-eligibility">
+            {criteria.map((x) => <p key={x.t} className="kcp-criteria" style={{ margin: '0 0 10px' }}><strong>{x.t}</strong> {x.c}</p>)}
+            <label><input type="checkbox" checked={fits} onChange={(e) => setFits(e.target.checked)} data-testid="checkbox-eligibility" /><span>I confirm this request fits the stated criteria. I understand no proof is asked and the listing owner still decides.</span></label>
+          </div>}
           <div className="kc-ack"><label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-interest-consent" /><span>I agree to this match. The other member must also accept before it is confirmed and private coordination opens.</span></label></div>
           {(err || interest.error) && <div className="kc-alert" role="alert">{err ?? (errorStatus(interest.error) === 409 ? errorMessage(interest.error, 'You already have a reservation here, or the quantity is no longer available.') : errorMessage(interest.error, 'We could not send your interest.'))}</div>}
           <button className="kc-btn kc-btn-primary kc-btn-wide" disabled={interest.isPending} onClick={submit} data-testid="button-express-interest"><Check size={15} /> {interest.isPending ? 'Sending' : 'Agree and send'}</button>

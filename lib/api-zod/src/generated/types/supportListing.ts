@@ -30,4 +30,12 @@ export interface SupportListing {
   isMine: boolean;
   createdAt: Date;
   matchReason: string;
+  /** @nullable */
+  pledgeId: number | null;
+  /** @nullable */
+  unit: string | null;
+  eligibility: string;
+  /** @nullable */
+  contributorType: string | null;
+  acceptingInterest: boolean;
 }

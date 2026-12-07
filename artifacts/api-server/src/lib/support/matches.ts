@@ -5,6 +5,7 @@ import {
   accountEvent, activeMatch, changeCapacity, ensure, isAvailable, linkedListingIds, listingById,
   listingView, matchById, noMoney, overlaps, remaining, supportWrite, today, type Store,
 } from "./common";
+import { refreshPledgePeriods } from "../pledges/periods";
 
 export async function matchView(store: Store, id: number, actorId: number, includeMessages = true) {
   const match = await matchById(store, id, actorId);
@@ -33,6 +34,7 @@ export async function matchView(store: Store, id: number, actorId: number, inclu
 
 export async function expressInterest(actor: Member, listingId: number, input: SupportInterest) {
   ensure(input.consent === true, 400, "Your agreement is required.");
+  await refreshPledgePeriods();
   return supportWrite(async (tx) => {
     const target = await listingById(tx, listingId);
     ensure(target.ownerId !== actor.id, 400, "You cannot respond to your own listing.");
@@ -49,11 +51,14 @@ export async function expressInterest(actor: Member, listingId: number, input: S
       ensure(source.kind !== target.kind && source.category === target.category && overlaps(source, target), 409, "Choose an opposite listing with the same category and overlapping availability.");
       ensure(isAvailable(source) && remaining(source) >= input.quantity, 409, "Your source listing does not have that quantity available.");
     }
+    const hasEligibility = Boolean(target.eligibility || source?.eligibility);
+    ensure(!hasEligibility || input.eligibilityConfirmed === true, 400, "Confirm this request fits the stated practical eligibility criteria before reserving pledge capacity.");
     await changeCapacity(tx, target.id, input.quantity);
     if (source) await changeCapacity(tx, source.id, input.quantity);
     const [match] = await tx.insert(supportMatchesTable).values({
       listingId, sourceListingId: source?.id ?? null, ownerId: target.ownerId, initiatorId: actor.id,
       quantity: input.quantity, pairKey,
+      eligibilityConfirmedAt: hasEligibility ? new Date() : null,
     }).returning();
     await accountEvent(tx, [actor.id, target.ownerId], "A support expression of interest is awaiting mutual agreement");
     return matchView(tx, match.id, actor.id);
@@ -134,6 +139,7 @@ export async function sendMessage(actor: Member, id: number, body: string) {
   });
 }
 export async function supportActivity(actor: Member) {
+  await refreshPledgePeriods();
   const listings = await db.select().from(supportListingsTable).where(eq(supportListingsTable.ownerId, actor.id)).orderBy(desc(supportListingsTable.createdAt));
   const matches = await db.select().from(supportMatchesTable).where(or(
     eq(supportMatchesTable.ownerId, actor.id), eq(supportMatchesTable.initiatorId, actor.id),

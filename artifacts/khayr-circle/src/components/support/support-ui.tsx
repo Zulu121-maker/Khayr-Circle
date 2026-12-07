@@ -46,15 +46,18 @@ export function ListingCard({ listing, showReason = false }: { listing: SupportL
     <Link href={`/support/${listing.id}`} className="kcs-card" data-testid={`card-listing-${listing.id}`}>
       <div>
         <span className="kcs-kind">{listing.kind === 'Offer' ? 'Support offered' : 'Support needed'} · {listing.category}{listing.isMine ? ' · Yours' : ''}</span>
+        {listing.pledgeId != null && <span className="kcp-badge" data-testid={`badge-pledge-${listing.id}`}>Khayr Pledge{listing.contributorType ? ` · ${listing.contributorType}` : ''}</span>}
         <h3 className="serif">{listing.title}</h3>
       </div>
       <div className="kcs-card-side"><StatusPill status={listing.status} /><ArrowRight size={16} color="#9c7d45" /></div>
       <div className="kcs-card-meta">
         <span><MapPin size={13} /> {listing.city}</span>
-        <span><Package size={13} /> {listing.remainingQuantity} of {listing.quantity} available</span>
+        <span><Package size={13} /> {listing.remainingQuantity} of {listing.quantity}{listing.unit ? ` ${listing.unit}` : ''} available</span>
+        {!listing.acceptingInterest && <span>Not accepting new interest</span>}
         <span><CalendarDays size={13} /> From {formatDay(listing.availableFrom)}{listing.availableUntil ? ` to ${formatDay(listing.availableUntil)}` : ''}</span>
         {listing.expiresOn && <span>Expires {formatDay(listing.expiresOn)}</span>}
       </div>
+      {listing.eligibility && <p className="kcp-criteria-line">Criteria: {listing.eligibility}</p>}
       {showReason && listing.matchReason && <p className="kcs-reason">{listing.matchReason}</p>}
     </Link>
   );

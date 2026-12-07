@@ -1,2 +1,3 @@
 - [Approved visual direction](visual-direction.md) — preserve the approved landing design; separately requested member pages may extend the product.
 - [Preview dependency consistency](preview-dependency-consistency.md) — stale Vite prebundles can survive restarts; distinguish cache versions from installed packages.
+- [Pledge privacy decisions](pledge-privacy-decisions.md) — attribution preferences do not publish profiles; eligibility uses practical confirmation, not sensitive proof.

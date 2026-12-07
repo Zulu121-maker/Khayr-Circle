@@ -129,6 +129,7 @@ function Body() {
           </header>
           <div className="kcs-grid">
             <div style={{ display: 'grid', gap: 14 }}>
+              {(m.listing.eligibility || m.sourceListing?.eligibility) && <section className="kc-panel" data-testid="panel-criteria"><div className="kc-panel-head"><h2 className="serif">Stated criteria</h2><span className="kc-private">Review together</span></div>{m.listing.eligibility && <p className="kcp-criteria"><strong>{m.listing.title}:</strong> {m.listing.eligibility}</p>}{m.sourceListing?.eligibility && <p className="kcp-criteria"><strong>{m.sourceListing.title}:</strong> {m.sourceListing.eligibility}</p>}<p className="kc-help" style={{ marginTop: 10 }}>The requesting member confirmed this fits. No proof is collected; the listing owner decides whether to accept.</p></section>}
               {m.status === 'Pending' ? (
                 <section className="kc-panel"><div className="kcs-notice"><Lock size={16} /><p style={{ margin: 0 }}><strong>Awaiting confirmation.</strong> {m.canAccept ? 'This member has agreed to match with your listing. Accept to confirm and open private coordination.' : 'You have agreed. The listing owner must accept before coordination opens.'}</p></div></section>
               ) : <PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} />}

@@ -34,7 +34,15 @@ Phase 3 activates **Give & Receive**:
 - Read-only, clearly labelled fictional matching demonstrations, separate from real listings, accounts and activity.
 - Private inappropriate-listing reports for manual operator review. No automated moderation or moderation portal is claimed.
 
-**Khayr Pledges, Care Circles, Community Table and notifications remain Coming soon.** No recurring commitments, payments, cash transfers, gift cards, ratings, rankings, public identities, professional-verification portal, paid integrations or external messaging were added. Professional-service listings are limited to non-regulated practical expertise; regulated work must wait for appropriate verification.
+Phase 4 activates **Khayr Pledges**:
+
+- One-time, weekly and monthly practical support, with contributor type, quantity/unit, anchored dates, availability, reasonable criteria and a private anonymity preference enabled by default.
+- Each period has its own ordinary support listing and capacity. Explore, mutual acceptance, private coordination and two-party completion use the existing matching system rather than a parallel booking flow.
+- My Khayr Pledges shows current/upcoming/past periods, personal contribution history and available/reserved/fulfilled quantities. Five separate fictional examples include a healthcare illustration that cannot be booked.
+- Pause/resume/discontinue stop or resume new interest without cancelling held or confirmed matches. Edits affect future/unstarted unreserved periods; unreserved one-time support can be updated. Start date, frequency and unit stay fixed to protect the schedule and comparable history; create another pledge to change them.
+- Automatic renewal runs on API startup and every minute while running, with catch-up on relevant reads and reservation attempts. Database transactions and a unique pledge/period-start index make retries safe. No unused capacity carries forward; resuming never refills an existing period or backfills wholly paused intervals.
+
+**Care Circles, Community Table and notifications remain Coming soon.** No payments, cash transfers, gift cards, financial endowments, Waqf, ratings, rankings, public identities, professional-verification/partner portal, paid integrations or external messaging were added. Professional-service listings and pledges are limited to non-regulated practical expertise; regulated work must wait for appropriate verification.
 
 See [member privacy and security](docs/member-privacy-and-security.md) for consent, stored data, authorization, matching integrity and operational limitations. This work does not publish the application or change production data.
 
@@ -44,6 +52,7 @@ See [member privacy and security](docs/member-privacy-and-security.md) for conse
 - `pnpm run typecheck` checks the entire workspace.
 - `pnpm --filter @workspace/api-server run test:member-validation` runs member input/privacy regression tests.
 - `pnpm --filter @workspace/api-server run test:support` runs support integration tests against the development database. It creates uniquely identified synthetic members and removes only those members and their linked test data on completion.
+- `pnpm --filter @workspace/api-server run test:pledges` covers cadence, renewal/idempotency, concurrent capacity, cancellation, safe edits, pause/resume, eligibility, matching/fulfilment and ownership. Its simulated clocks are scoped to its own synthetic pledge IDs, never all members.
 - `pnpm --filter @workspace/api-spec run codegen` regenerates API hooks and validators after contract changes.
 - `pnpm --filter @workspace/db run push` applies schema changes to the development database only.
 - Clerk keys are managed as secrets. Never commit their values or log member data.

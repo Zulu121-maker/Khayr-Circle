@@ -7,6 +7,7 @@
  */
 
 export interface SupportInterest {
+  eligibilityConfirmed?: boolean;
   /**
      * @minimum 1
      * @maximum 10000

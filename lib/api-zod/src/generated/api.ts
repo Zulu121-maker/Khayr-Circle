@@ -155,7 +155,12 @@ export const ExploreSupportResponseItem = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })
 export const ExploreSupportResponse = zod.array(ExploreSupportResponseItem)
 
@@ -208,7 +213,12 @@ export const CreateSupportResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })
 
 
@@ -237,7 +247,12 @@ export const GetSupportResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })
 
 
@@ -296,7 +311,12 @@ export const UpdateSupportResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })
 
 
@@ -325,7 +345,12 @@ export const WithdrawSupportResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })
 
 
@@ -336,12 +361,14 @@ export const ExpressSupportInterestParams = zod.object({
   "listingId": zod.coerce.number().int().min(1)
 })
 
+export const expressSupportInterestBodyEligibilityConfirmedDefault = false;
 export const expressSupportInterestBodyQuantityMax = 10000;
 
 
 
 
 export const ExpressSupportInterestBody = zod.object({
+  "eligibilityConfirmed": zod.boolean().default(expressSupportInterestBodyEligibilityConfirmedDefault),
   "quantity": zod.int().min(1).max(expressSupportInterestBodyQuantityMax),
   "sourceListingId": zod.int().min(1).nullable(),
   "consent": zod.literal(true)
@@ -373,7 +400,12 @@ export const ExpressSupportInterestResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -393,7 +425,12 @@ export const ExpressSupportInterestResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -461,7 +498,12 @@ export const GetSupportActivityResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })),
   "requests": zod.array(zod.object({
   "id": zod.int(),
@@ -481,7 +523,12 @@ export const GetSupportActivityResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 })),
   "matches": zod.array(zod.object({
   "id": zod.int(),
@@ -505,7 +552,12 @@ export const GetSupportActivityResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -525,7 +577,12 @@ export const GetSupportActivityResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -584,7 +641,12 @@ export const GetSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -604,7 +666,12 @@ export const GetSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -666,7 +733,12 @@ export const ActOnSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -686,7 +758,12 @@ export const ActOnSupportMatchResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -753,7 +830,12 @@ export const SaveSupportPlanResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -773,7 +855,12 @@ export const SaveSupportPlanResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -838,7 +925,12 @@ export const SendSupportMessageResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),
   "sourceListing": zod.union([zod.object({
   "id": zod.int(),
@@ -858,7 +950,12 @@ export const SendSupportMessageResponse = zod.object({
   "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
   "isMine": zod.boolean(),
   "createdAt": zod.coerce.date(),
-  "matchReason": zod.string()
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
 }),zod.null()]),
   "isInitiator": zod.boolean(),
   "isProvider": zod.boolean(),
@@ -896,5 +993,395 @@ export const GetSupportDemonstrationsResponseItem = zod.object({
   "matchReason": zod.string()
 })
 export const GetSupportDemonstrationsResponse = zod.array(GetSupportDemonstrationsResponseItem)
+
+
+export const GetMyPledgesResponseItem = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+})
+export const GetMyPledgesResponse = zod.array(GetMyPledgesResponseItem)
+
+
+export const createPledgeBodyTitleMin = 3;
+export const createPledgeBodyTitleMax = 100;
+
+export const createPledgeBodyDescriptionMin = 10;
+export const createPledgeBodyDescriptionMax = 1200;
+
+export const createPledgeBodyCityMax = 100;
+
+export const createPledgeBodyQuantityMax = 10000;
+
+export const createPledgeBodyUnitMax = 40;
+
+export const createPledgeBodyStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createPledgeBodyEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createPledgeBodyAvailabilityMin = 3;
+export const createPledgeBodyAvailabilityMax = 300;
+
+export const createPledgeBodyEligibilityMax = 300;
+
+export const createPledgeBodyAnonymousContributionDefault = true;
+
+export const CreatePledgeBody = zod.object({
+  "title": zod.string().min(createPledgeBodyTitleMin).max(createPledgeBodyTitleMax),
+  "description": zod.string().min(createPledgeBodyDescriptionMin).max(createPledgeBodyDescriptionMax),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string().min(1).max(createPledgeBodyCityMax),
+  "quantity": zod.int().min(1).max(createPledgeBodyQuantityMax),
+  "unit": zod.string().min(1).max(createPledgeBodyUnitMax),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string().regex(createPledgeBodyStartsOnRegExp),
+  "endsOn": zod.string().regex(createPledgeBodyEndsOnRegExp).nullable(),
+  "availability": zod.string().min(createPledgeBodyAvailabilityMin).max(createPledgeBodyAvailabilityMax),
+  "eligibility": zod.string().max(createPledgeBodyEligibilityMax),
+  "anonymousContribution": zod.boolean().default(createPledgeBodyAnonymousContributionDefault),
+  "communityConsent": zod.literal(true)
+})
+
+export const CreatePledgeResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const GetPledgeDemonstrationsResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.string(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "regulated": zod.boolean(),
+  "notice": zod.string()
+})
+export const GetPledgeDemonstrationsResponse = zod.array(GetPledgeDemonstrationsResponseItem)
+
+
+
+
+
+export const GetPledgeParams = zod.object({
+  "pledgeId": zod.coerce.number().int().min(1)
+})
+
+export const GetPledgeResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const UpdatePledgeParams = zod.object({
+  "pledgeId": zod.coerce.number().int().min(1)
+})
+
+export const updatePledgeBodyTitleMin = 3;
+export const updatePledgeBodyTitleMax = 100;
+
+export const updatePledgeBodyDescriptionMin = 10;
+export const updatePledgeBodyDescriptionMax = 1200;
+
+export const updatePledgeBodyCityMax = 100;
+
+export const updatePledgeBodyQuantityMax = 10000;
+
+export const updatePledgeBodyUnitMax = 40;
+
+export const updatePledgeBodyStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updatePledgeBodyEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updatePledgeBodyAvailabilityMin = 3;
+export const updatePledgeBodyAvailabilityMax = 300;
+
+export const updatePledgeBodyEligibilityMax = 300;
+
+export const updatePledgeBodyAnonymousContributionDefault = true;
+
+export const UpdatePledgeBody = zod.object({
+  "title": zod.string().min(updatePledgeBodyTitleMin).max(updatePledgeBodyTitleMax),
+  "description": zod.string().min(updatePledgeBodyDescriptionMin).max(updatePledgeBodyDescriptionMax),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string().min(1).max(updatePledgeBodyCityMax),
+  "quantity": zod.int().min(1).max(updatePledgeBodyQuantityMax),
+  "unit": zod.string().min(1).max(updatePledgeBodyUnitMax),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string().regex(updatePledgeBodyStartsOnRegExp),
+  "endsOn": zod.string().regex(updatePledgeBodyEndsOnRegExp).nullable(),
+  "availability": zod.string().min(updatePledgeBodyAvailabilityMin).max(updatePledgeBodyAvailabilityMax),
+  "eligibility": zod.string().max(updatePledgeBodyEligibilityMax),
+  "anonymousContribution": zod.boolean().default(updatePledgeBodyAnonymousContributionDefault),
+  "communityConsent": zod.literal(true)
+})
+
+export const UpdatePledgeResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+})
+
+
+
+
+
+export const ActOnPledgeParams = zod.object({
+  "pledgeId": zod.coerce.number().int().min(1)
+})
+
+export const ActOnPledgeBody = zod.object({
+  "action": zod.enum(['pause', 'resume', 'discontinue']),
+  "consent": zod.literal(true)
+})
+
+export const ActOnPledgeResponse = zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+})
 
 

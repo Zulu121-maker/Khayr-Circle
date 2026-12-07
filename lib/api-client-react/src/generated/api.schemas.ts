@@ -167,9 +167,18 @@ export interface SupportListing {
   isMine: boolean;
   createdAt: string;
   matchReason: string;
+  /** @nullable */
+  pledgeId: number | null;
+  /** @nullable */
+  unit: string | null;
+  eligibility: string;
+  /** @nullable */
+  contributorType: string | null;
+  acceptingInterest: boolean;
 }
 
 export interface SupportInterest {
+  eligibilityConfirmed?: boolean;
   /**
      * @minimum 1
      * @maximum 10000
@@ -290,6 +299,162 @@ export interface SupportDemonstration {
   quantity: number;
   status: SupportStatus;
   matchReason: string;
+}
+
+export type PledgeInputContributorType = typeof PledgeInputContributorType[keyof typeof PledgeInputContributorType];
+
+
+export const PledgeInputContributorType = {
+  Individual: 'Individual',
+  Business: 'Business',
+  Professional: 'Professional',
+} as const;
+
+export type PledgeInputFrequency = typeof PledgeInputFrequency[keyof typeof PledgeInputFrequency];
+
+
+export const PledgeInputFrequency = {
+  'One-time': 'One-time',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+} as const;
+
+export interface PledgeInput {
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 1200
+     */
+  description: string;
+  category: SupportCategory;
+  contributorType: PledgeInputContributorType;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  unit: string;
+  frequency: PledgeInputFrequency;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  startsOn: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endsOn: string | null;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  availability: string;
+  /** @maxLength 300 */
+  eligibility: string;
+  anonymousContribution: boolean;
+  communityConsent: true;
+}
+
+export type PledgeActionAction = typeof PledgeActionAction[keyof typeof PledgeActionAction];
+
+
+export const PledgeActionAction = {
+  pause: 'pause',
+  resume: 'resume',
+  discontinue: 'discontinue',
+} as const;
+
+export interface PledgeAction {
+  action: PledgeActionAction;
+  consent: true;
+}
+
+export interface PledgePeriod {
+  id: number;
+  startsOn: string;
+  /** @nullable */
+  endsOn: string | null;
+  listing: SupportListing;
+}
+
+export type PledgeContributorType = typeof PledgeContributorType[keyof typeof PledgeContributorType];
+
+
+export const PledgeContributorType = {
+  Individual: 'Individual',
+  Business: 'Business',
+  Professional: 'Professional',
+} as const;
+
+export type PledgeFrequency = typeof PledgeFrequency[keyof typeof PledgeFrequency];
+
+
+export const PledgeFrequency = {
+  'One-time': 'One-time',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+} as const;
+
+export type PledgeStatus = typeof PledgeStatus[keyof typeof PledgeStatus];
+
+
+export const PledgeStatus = {
+  Active: 'Active',
+  Paused: 'Paused',
+  Completed: 'Completed',
+  Discontinued: 'Discontinued',
+} as const;
+
+export interface Pledge {
+  id: number;
+  title: string;
+  description: string;
+  category: SupportCategory;
+  contributorType: PledgeContributorType;
+  city: string;
+  quantity: number;
+  unit: string;
+  frequency: PledgeFrequency;
+  startsOn: string;
+  /** @nullable */
+  endsOn: string | null;
+  availability: string;
+  eligibility: string;
+  anonymousContribution: boolean;
+  status: PledgeStatus;
+  /** @nullable */
+  nextPeriodStart: string | null;
+  availableQuantity: number;
+  reservedQuantity: number;
+  fulfilledQuantity: number;
+  periods: PledgePeriod[];
+  createdAt: string;
+}
+
+export interface PledgeDemonstration {
+  id: string;
+  title: string;
+  description: string;
+  category: SupportCategory;
+  contributorType: string;
+  quantity: number;
+  unit: string;
+  frequency: string;
+  availability: string;
+  eligibility: string;
+  regulated: boolean;
+  notice: string;
 }
 
 export type ExploreSupportParams = {

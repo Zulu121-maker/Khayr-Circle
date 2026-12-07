@@ -31,6 +31,10 @@ import type {
   MemberDashboard,
   MemberOnboarding,
   MemberPreferences,
+  Pledge,
+  PledgeAction,
+  PledgeDemonstration,
+  PledgeInput,
   SupportActivity,
   SupportDemonstration,
   SupportInput,
@@ -1680,4 +1684,537 @@ export function useGetSupportDemonstrations<TData = Awaited<ReturnType<typeof ge
 
 
 
+
+export const getGetMyPledgesUrl = () => {
+
+
+
+
+  return `/api/pledges`
+}
+
+export const getMyPledges = async ( options?: Parameters<typeof customFetch>[1]): Promise<Pledge[]> => {
+
+  return customFetch<Pledge[]>(getGetMyPledgesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyPledgesQueryKey = () => {
+    return [
+    `/api/pledges`
+    ] as const;
+    }
+
+
+export const getGetMyPledgesQueryOptions = <TData = Awaited<ReturnType<typeof getMyPledges>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyPledgesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyPledges>>> = ({ signal }) => getMyPledges({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyPledgesQueryResult = NonNullable<Awaited<ReturnType<typeof getMyPledges>>>
+export type GetMyPledgesQueryError = ErrorType<unknown>
+
+
+export function useGetMyPledges<TData = Awaited<ReturnType<typeof getMyPledges>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyPledges>>,
+          TError,
+          Awaited<ReturnType<typeof getMyPledges>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyPledges<TData = Awaited<ReturnType<typeof getMyPledges>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyPledges>>,
+          TError,
+          Awaited<ReturnType<typeof getMyPledges>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMyPledges<TData = Awaited<ReturnType<typeof getMyPledges>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMyPledges<TData = Awaited<ReturnType<typeof getMyPledges>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyPledges>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyPledgesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePledgeUrl = () => {
+
+
+
+
+  return `/api/pledges`
+}
+
+export const createPledge = async (pledgeInput: PledgeInput, options?: Parameters<typeof customFetch>[1]): Promise<Pledge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Pledge>(getCreatePledgeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pledgeInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePledgeMutationKey = () => ['createPledge'] as const;
+
+export const getCreatePledgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPledge>>, TError,CreatePledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPledge>>, TError,CreatePledgeMutationVariables, TContext> => {
+
+const mutationKey = getCreatePledgeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPledge>>, CreatePledgeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPledge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePledgeMutationResult = NonNullable<Awaited<ReturnType<typeof createPledge>>>
+    export type CreatePledgeMutationBody = BodyType<PledgeInput>
+    export type CreatePledgeMutationError = ErrorType<unknown>
+    export type CreatePledgeMutationVariables = {data: BodyType<PledgeInput>}
+
+    export const useCreatePledge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPledge>>, TError,CreatePledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPledge>>,
+        TError,
+        CreatePledgeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePledgeMutationOptions(options), queryClient);
+    }
+
+export const getGetPledgeDemonstrationsUrl = () => {
+
+
+
+
+  return `/api/pledges/demonstrations`
+}
+
+export const getPledgeDemonstrations = async ( options?: Parameters<typeof customFetch>[1]): Promise<PledgeDemonstration[]> => {
+
+  return customFetch<PledgeDemonstration[]>(getGetPledgeDemonstrationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPledgeDemonstrationsQueryKey = () => {
+    return [
+    `/api/pledges/demonstrations`
+    ] as const;
+    }
+
+
+export const getGetPledgeDemonstrationsQueryOptions = <TData = Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPledgeDemonstrationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPledgeDemonstrations>>> = ({ signal }) => getPledgeDemonstrations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPledgeDemonstrationsQueryResult = NonNullable<Awaited<ReturnType<typeof getPledgeDemonstrations>>>
+export type GetPledgeDemonstrationsQueryError = ErrorType<unknown>
+
+
+export function useGetPledgeDemonstrations<TData = Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPledgeDemonstrations>>,
+          TError,
+          Awaited<ReturnType<typeof getPledgeDemonstrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPledgeDemonstrations<TData = Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPledgeDemonstrations>>,
+          TError,
+          Awaited<ReturnType<typeof getPledgeDemonstrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPledgeDemonstrations<TData = Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPledgeDemonstrations<TData = Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledgeDemonstrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPledgeDemonstrationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPledgeUrl = (pledgeId: number,) => {
+
+
+
+
+  return `/api/pledges/${pledgeId}`
+}
+
+export const getPledge = async (pledgeId: number, options?: Parameters<typeof customFetch>[1]): Promise<Pledge> => {
+
+  return customFetch<Pledge>(getGetPledgeUrl(pledgeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPledgeQueryKey = (pledgeId: number,) => {
+    return [
+    `/api/pledges/${pledgeId}`
+    ] as const;
+    }
+
+
+export const getGetPledgeQueryOptions = <TData = Awaited<ReturnType<typeof getPledge>>, TError = ErrorType<unknown>>(pledgeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPledgeQueryKey(pledgeId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPledge>>> = ({ signal }) => getPledge(pledgeId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: pledgeId !== null && pledgeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPledgeQueryResult = NonNullable<Awaited<ReturnType<typeof getPledge>>>
+export type GetPledgeQueryError = ErrorType<unknown>
+
+
+export function useGetPledge<TData = Awaited<ReturnType<typeof getPledge>>, TError = ErrorType<unknown>>(
+ pledgeId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPledge>>,
+          TError,
+          Awaited<ReturnType<typeof getPledge>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPledge<TData = Awaited<ReturnType<typeof getPledge>>, TError = ErrorType<unknown>>(
+ pledgeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPledge>>,
+          TError,
+          Awaited<ReturnType<typeof getPledge>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPledge<TData = Awaited<ReturnType<typeof getPledge>>, TError = ErrorType<unknown>>(
+ pledgeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPledge<TData = Awaited<ReturnType<typeof getPledge>>, TError = ErrorType<unknown>>(
+ pledgeId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPledge>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPledgeQueryOptions(pledgeId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdatePledgeUrl = (pledgeId: number,) => {
+
+
+
+
+  return `/api/pledges/${pledgeId}`
+}
+
+export const updatePledge = async (pledgeId: number,
+    pledgeInput: PledgeInput, options?: Parameters<typeof customFetch>[1]): Promise<Pledge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Pledge>(getUpdatePledgeUrl(pledgeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pledgeInput)
+  }
+);}
+
+
+
+
+
+export const getUpdatePledgeMutationKey = () => ['updatePledge'] as const;
+
+export const getUpdatePledgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePledge>>, TError,UpdatePledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePledge>>, TError,UpdatePledgeMutationVariables, TContext> => {
+
+const mutationKey = getUpdatePledgeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePledge>>, UpdatePledgeMutationVariables> = (props) => {
+          const {pledgeId,data} = props ?? {};
+
+          return  updatePledge(pledgeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePledgeMutationResult = NonNullable<Awaited<ReturnType<typeof updatePledge>>>
+    export type UpdatePledgeMutationBody = BodyType<PledgeInput>
+    export type UpdatePledgeMutationError = ErrorType<unknown>
+    export type UpdatePledgeMutationVariables = {pledgeId: number;data: BodyType<PledgeInput>}
+
+    export const useUpdatePledge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePledge>>, TError,UpdatePledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePledge>>,
+        TError,
+        UpdatePledgeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdatePledgeMutationOptions(options), queryClient);
+    }
+
+export const getActOnPledgeUrl = (pledgeId: number,) => {
+
+
+
+
+  return `/api/pledges/${pledgeId}/actions`
+}
+
+export const actOnPledge = async (pledgeId: number,
+    pledgeAction: PledgeAction, options?: Parameters<typeof customFetch>[1]): Promise<Pledge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Pledge>(getActOnPledgeUrl(pledgeId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pledgeAction)
+  }
+);}
+
+
+
+
+
+export const getActOnPledgeMutationKey = () => ['actOnPledge'] as const;
+
+export const getActOnPledgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnPledge>>, TError,ActOnPledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actOnPledge>>, TError,ActOnPledgeMutationVariables, TContext> => {
+
+const mutationKey = getActOnPledgeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actOnPledge>>, ActOnPledgeMutationVariables> = (props) => {
+          const {pledgeId,data} = props ?? {};
+
+          return  actOnPledge(pledgeId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActOnPledgeMutationResult = NonNullable<Awaited<ReturnType<typeof actOnPledge>>>
+    export type ActOnPledgeMutationBody = BodyType<PledgeAction>
+    export type ActOnPledgeMutationError = ErrorType<unknown>
+    export type ActOnPledgeMutationVariables = {pledgeId: number;data: BodyType<PledgeAction>}
+
+    export const useActOnPledge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actOnPledge>>, TError,ActOnPledgeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof actOnPledge>>,
+        TError,
+        ActOnPledgeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActOnPledgeMutationOptions(options), queryClient);
+    }
 

@@ -2,6 +2,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { db, supportListingsTable, supportMatchesTable, supportReportsTable, type Member } from "@workspace/db";
 import type { ExploreSupportParams, SupportInput, SupportReport } from "@workspace/api-zod";
 import { activeMatch, accountEvent, changeCapacity, cityKey, cleanListing, ensure, isAvailable, linkedListingIds, listingById, listingView, overlaps, supportWrite } from "./common";
+import { refreshPledgePeriods } from "../pledges/periods";
 
 export async function createListing(actor: Member, input: SupportInput) {
   const data = cleanListing(input, actor.fullName);
@@ -28,6 +29,7 @@ export async function updateListing(actor: Member, id: number, input: SupportInp
   return supportWrite(async (tx) => {
     const row = await listingById(tx, id);
     ensure(row.ownerId === actor.id, 404, "Listing not found.");
+    ensure(!row.pledgeId, 409, "Manage future settings in My Khayr Pledges; period history cannot be edited here.");
     ensure(row.status === "Open" && row.reservedQuantity === 0 && row.fulfilledQuantity === 0, 409, "Only open listings without reservations or fulfilled commitments can be edited. Cancel active matches first.");
     ensure(data.kind === row.kind, 400, "A listing's offer/request type cannot be changed.");
     const [saved] = await tx.update(supportListingsTable).set({ ...data, communityConsentAt: new Date(), updatedAt: new Date() })
@@ -40,6 +42,7 @@ export async function withdrawListing(actor: Member, id: number) {
   return supportWrite(async (tx) => {
     const listing = await listingById(tx, id);
     ensure(listing.ownerId === actor.id, 404, "Listing not found.");
+    ensure(!listing.pledgeId, 409, "Pause or discontinue the pledge to stop new interest. Existing matches must be managed explicitly, not silently withdrawn.");
     ensure(listing.status !== "Cancelled" && listing.status !== "Fulfilled", 409, "This listing is already closed.");
     const matches = await tx.select().from(supportMatchesTable).where(or(
       eq(supportMatchesTable.listingId, id), eq(supportMatchesTable.sourceListingId, id),
@@ -58,6 +61,7 @@ export async function withdrawListing(actor: Member, id: number) {
   });
 }
 export async function exploreListings(actor: Member, filters: ExploreSupportParams) {
+  await refreshPledgePeriods();
   const source = filters.forListingId ? await listingById(db, filters.forListingId) : null;
   if (source) {
     ensure(source.ownerId === actor.id, 404, "Your source listing was not found.");
@@ -74,7 +78,9 @@ export async function exploreListings(actor: Member, filters: ExploreSupportPara
       const barrie = cityKey(row.city) === "barrie";
       return {
         row, score: (local ? 100 : 0) + (barrie ? 20 : 0) + (row.ownerId !== actor.id ? 5 : 0),
-        reason: [local ? "Same city" : "Another city", barrie ? "Barrie community" : "", source ? "Same category · overlapping availability" : "", `${row.quantity - row.reservedQuantity - row.fulfilledQuantity} available`].filter(Boolean).join(" · "),
+        reason: [local ? "Same city" : "Another city", barrie ? "Barrie community" : "", source ? "Same category · overlapping availability" : "",
+          row.pledgeId ? "Khayr Pledge period" : "", row.eligibility || source?.eligibility ? "Eligibility must be confirmed and reviewed by both members" : "",
+          `${row.quantity - row.reservedQuantity - row.fulfilledQuantity} ${row.unit || "units"} available`].filter(Boolean).join(" · "),
       };
     });
   return ranked.sort((a, b) => b.score - a.score || b.row.createdAt.getTime() - a.row.createdAt.getTime())

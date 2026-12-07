@@ -20,6 +20,10 @@ import SupportEditPage from '@/pages/support-edit';
 import ExplorePage from '@/pages/explore';
 import ActivityPage from '@/pages/activity';
 import MatchPage from '@/pages/match';
+import PledgesPage from '@/pages/pledges';
+import { NewPledgePage, EditPledgePage } from '@/pages/pledge-form-pages';
+import PledgeDetailPage from '@/pages/pledge-detail';
+import './pledges.css';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
@@ -443,6 +447,10 @@ function Router() {
         <Route path="/explore" component={ExplorePage} />
         <Route path="/activity" component={ActivityPage} />
         <Route path="/matches/:id" component={MatchPage} />
+        <Route path="/pledges" component={PledgesPage} />
+        <Route path="/pledges/new" component={NewPledgePage} />
+        <Route path="/pledges/:id/edit" component={EditPledgePage} />
+        <Route path="/pledges/:id" component={PledgeDetailPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

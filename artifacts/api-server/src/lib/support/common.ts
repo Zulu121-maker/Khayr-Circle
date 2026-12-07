@@ -11,7 +11,7 @@ export function ensure(condition: unknown, status: number, message: string): ass
 }
 // All capacity-changing operations share this transaction-scoped lock. This deliberately
 // serializes the small initial community's writes, including multi-listing cancellations.
-// No process-local mutex, startup DDL or scheduler is needed.
+// Pledge renewal uses this same lock so period generation and reservations are atomic.
 export async function supportWrite<T>(work: (tx: Store) => Promise<T>): Promise<T> {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(48712031)`);
@@ -23,6 +23,7 @@ export const cityKey = (city: string) => city.trim().toLocaleLowerCase("en-CA").
 export const remaining = (row: SupportListingRow) => row.quantity - row.reservedQuantity - row.fulfilledQuantity;
 export function isAvailable(row: SupportListingRow) {
   return !["Cancelled", "Fulfilled"].includes(row.status) && remaining(row) > 0
+    && (!row.pledgeId || (row.pledgeAccepting && row.availableFrom <= today()))
     && (!row.expiresOn || row.expiresOn >= today()) && (!row.availableUntil || row.availableUntil >= today());
 }
 export function overlaps(a: SupportListingRow, b: SupportListingRow) {
@@ -51,6 +52,8 @@ export function listingView(row: SupportListingRow, actorId: number, matchReason
     availability: row.availability, availableFrom: row.availableFrom, availableUntil: row.availableUntil,
     expiresOn: row.expiresOn, status: row.status, isMine: row.ownerId === actorId,
     createdAt: row.createdAt.toISOString(), matchReason,
+    pledgeId: row.pledgeId, unit: row.unit, eligibility: row.eligibility,
+    contributorType: row.contributorType, acceptingInterest: isAvailable(row),
   };
 }
 export async function changeCapacity(store: Store, id: number, reservedDelta: number, matchedDelta = 0, fulfilledDelta = 0) {
@@ -74,7 +77,8 @@ export const activeMatch = (row: SupportMatchRow) => row.status === "Pending" ||
 
 const money = /\b(cash|money|e[\s-]?transfers?|gift[\s-]?cards?|payments?|paypal|venmo|crypto(?:currency)?|fundrais(?:ing|er))\b/i;
 export function noMoney(text: string) {
-  ensure(!money.test(text), 400, "Only practical support is allowed. Remove requests or offers involving money, payments, e-transfers or gift cards.");
+  ensure(!money.test(text) && !/[$€£]\s*\d|\b(?:dollars?|interac|CAD|USD)\b/i.test(text),
+    400, "Only practical support is allowed. Remove requests or offers involving money, payments, e-transfers or gift cards.");
 }
 export function publicText(text: string, fullName: string) {
   noMoney(text);
@@ -86,7 +90,7 @@ export function publicText(text: string, fullName: string) {
   const name = fullName.trim().toLocaleLowerCase();
   ensure(name.length < 3 || !text.toLocaleLowerCase().includes(name), 400, "Please remove your name from the community listing.");
 }
-function validDay(value: string) {
+export function validDay(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T12:00:00Z`))
     && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value;
 }
