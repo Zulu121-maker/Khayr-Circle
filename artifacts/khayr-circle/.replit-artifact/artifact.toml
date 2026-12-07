@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "KhayrCircle"
+description = "A premium community care platform connecting people across the Greater Toronto Area and Barrie to coordinate practical support with dignity."
+version = "1.0.0"
+id = "artifacts/khayr-circle"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18284
+
+[services.development]
+run = "pnpm --filter @workspace/khayr-circle run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/khayr-circle", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/khayr-circle/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18284"
+BASE_PATH = "/"
