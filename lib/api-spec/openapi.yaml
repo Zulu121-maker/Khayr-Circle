@@ -93,6 +93,130 @@ paths:
                 $ref: "#/components/schemas/MemberDashboard"
         "401": { description: Sign-in required }
         "403": { description: Complete onboarding first }
+  /member/privacy-summary:
+    get:
+      operationId: getMemberPrivacySummary
+      tags: [member]
+      summary: Read member privacy controls, active commitments summary and deletion request status
+      responses:
+        "200":
+          description: Member privacy summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberPrivacySummary" }
+        "401": { description: Sign-in required }
+  /member/deletion-request:
+    post:
+      operationId: requestMemberDeletion
+      tags: [member]
+      summary: Submit a private account deletion request with explicit commitment acknowledgement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MemberDeletionRequestInput" }
+      responses:
+        "200":
+          description: Updated privacy summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberPrivacySummary" }
+        "400": { description: Validation error }
+    delete:
+      operationId: withdrawMemberDeletion
+      tags: [member]
+      summary: Withdraw a pending account deletion request
+      responses:
+        "200":
+          description: Updated privacy summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberPrivacySummary" }
+  /impact:
+    get:
+      operationId: getCommunityImpact
+      tags: [impact]
+      summary: Read real aggregate community impact statistics with separated units and city privacy thresholds
+      parameters:
+        - { name: city, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Aggregate community impact
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommunityImpact" }
+        "401": { description: Sign-in required }
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin]
+      summary: Read centralized founder/administrator overview, pending review counts, flags, deletion requests and audit trail
+      responses:
+        "200":
+          description: Admin overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminOverview" }
+        "403": { description: Authorized review administrator required }
+  /admin/reports:
+    get:
+      operationId: getAdminReports
+      tags: [admin]
+      summary: Read consolidated private safeguarding report queue
+      responses:
+        "200":
+          description: Safeguarding reports
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminReportsResponse" }
+        "403": { description: Authorized review administrator required }
+  /admin/reports/{source}/{reportId}/decision:
+    post:
+      operationId: decideAdminReport
+      tags: [admin]
+      summary: Record a safeguarding report review decision and optional member account restriction
+      parameters:
+        - { name: source, in: path, required: true, schema: { type: string, enum: [support, circle] } }
+        - { name: reportId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminReportDecisionInput" }
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminReportItem" }
+        "400": { description: Validation error }
+        "403": { description: Forbidden or self-review }
+        "404": { description: Not found }
+  /admin/members/{memberId}/status:
+    post:
+      operationId: updateAdminMemberStatus
+      tags: [admin]
+      summary: Restrict, suspend or reinstate a member account with an audit record
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminMemberStatusInput" }
+      responses:
+        "200":
+          description: Updated member status notice
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string }
+        "400": { description: Validation error }
+        "403": { description: Forbidden or self-action }
+        "404": { description: Not found }
   /support/listings:
     get:
       operationId: exploreSupport
@@ -1358,7 +1482,7 @@ components:
         - status
     Member:
       type: object
-      required: [id, fullName, email, city, interests, contributionWays, onboardingComplete, createdAt]
+      required: [id, fullName, email, city, interests, contributionWays, onboardingComplete, accountStatus, deletionRequestedAt, createdAt]
       properties:
         id: { type: integer }
         fullName: { type: string }
@@ -1371,6 +1495,8 @@ components:
           type: array
           items: { type: string }
         onboardingComplete: { type: boolean }
+        accountStatus: { type: string, enum: [Active, Restricted, Suspended] }
+        deletionRequestedAt: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
     MemberPreferences:
       type: object
@@ -1937,4 +2063,161 @@ components:
         gathering: { $ref: "#/components/schemas/TableGathering" }
         isBeneficiary: { type: boolean }
         createdAt: { type: string }
+    MemberPrivacySummary:
+      type: object
+      required: [accountStatus, deletionRequestedAt, deletionNote, activeCommitments, auditRetentionNote]
+      properties:
+        accountStatus: { type: string, enum: [Active, Restricted, Suspended] }
+        deletionRequestedAt: { type: ["string", "null"] }
+        deletionNote: { type: ["string", "null"] }
+        activeCommitments:
+          type: object
+          required: [openListings, activeMatches, activePledges, activeCircles, activeTableReservations, activeOrganizations]
+          properties:
+            openListings: { type: integer }
+            activeMatches: { type: integer }
+            activePledges: { type: integer }
+            activeCircles: { type: integer }
+            activeTableReservations: { type: integer }
+            activeOrganizations: { type: integer }
+        auditRetentionNote: { type: string }
+    MemberDeletionRequestInput:
+      type: object
+      required: [acknowledgeCommitments, acknowledgeAuditRetention]
+      properties:
+        note: { type: string, maxLength: 400 }
+        acknowledgeCommitments: { type: boolean, enum: [true] }
+        acknowledgeAuditRetention: { type: boolean, enum: [true] }
+    ImpactMetric:
+      type: object
+      required: [key, label, value, unit, basis, description]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        value: { type: integer }
+        unit: { type: string }
+        basis: { type: string }
+        description: { type: string }
+    ImpactCityBreakdown:
+      type: object
+      required: [city, isPilot, mealsProvided, groceriesAndEssentials, completedPracticalSupport, professionalContributions, completedCareCircleTasks, communityTableAttendance, activePledges, approvedOrganizations]
+      properties:
+        city: { type: string }
+        isPilot: { type: boolean }
+        mealsProvided: { type: integer }
+        groceriesAndEssentials: { type: integer }
+        completedPracticalSupport: { type: integer }
+        professionalContributions: { type: integer }
+        completedCareCircleTasks: { type: integer }
+        communityTableAttendance: { type: integer }
+        activePledges: { type: integer }
+        approvedOrganizations: { type: integer }
+    CommunityImpact:
+      type: object
+      required: [pilotCity, selectedCity, metrics, volunteerHoursNote, cities, suppressedCitiesCount, privacyNote, isReviewer]
+      properties:
+        pilotCity: { type: string }
+        selectedCity: { type: ["string", "null"] }
+        metrics: { type: array, items: { $ref: "#/components/schemas/ImpactMetric" } }
+        volunteerHoursNote: { type: string }
+        cities: { type: array, items: { $ref: "#/components/schemas/ImpactCityBreakdown" } }
+        suppressedCitiesCount: { type: integer }
+        privacyNote: { type: string }
+        isReviewer: { type: boolean }
+    AdminPendingCounts:
+      type: object
+      required: [professionals, organizations, tableHosts, safeguardingReports, deletionRequests]
+      properties:
+        professionals: { type: integer }
+        organizations: { type: integer }
+        tableHosts: { type: integer }
+        safeguardingReports: { type: integer }
+        deletionRequests: { type: integer }
+    AdminPlatformStats:
+      type: object
+      required: [totalMembers, activePledges, approvedOrganizations, approvedHosts, approvedProfessionals, restrictedOrSuspendedAccounts]
+      properties:
+        totalMembers: { type: integer }
+        activePledges: { type: integer }
+        approvedOrganizations: { type: integer }
+        approvedHosts: { type: integer }
+        approvedProfessionals: { type: integer }
+        restrictedOrSuspendedAccounts: { type: integer }
+    AdminFlaggedSignal:
+      type: object
+      required: [id, kind, summary, count, city, createdAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [duplicate_listings, repeated_reports] }
+        summary: { type: string }
+        count: { type: integer }
+        city: { type: string }
+        createdAt: { type: string }
+    AdminAuditItem:
+      type: object
+      required: [id, action, targetKind, targetId, summary, createdAt]
+      properties:
+        id: { type: integer }
+        action: { type: string }
+        targetKind: { type: string }
+        targetId: { type: integer }
+        summary: { type: string }
+        createdAt: { type: string }
+    AdminDeletionRequestItem:
+      type: object
+      required: [memberId, city, accountStatus, requestedAt, activeCommitmentsCount]
+      properties:
+        memberId: { type: integer }
+        city: { type: string }
+        accountStatus: { type: string, enum: [Active, Restricted, Suspended] }
+        requestedAt: { type: string }
+        activeCommitmentsCount: { type: integer }
+    AdminOverview:
+      type: object
+      required: [pendingCounts, platformStats, flaggedSignals, deletionRequests, recentAudit]
+      properties:
+        pendingCounts: { $ref: "#/components/schemas/AdminPendingCounts" }
+        platformStats: { $ref: "#/components/schemas/AdminPlatformStats" }
+        flaggedSignals: { type: array, items: { $ref: "#/components/schemas/AdminFlaggedSignal" } }
+        deletionRequests: { type: array, items: { $ref: "#/components/schemas/AdminDeletionRequestItem" } }
+        recentAudit: { type: array, items: { $ref: "#/components/schemas/AdminAuditItem" } }
+    AdminReportStatus:
+      type: string
+      enum: [Pending, Under review, Resolved, Dismissed]
+    AdminReportItem:
+      type: object
+      required: [source, id, status, reason, details, targetLabel, subjectMemberId, subjectAccountStatus, resolutionNotes, createdAt, reviewedAt, isSelfInvolved]
+      properties:
+        source: { type: string, enum: [support, circle] }
+        id: { type: integer }
+        status: { $ref: "#/components/schemas/AdminReportStatus" }
+        reason: { type: string }
+        details: { type: string }
+        targetLabel: { type: string }
+        subjectMemberId: { type: ["integer", "null"] }
+        subjectAccountStatus: { type: ["string", "null"] }
+        resolutionNotes: { type: string }
+        createdAt: { type: string }
+        reviewedAt: { type: ["string", "null"] }
+        isSelfInvolved: { type: boolean }
+    AdminReportsResponse:
+      type: object
+      required: [reports]
+      properties:
+        reports: { type: array, items: { $ref: "#/components/schemas/AdminReportItem" } }
+    AdminReportDecisionInput:
+      type: object
+      required: [status, resolutionNotes, accountAction, consent]
+      properties:
+        status: { type: string, enum: [Under review, Resolved, Dismissed] }
+        resolutionNotes: { type: string, minLength: 10, maxLength: 1000 }
+        accountAction: { type: string, enum: [none, restrict, suspend, reinstate] }
+        consent: { type: boolean, enum: [true] }
+    AdminMemberStatusInput:
+      type: object
+      required: [accountStatus, reason, consent]
+      properties:
+        accountStatus: { type: string, enum: [Active, Restricted, Suspended] }
+        reason: { type: string, minLength: 10, maxLength: 500 }
+        consent: { type: boolean, enum: [true] }
 

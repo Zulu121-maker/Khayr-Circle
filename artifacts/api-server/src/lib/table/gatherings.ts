@@ -1,7 +1,7 @@
 import { and, eq, desc } from "drizzle-orm";
 import { db, tableHostsTable, tableGatheringsTable as gatherings, tableAttendanceTable as attendance, supportListingsTable as listings, type Member } from "@workspace/db";
 import type { TableGatheringInput, GetTableGatheringsParams } from "@workspace/api-zod";
-import { accountEvent, cityKey, ensure, remaining, supportWrite, today } from "../support/common";
+import { accountEvent, cityKey, ensure, ensureActiveAccount, remaining, supportWrite, today } from "../support/common";
 import { attendanceView, bookable, cancelInStore, context, gatheringView, held, hostByMember, hostEligible, localInstant, privateVenue, release, safePublic, sharing } from "./common";
 import { linkedHostOrganization, personalOrganizationGuard, inheritOrganizationGathering, type ResourceHook } from "../organizations/guards";
 
@@ -21,6 +21,7 @@ function clean(actor: Member, input: TableGatheringInput) {
   return { ...saved, startsAt, endsAt, deadline, dietary: [...new Set(data.dietary)], accessibility: [...new Set(data.accessibility)] };
 }
 export async function saveGathering(actor: Member, input: TableGatheringInput, id?: number, hook?: ResourceHook) {
+  if (!id) ensureActiveAccount(actor);
   let savedId = id;
   await supportWrite(async tx => {
     const data = clean(actor, input), h = await hostByMember(tx, actor.id);

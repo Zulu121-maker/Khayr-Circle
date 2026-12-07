@@ -15,6 +15,10 @@ export const membersTable = pgTable("members", {
   guidelinesAcknowledgedAt: timestamp("guidelines_acknowledged_at", { withTimezone: true }),
   acknowledgementVersion: text("acknowledgement_version"),
   onboardingCompletedAt: timestamp("onboarding_completed_at", { withTimezone: true }),
+  accountStatus: text("account_status").notNull().default("Active"),
+  restrictedReason: text("restricted_reason"),
+  deletionRequestedAt: timestamp("deletion_requested_at", { withTimezone: true }),
+  deletionNote: text("deletion_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

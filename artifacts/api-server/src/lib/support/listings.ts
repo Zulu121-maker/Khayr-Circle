@@ -1,12 +1,13 @@
 import { and, eq, inArray, or } from "drizzle-orm";
 import { db, supportListingsTable, supportMatchesTable, supportReportsTable, type Member } from "@workspace/db";
 import type { ExploreSupportParams, SupportInput, SupportReport } from "@workspace/api-zod";
-import { activeMatch, accountEvent, changeCapacity, cityKey, cleanListing, ensure, isAvailable, linkedListingIds, listingById, listingView, overlaps, supportWrite } from "./common";
+import { activeMatch, accountEvent, changeCapacity, cityKey, cleanListing, ensure, ensureActiveAccount, isAvailable, linkedListingIds, listingById, listingView, overlaps, supportWrite } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
 import { contributionAuthorization, snapshot } from "../professionals/eligibility";
 import { personalOrganizationGuard, type ResourceHook } from "../organizations/guards";
 
 export async function createListing(actor: Member, input: SupportInput, hook?: ResourceHook) {
+  ensureActiveAccount(actor);
   return supportWrite(async (tx) => {
     ensure(!input.professionalContribution || input.kind === "Offer", 400, "Professional profiles authorize offers, not client records or public regulated-service requests.");
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}`, input.city);

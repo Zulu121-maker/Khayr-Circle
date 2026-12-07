@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk } from '@clerk/react';
-import { Briefcase, Building2, CalendarHeart, Compass, History, LayoutGrid, LogOut, Menu, Settings, UsersRound, Utensils, X } from 'lucide-react';
+import { BarChart3, Briefcase, Building2, CalendarHeart, Compass, History, LayoutGrid, LogOut, Menu, Settings, ShieldCheck, UsersRound, Utensils, X } from 'lucide-react';
 import type { Member } from '@workspace/api-client-react';
 import logoDark from '@/assets/logo-dark.svg';
 import { basePath, initials } from '@/lib/member';
@@ -15,6 +15,8 @@ const NAV = [
   { href: '/professionals', label: 'Professional Giving', Icon: Briefcase },
   { href: '/table', label: 'Community Table', Icon: Utensils },
   { href: '/organizations', label: 'Organizations', Icon: Building2 },
+  { href: '/impact', label: 'Community Impact', Icon: BarChart3 },
+  { href: '/admin', label: 'Governance & Demo', Icon: ShieldCheck },
   { href: '/settings', label: 'Profile & settings', Icon: Settings },
 ];
 
@@ -40,7 +42,7 @@ export function MemberShell({ member, children }: { member: Member; children: Re
         </div>
         <nav className="kc-nav" aria-label="Member navigation">
           {NAV.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${(location === href || (href === '/activity' && location.startsWith('/matches')) || (href === '/pledges' && location.startsWith('/pledges')) || (href === '/circles' && location.startsWith('/circles')) || (href === '/professionals' && location.startsWith('/professionals')) || (href === '/table' && location.startsWith('/table')) || (href === '/organizations' && location.startsWith('/organizations'))) ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
+            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${(location === href || (href === '/activity' && location.startsWith('/matches')) || (href === '/pledges' && location.startsWith('/pledges')) || (href === '/circles' && location.startsWith('/circles')) || (href === '/professionals' && location.startsWith('/professionals')) || (href === '/table' && location.startsWith('/table')) || (href === '/organizations' && location.startsWith('/organizations')) || (href === '/admin' && location.startsWith('/admin'))) ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
               <Icon size={16} strokeWidth={1.6} /> {label}
             </Link>
           ))}

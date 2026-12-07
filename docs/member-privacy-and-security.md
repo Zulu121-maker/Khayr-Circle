@@ -343,3 +343,42 @@ Four clearly labelled fictional demonstrations (Barrie mosque Ramadan meals, loc
 - All synthetic browser test accounts, organization fixtures and the temporary `professional_reviewers` grant were deleted; **zero active review administrators remain**. Founder configuration stays deferred, and no production action or publishing was performed.
 
 Outstanding pilot limitations: single owner per organization (no ownership transfer or owner-leave in pilot), no public organization directory (cross-organization invitations require exchanging exact organization IDs independently), private in-app activity notices only (no email/SMS/push delivery), basic text pattern moderation and operator-managed retention. Organization approval does not verify venues, professional credentials, charity registration or insurance.
+
+## Phase 9: Administration, Safeguarding & Impact
+
+### Centralized administration and strict privacy boundaries
+
+Administrator access reuses the database-owned `professional_reviewers` table (`requireReviewer`), remains **denied by default** for all accounts, and stays unconfigured for real administrators during development. Ordinary membership, Care Circle roles, Community Table host status and Partner Organization ownership never confer platform administration rights.
+
+The Admin & Safeguarding Centre (`/admin`) consolidates pending counts and links to Professional, Partner Organization and Community Table Host review queues, aggregate platform statistics, safeguarding reports, non-accusatory activity signals, pending account deletion requests and the `admin_audit` log. Privacy boundaries are enforced server-side:
+
+- **No unrestricted private data access:** Administrators see only safeguarding report metadata and privacy-safe target labels (such as `Care Circle #N (private circle contents withheld)`). Private member messages, Care Circle tasks and beneficiary records remain inaccessible in the admin centre.
+- **Self-involvement locks:** Administrators cannot decide safeguarding reports they filed or are involved in, and cannot restrict or suspend their own account (`403`).
+- **Commitment-preserving restrictions:** Restricting or suspending an account (`account_status` = `Restricted` or `Suspended`) blocks initiating new commitments (new offers/requests, reservations/matches, Khayr Pledges, Care Circles, Community Table gatherings/seats and organization applications) while preserving read access, settings, account deletion requests and existing agreed commitments so both parties can complete or cancel safely.
+- **Neutral human-review signals:** Repeated open listings or repeated reports are surfaced strictly for calm human review; KhayrCircle never automatically accuses or bans members.
+- **Audit trail:** Every safeguarding report transition (`Pending` → `Under review` / `Resolved` / `Dismissed`) and every account status change (`Active` / `Restricted` / `Suspended`) is recorded in `admin_audit` with administrator ID, action, target reference, privacy-safe summary and timestamp.
+
+### Honest Community Impact reporting
+
+The Community Impact dashboard (`/impact`) computes aggregates directly from real database records:
+
+- Different units and fulfilment bases are kept strictly separated: meals provided (two-party confirmed meal offers), groceries & essentials (two-party confirmed item offers), completed practical support matches (two-party confirmed), external professional contributions (external fulfilment), completed Care Circle tasks (beneficiary confirmed), Community Table attendance (host-recorded adult seats), active pledges and approved organizations.
+- **Volunteer hours:** Because KhayrCircle does not record verified volunteer durations, zero volunteer hours are claimed and the dashboard states this explicitly.
+- **City privacy threshold:** Barrie is always highlighted as the initial pilot community. Non-pilot cities with fewer than 3 combined records are omitted from the city-level table (with a suppressed-city count shown) to prevent indirect identification.
+- **Dignity:** No donor rankings, leaderboards or public beneficiary identities exist anywhere in the dashboard or API.
+
+### Member privacy summary and account deletion workflow
+
+Signed-in members can review their account status, active commitments across all modules, and audit-retention policy in **Profile & settings** (`/settings`), and submit or withdraw an account deletion request (`POST /api/member/deletion-request`, `DELETE /api/member/deletion-request`). Explicit acknowledgement is required that open commitments should be safely resolved or cancelled before deletion and that minimal reference-only safeguarding/administrative audit records may be retained where needed for community safety.
+
+### Isolated Buildathon demonstration
+
+An interactive Buildathon demonstration (`/admin/demo`) is available to signed-in judges and members without requiring real administrator credentials. It runs 100% in local React state with zero database reads or writes, clearly labelled fictional scenarios (professional credential review, partner organization review, safeguarding report resolution and illustrative impact statistics) and a local reset control.
+
+### Phase 9 development verification — 2026-12-07
+
+- **All 65 automated tests passed:** 3 new Phase 9 administration, safeguarding, suspension and impact integration tests (`test:admin`) plus all 62 prior regression tests across member validation, support, pledges, Care Circles, Professional Giving, Community Table and Partner Organizations.
+- Full workspace typecheck (`pnpm run typecheck`), backend build (`artifacts/api-server`) and frontend production build (`artifacts/khayr-circle`) succeeded cleanly.
+- Live API checks confirmed `/api/healthz` returned `200` and unauthenticated requests to `/api/impact` and `/api/admin/overview` returned `401`.
+- Desktop (`1440×900`) and mobile (`390×844`) screenshots confirmed the approved public landing page remained intact with zero console or runtime errors. (Signed-in member views behind Clerk authentication were verified via integration tests, full typecheck, production build and API checks rather than an authenticated browser session.)
+- Database verification confirmed **zero active review administrators** (`professional_reviewers = 0`) and **zero leftover synthetic test accounts**. No production action or publishing was performed.

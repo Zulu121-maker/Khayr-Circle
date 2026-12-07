@@ -1,0 +1,39 @@
+.kca-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.kca-metric { background: #fbf9f3; border: 1px solid #e0d8c6; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.kca-metric-val { font-family: 'Playfair Display', serif; font-size: 2rem; line-height: 1.1; color: #092e25; font-weight: 600; }
+.kca-metric-unit { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #806635; font-weight: 700; }
+.kca-metric-basis { font-size: 0.75rem; color: #4f5b54; background: #f2ece0; padding: 3px 8px; border-radius: 999px; align-self: flex-start; }
+.kca-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #e0d8c6; padding-bottom: 10px; margin-bottom: 18px; }
+.kca-tab { background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; font-weight: 600; color: #4a554f; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.kca-tab:hover { background: #f3ede1; color: #092e25; }
+.kca-tab.is-active { background: #092e25; color: #f8f5ed; }
+.kca-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; }
+.kca-badge-pending { background: #f8ecd4; color: #7a581d; }
+.kca-badge-review { background: #e6eef5; color: #244b6b; }
+.kca-badge-resolved { background: #e3f0ea; color: #16523e; }
+.kca-badge-dismissed { background: #eceae4; color: #555c58; }
+.kca-badge-warn { background: #fbeeec; color: #8c2821; }
+.kca-badge-demo { background: #092e25; color: #d4b77d; }
+.kca-demo-banner { background: #092e25; color: #f8f5ed; border-radius: 14px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.kca-demo-banner p { margin: 4px 0 0; color: #d7ddd9; font-size: 0.88rem; }
+.kca-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e0d8c6; border-radius: 12px; background: #fbf9f3; }
+.kca-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 620px; }
+.kca-table th, .kca-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #ebe4d5; }
+.kca-table th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: #5c6660; background: #f4efe3; }
+.kca-table tr:last-child td { border-bottom: none; }
+.kca-card-list { display: flex; flex-direction: column; gap: 14px; }
+.kca-item { background: #fbf9f3; border: 1px solid #e0d8c6; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.kca-item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kca-split { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.kca-queue-links { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.kca-queue-card { background: #fbf9f3; border: 1px solid #e0d8c6; border-radius: 14px; padding: 16px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s ease; }
+.kca-queue-card:hover { border-color: #806635; }
+.kca-count-pill { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #092e25; font-weight: 600; }
+.kca-check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; color: #26312b; cursor: pointer; }
+.kca-check-row input { margin-top: 3px; }
+.kca-audit-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 10px 0; border-bottom: 1px solid #ebe4d5; font-size: 0.85rem; }
+.kca-audit-row:last-child { border-bottom: none; }
+.kca-commit-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 12px 0; }
+.kca-commit-cell { background: #f4efe3; border-radius: 10px; padding: 10px 12px; }
+.kca-commit-cell strong { display: block; font-size: 1.2rem; color: #092e25; font-family: 'Playfair Display', serif; }
+.kca-commit-cell span { font-size: 0.78rem; color: #546059; }

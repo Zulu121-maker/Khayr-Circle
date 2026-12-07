@@ -2,7 +2,7 @@ import { and, eq, desc } from "drizzle-orm";
 import { db, organizationsTable as organizations, organizationMembershipsTable as memberships,
   organizationReviewsTable as reviews, tableHostsTable as hosts, type Member } from "@workspace/db";
 import type { OrganizationInput, OrganizationDecision } from "@workspace/api-zod";
-import { ensure, noMoney, accountEvent, SupportError, supportWrite, type Store } from "../support/common";
+import { ensure, ensureActiveAccount, noMoney, accountEvent, SupportError, supportWrite, type Store } from "../support/common";
 import { noClientRecords } from "../professionals/eligibility";
 import { isReviewer } from "../professionals/profiles";
 import { organizationById, organizationScope, organizationEvent, organizationView } from "./guards";
@@ -27,6 +27,7 @@ function clean(input: OrganizationInput) {
   return data;
 }
 export async function applyOrganization(actor: Member, input: OrganizationInput, id?: number) {
+  if (!id) ensureActiveAccount(actor);
   const data = clean(input);
   let savedId = id;
   await supportWrite(async tx => {

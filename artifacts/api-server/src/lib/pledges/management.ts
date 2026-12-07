@@ -1,7 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db, pledgesTable, pledgePeriodsTable, supportListingsTable, type Member, type PledgeRow } from "@workspace/db";
 import type { PledgeInput, PledgeAction } from "@workspace/api-zod";
-import { accountEvent, cleanListing, ensure, isAvailable, listingView, publicText, remaining, supportWrite, today, validDay, type Store } from "../support/common";
+import { accountEvent, cleanListing, ensure, ensureActiveAccount, isAvailable, listingView, publicText, remaining, supportWrite, today, validDay, type Store } from "../support/common";
 import { currentStart, nextStart, periodEnd } from "./schedule";
 import { generatePeriod, refreshPledgePeriods } from "./periods";
 import { contributionAuthorization, snapshot } from "../professionals/eligibility";
@@ -52,6 +52,7 @@ export async function pledgeView(store: Store, pledge: PledgeRow, actor: Member)
   };
 }
 export async function createPledge(actor: Member, input: PledgeInput, hook?: ResourceHook) {
+  ensureActiveAccount(actor);
   return supportWrite(async (tx) => {
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
     ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");

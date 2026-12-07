@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MemberAccountStatus } from './memberAccountStatus';
 
 export interface Member {
   id: number;
@@ -14,5 +15,8 @@ export interface Member {
   interests: string[];
   contributionWays: string[];
   onboardingComplete: boolean;
+  accountStatus: MemberAccountStatus;
+  /** @nullable */
+  deletionRequestedAt: string | null;
   createdAt: Date;
 }

@@ -2,7 +2,7 @@ import { and, asc, desc, eq, or } from "drizzle-orm";
 import { db, supportListingsTable, supportMatchesTable, supportMessagesTable, type Member } from "@workspace/db";
 import type { SupportInterest, SupportMatchAction, SupportPlanInput } from "@workspace/api-zod";
 import {
-  accountEvent, activeMatch, changeCapacity, ensure, isAvailable, linkedListingIds, listingById,
+  accountEvent, activeMatch, changeCapacity, ensure, ensureActiveAccount, isAvailable, linkedListingIds, listingById,
   listingView, matchById, noMoney, noRegulatedSupport, overlaps, remaining, supportWrite, today, type Store,
 } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
@@ -41,6 +41,7 @@ export async function expressInterest(actor: Member, listingId: number, input: S
 }
 // Care Circles call the same reservation implementation inside the shared transaction.
 export async function expressInterestInStore(tx: Store, actor: Member, listingId: number, input: SupportInterest) {
+    ensureActiveAccount(actor);
     ensure(input.consent === true, 400, "Your agreement is required.");
     const target = await listingById(tx, listingId);
     await validateProfessionalListing(tx, target);

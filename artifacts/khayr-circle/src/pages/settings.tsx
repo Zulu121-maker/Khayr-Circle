@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2 } from 'lucide-react';
-import { getGetMemberDashboardQueryKey, getGetMemberQueryKey, useUpdateMember, type Member, type MemberPreferencesContributionWaysItem as Way } from '@workspace/api-client-react';
+import { CheckCircle2, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+  getGetMemberDashboardQueryKey,
+  getGetMemberPrivacySummaryQueryKey,
+  getGetMemberQueryKey,
+  useGetMemberPrivacySummary,
+  useRequestMemberDeletion,
+  useUpdateMember,
+  useWithdrawMemberDeletion,
+  type Member,
+  type MemberPreferencesContributionWaysItem as Way,
+} from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell, SignOutButton } from '@/components/member/member-shell';
 import { PolicyDisclosure } from '@/components/member/policy-disclosure';
@@ -76,7 +86,139 @@ function SettingsForm({ member }: { member: Member }) {
           </div>
         </aside>
       </div>
+      <PrivacyAccountabilityPanel />
     </div>
+  );
+}
+
+function PrivacyAccountabilityPanel() {
+  const qc = useQueryClient();
+  const summary = useGetMemberPrivacySummary();
+  const requestDeletion = useRequestMemberDeletion();
+  const withdrawDeletion = useWithdrawMemberDeletion();
+  const [ackCommitments, setAckCommitments] = useState(false);
+  const [ackAudit, setAckAudit] = useState(false);
+  const [note, setNote] = useState('');
+  const [err, setErr] = useState('');
+
+  const data = summary.data;
+  const refresh = async () => {
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: getGetMemberPrivacySummaryQueryKey() }),
+      qc.invalidateQueries({ queryKey: getGetMemberQueryKey() }),
+      qc.invalidateQueries({ queryKey: getGetMemberDashboardQueryKey() }),
+    ]);
+  };
+
+  return (
+    <section className="kc-panel" style={{ marginTop: 20 }} data-testid="section-privacy-accountability">
+      <div className="kca-item-head">
+        <div>
+          <p className="kc-label" style={{ margin: 0 }}>Privacy, accountability &amp; account deletion</p>
+          <p className="kc-help" style={{ margin: '4px 0 0' }}>
+            Review your account standing, active commitments and how data is handled before deletion.
+          </p>
+        </div>
+        {data && (
+          <span className={`kca-badge ${data.accountStatus === 'Active' ? 'kca-badge-resolved' : 'kca-badge-warn'}`} data-testid="badge-account-status">
+            Account: {data.accountStatus}
+          </span>
+        )}
+      </div>
+
+      {data && data.accountStatus !== 'Active' && (
+        <div className="kc-alert" role="status" style={{ marginTop: 12 }}>
+          <ShieldAlert size={15} /> Your account is currently {data.accountStatus.toLowerCase()} from starting new commitments. Existing agreed commitments remain accessible for safe completion or cancellation.
+        </div>
+      )}
+
+      {data && (
+        <>
+          <div className="kca-commit-grid">
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.openListings}</strong><span>Open listings</span></div>
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeMatches}</strong><span>Active matches</span></div>
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.activePledges}</strong><span>Active / paused pledges</span></div>
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeCircles}</strong><span>Active Care Circles</span></div>
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeTableReservations}</strong><span>Table reservations</span></div>
+            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeOrganizations}</strong><span>Organization roles</span></div>
+          </div>
+
+          <p className="kc-help" style={{ marginBottom: 14 }}>{data.auditRetentionNote}</p>
+
+          {err && <div className="kc-alert" role="alert" style={{ marginBottom: 12 }}>{err}</div>}
+
+          {data.deletionRequestedAt ? (
+            <div className="kc-panel kc-panel-soft" data-testid="deletion-requested-banner">
+              <strong>Account deletion requested on {formatDate(data.deletionRequestedAt, true)}</strong>
+              <p className="kc-help" style={{ margin: '6px 0 12px' }}>
+                Your request is recorded for review once outstanding commitments are safely resolved. You may withdraw this request at any time.
+              </p>
+              <button
+                type="button"
+                className="kc-btn kc-btn-quiet"
+                disabled={withdrawDeletion.isPending}
+                onClick={() => {
+                  setErr('');
+                  withdrawDeletion.mutate(undefined, {
+                    onSuccess: () => void refresh(),
+                    onError: (e) => setErr(errorMessage(e, 'Could not withdraw deletion request.')),
+                  });
+                }}
+                data-testid="button-withdraw-deletion"
+              >
+                {withdrawDeletion.isPending ? 'Withdrawing…' : 'Withdraw deletion request'}
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gap: 10, borderTop: '1px solid #ebe4d5', paddingTop: 14 }}>
+              <label className="kc-field">
+                <span>Optional note for safe commitment handoff</span>
+                <input
+                  type="text"
+                  maxLength={400}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Optional note (do not include sensitive personal or medical details)"
+                />
+              </label>
+              <label className="kca-check-row">
+                <input type="checkbox" checked={ackCommitments} onChange={(e) => setAckCommitments(e.target.checked)} data-testid="check-del-commitments" />
+                <span>I understand open listings, matches, pledges, Table seats, Care Circles and organization roles should be safely resolved or cancelled before deletion.</span>
+              </label>
+              <label className="kca-check-row">
+                <input type="checkbox" checked={ackAudit} onChange={(e) => setAckAudit(e.target.checked)} data-testid="check-del-audit" />
+                <span>I understand minimal safeguarding and administrative audit records may be retained in reference-only form where required for community safety.</span>
+              </label>
+              <div>
+                <button
+                  type="button"
+                  className="kc-btn kc-btn-quiet"
+                  disabled={requestDeletion.isPending || !ackCommitments || !ackAudit}
+                  onClick={() => {
+                    setErr('');
+                    requestDeletion.mutate(
+                      { data: { note: note.trim() || undefined, acknowledgeCommitments: true, acknowledgeAuditRetention: true } },
+                      {
+                        onSuccess: () => {
+                          setAckCommitments(false);
+                          setAckAudit(false);
+                          setNote('');
+                          void refresh();
+                        },
+                        onError: (e) => setErr(errorMessage(e, 'Could not submit deletion request.')),
+                      },
+                    );
+                  }}
+                  data-testid="button-request-deletion"
+                >
+                  <Trash2 size={14} /> {requestDeletion.isPending ? 'Submitting…' : 'Request account deletion'}
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

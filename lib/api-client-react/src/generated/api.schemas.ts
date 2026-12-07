@@ -1150,6 +1150,15 @@ export interface HealthStatus {
   status: string;
 }
 
+export type MemberAccountStatus = typeof MemberAccountStatus[keyof typeof MemberAccountStatus];
+
+
+export const MemberAccountStatus = {
+  Active: 'Active',
+  Restricted: 'Restricted',
+  Suspended: 'Suspended',
+} as const;
+
 export interface Member {
   id: number;
   fullName: string;
@@ -1158,6 +1167,9 @@ export interface Member {
   interests: string[];
   contributionWays: string[];
   onboardingComplete: boolean;
+  accountStatus: MemberAccountStatus;
+  /** @nullable */
+  deletionRequestedAt: string | null;
   createdAt: string;
 }
 
@@ -1657,6 +1669,243 @@ export interface TableSuggestion {
   isBeneficiary: boolean;
   createdAt: string;
 }
+
+export type MemberPrivacySummaryAccountStatus = typeof MemberPrivacySummaryAccountStatus[keyof typeof MemberPrivacySummaryAccountStatus];
+
+
+export const MemberPrivacySummaryAccountStatus = {
+  Active: 'Active',
+  Restricted: 'Restricted',
+  Suspended: 'Suspended',
+} as const;
+
+export type MemberPrivacySummaryActiveCommitments = {
+  openListings: number;
+  activeMatches: number;
+  activePledges: number;
+  activeCircles: number;
+  activeTableReservations: number;
+  activeOrganizations: number;
+};
+
+export interface MemberPrivacySummary {
+  accountStatus: MemberPrivacySummaryAccountStatus;
+  /** @nullable */
+  deletionRequestedAt: string | null;
+  /** @nullable */
+  deletionNote: string | null;
+  activeCommitments: MemberPrivacySummaryActiveCommitments;
+  auditRetentionNote: string;
+}
+
+export interface MemberDeletionRequestInput {
+  /** @maxLength 400 */
+  note?: string;
+  acknowledgeCommitments: true;
+  acknowledgeAuditRetention: true;
+}
+
+export interface ImpactMetric {
+  key: string;
+  label: string;
+  value: number;
+  unit: string;
+  basis: string;
+  description: string;
+}
+
+export interface ImpactCityBreakdown {
+  city: string;
+  isPilot: boolean;
+  mealsProvided: number;
+  groceriesAndEssentials: number;
+  completedPracticalSupport: number;
+  professionalContributions: number;
+  completedCareCircleTasks: number;
+  communityTableAttendance: number;
+  activePledges: number;
+  approvedOrganizations: number;
+}
+
+export interface CommunityImpact {
+  pilotCity: string;
+  /** @nullable */
+  selectedCity: string | null;
+  metrics: ImpactMetric[];
+  volunteerHoursNote: string;
+  cities: ImpactCityBreakdown[];
+  suppressedCitiesCount: number;
+  privacyNote: string;
+  isReviewer: boolean;
+}
+
+export interface AdminPendingCounts {
+  professionals: number;
+  organizations: number;
+  tableHosts: number;
+  safeguardingReports: number;
+  deletionRequests: number;
+}
+
+export interface AdminPlatformStats {
+  totalMembers: number;
+  activePledges: number;
+  approvedOrganizations: number;
+  approvedHosts: number;
+  approvedProfessionals: number;
+  restrictedOrSuspendedAccounts: number;
+}
+
+export type AdminFlaggedSignalKind = typeof AdminFlaggedSignalKind[keyof typeof AdminFlaggedSignalKind];
+
+
+export const AdminFlaggedSignalKind = {
+  duplicate_listings: 'duplicate_listings',
+  repeated_reports: 'repeated_reports',
+} as const;
+
+export interface AdminFlaggedSignal {
+  id: string;
+  kind: AdminFlaggedSignalKind;
+  summary: string;
+  count: number;
+  city: string;
+  createdAt: string;
+}
+
+export interface AdminAuditItem {
+  id: number;
+  action: string;
+  targetKind: string;
+  targetId: number;
+  summary: string;
+  createdAt: string;
+}
+
+export type AdminDeletionRequestItemAccountStatus = typeof AdminDeletionRequestItemAccountStatus[keyof typeof AdminDeletionRequestItemAccountStatus];
+
+
+export const AdminDeletionRequestItemAccountStatus = {
+  Active: 'Active',
+  Restricted: 'Restricted',
+  Suspended: 'Suspended',
+} as const;
+
+export interface AdminDeletionRequestItem {
+  memberId: number;
+  city: string;
+  accountStatus: AdminDeletionRequestItemAccountStatus;
+  requestedAt: string;
+  activeCommitmentsCount: number;
+}
+
+export interface AdminOverview {
+  pendingCounts: AdminPendingCounts;
+  platformStats: AdminPlatformStats;
+  flaggedSignals: AdminFlaggedSignal[];
+  deletionRequests: AdminDeletionRequestItem[];
+  recentAudit: AdminAuditItem[];
+}
+
+export type AdminReportStatus = typeof AdminReportStatus[keyof typeof AdminReportStatus];
+
+
+export const AdminReportStatus = {
+  Pending: 'Pending',
+  Under_review: 'Under review',
+  Resolved: 'Resolved',
+  Dismissed: 'Dismissed',
+} as const;
+
+export type AdminReportItemSource = typeof AdminReportItemSource[keyof typeof AdminReportItemSource];
+
+
+export const AdminReportItemSource = {
+  support: 'support',
+  circle: 'circle',
+} as const;
+
+export interface AdminReportItem {
+  source: AdminReportItemSource;
+  id: number;
+  status: AdminReportStatus;
+  reason: string;
+  details: string;
+  targetLabel: string;
+  /** @nullable */
+  subjectMemberId: number | null;
+  /** @nullable */
+  subjectAccountStatus: string | null;
+  resolutionNotes: string;
+  createdAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+  isSelfInvolved: boolean;
+}
+
+export interface AdminReportsResponse {
+  reports: AdminReportItem[];
+}
+
+export type AdminReportDecisionInputStatus = typeof AdminReportDecisionInputStatus[keyof typeof AdminReportDecisionInputStatus];
+
+
+export const AdminReportDecisionInputStatus = {
+  Under_review: 'Under review',
+  Resolved: 'Resolved',
+  Dismissed: 'Dismissed',
+} as const;
+
+export type AdminReportDecisionInputAccountAction = typeof AdminReportDecisionInputAccountAction[keyof typeof AdminReportDecisionInputAccountAction];
+
+
+export const AdminReportDecisionInputAccountAction = {
+  none: 'none',
+  restrict: 'restrict',
+  suspend: 'suspend',
+  reinstate: 'reinstate',
+} as const;
+
+export interface AdminReportDecisionInput {
+  status: AdminReportDecisionInputStatus;
+  /**
+     * @minLength 10
+     * @maxLength 1000
+     */
+  resolutionNotes: string;
+  accountAction: AdminReportDecisionInputAccountAction;
+  consent: true;
+}
+
+export type AdminMemberStatusInputAccountStatus = typeof AdminMemberStatusInputAccountStatus[keyof typeof AdminMemberStatusInputAccountStatus];
+
+
+export const AdminMemberStatusInputAccountStatus = {
+  Active: 'Active',
+  Restricted: 'Restricted',
+  Suspended: 'Suspended',
+} as const;
+
+export interface AdminMemberStatusInput {
+  accountStatus: AdminMemberStatusInputAccountStatus;
+  /**
+     * @minLength 10
+     * @maxLength 500
+     */
+  reason: string;
+  consent: true;
+}
+
+export type GetCommunityImpactParams = {
+/**
+ * @maxLength 100
+ */
+city?: string;
+};
+
+export type UpdateAdminMemberStatus200 = {
+  message: string;
+};
 
 export type ExploreSupportParams = {
 kind?: ExploreSupportKind;

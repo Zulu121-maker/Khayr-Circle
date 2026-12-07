@@ -103,6 +103,10 @@ export const supportReportsTable = pgTable("support_reports", {
   reporterId: integer("reporter_id").notNull().references(() => membersTable.id, { onDelete: "cascade" }),
   reason: text("reason").notNull(),
   details: text("details").notNull(),
+  status: text("status").notNull().default("Pending"),
+  reviewerId: integer("reviewer_id").references(() => membersTable.id, { onDelete: "set null" }),
+  resolutionNotes: text("resolution_notes").notNull().default(""),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("support_report_member_listing_unique").on(t.listingId, t.reporterId)]);
 export const insertSupportReportSchema = createInsertSchema(supportReportsTable).omit({ id: true });

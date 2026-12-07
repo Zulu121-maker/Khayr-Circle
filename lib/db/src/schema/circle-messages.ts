@@ -25,6 +25,10 @@ export const circleReportsTable = pgTable("circle_reports", {
   participantId: integer("participant_id").references(() => circleParticipantsTable.id),
   reason: text("reason").notNull(),
   details: text("details").notNull(),
+  status: text("status").notNull().default("Pending"),
+  reviewerId: integer("reviewer_id").references(() => membersTable.id, { onDelete: "set null" }),
+  resolutionNotes: text("resolution_notes").notNull().default(""),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, t => [index("circle_report_circle_idx").on(t.circleId)]);
 export const insertCircleReportSchema = createInsertSchema(circleReportsTable).omit({ id: true, createdAt: true });

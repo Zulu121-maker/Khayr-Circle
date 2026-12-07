@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { db, tableAttendanceTable as attendance, tableMessagesTable as messages, type Member } from "@workspace/db";
 import type { TableSeatInput, TableAttendanceAction, TableMessageInput } from "@workspace/api-zod";
-import { accountEvent, changeCapacity, ensure, noMoney, supportWrite, type Store } from "../support/common";
+import { accountEvent, changeCapacity, ensure, ensureActiveAccount, noMoney, supportWrite, type Store } from "../support/common";
 import { noClientRecords } from "../professionals/eligibility";
 import { attendanceView, bookable, context, gatheringView, hostEligible, privateVenue, release, sharing } from "./common";
 
@@ -13,6 +13,7 @@ async function scope(tx: Store, actor: Member, id: number) {
   return { ...c, a, isHost: c.h.memberId === actor.id };
 }
 export async function requestSeat(actor: Member, id: number, input: TableSeatInput) {
+  ensureActiveAccount(actor);
   return supportWrite(async tx => {
     ensure(input.consent && input.adultConfirmed && input.eligibilityConfirmed, 400, "Confirm you are 18 or older, satisfy the stated practical eligibility and consent to attendance privacy safeguards.");
     const c = await context(tx, id);

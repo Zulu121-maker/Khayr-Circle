@@ -1,12 +1,13 @@
 import { circlesTable, circleParticipantsTable, type Member } from "@workspace/db";
 import type { CircleInput } from "@workspace/api-zod";
-import { ensure, supportWrite, today } from "../support/common";
+import { ensure, ensureActiveAccount, supportWrite, today } from "../support/common";
 import { addDays } from "../pledges/schedule";
 import { careDay, careText } from "./common";
 import { issueInvitation } from "./invitations";
 import { circleView } from "./views";
 
 export async function createCircle(actor: Member, input: CircleInput) {
+  ensureActiveAccount(actor);
   ensure(input.consent, 400, "Explicit adult beneficiary consent or permission to propose is required.");
   const text = [input.name, input.city, input.description].map(s => s.trim());
   ensure(text[0].length >= 3 && text[1] && text[2].length >= 10, 400, "Complete the private circle details.");

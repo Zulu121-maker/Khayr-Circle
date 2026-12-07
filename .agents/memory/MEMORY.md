@@ -6,3 +6,4 @@
 - [Professional giving safeguards](professional-giving-safeguards.md) — manual credential review authorizes external connections, not on-platform advice or disclosure of professional identity.
 - [Community Table pilot boundaries](community-table-pilot.md) — approved public venues, adult-only seats and private suggestions; host attendance is not fabricated guest fulfilment.
 - [Partner & Organization Portal boundaries](partner-organization-portal.md) — independent org approval, strict role/beneficiary isolation and explicit-consent cross-org logistics.
+- [Admin, Safeguarding & Impact boundaries](admin-safeguarding-impact.md) — denied-by-default admin auth, commitment-preserving restrictions, privacy-threshold impact and local-only judge demo.

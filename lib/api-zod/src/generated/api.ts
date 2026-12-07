@@ -28,6 +28,8 @@ export const GetMemberResponse = zod.object({
   "interests": zod.array(zod.string()),
   "contributionWays": zod.array(zod.string()),
   "onboardingComplete": zod.boolean(),
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 })
 
@@ -62,6 +64,8 @@ export const UpdateMemberResponse = zod.object({
   "interests": zod.array(zod.string()),
   "contributionWays": zod.array(zod.string()),
   "onboardingComplete": zod.boolean(),
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 })
 
@@ -99,6 +103,8 @@ export const CompleteOnboardingResponse = zod.object({
   "interests": zod.array(zod.string()),
   "contributionWays": zod.array(zod.string()),
   "onboardingComplete": zod.boolean(),
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 })
 
@@ -115,6 +121,8 @@ export const GetMemberDashboardResponse = zod.object({
   "interests": zod.array(zod.string()),
   "contributionWays": zod.array(zod.string()),
   "onboardingComplete": zod.boolean(),
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
   "createdAt": zod.coerce.date()
 }),
   "activity": zod.array(zod.object({
@@ -122,6 +130,245 @@ export const GetMemberDashboardResponse = zod.object({
   "title": zod.string(),
   "occurredAt": zod.coerce.date()
 }))
+})
+
+
+/**
+ * @summary Read member privacy controls, active commitments summary and deletion request status
+ */
+export const GetMemberPrivacySummaryResponse = zod.object({
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
+  "deletionNote": zod.string().nullable(),
+  "activeCommitments": zod.object({
+  "openListings": zod.int(),
+  "activeMatches": zod.int(),
+  "activePledges": zod.int(),
+  "activeCircles": zod.int(),
+  "activeTableReservations": zod.int(),
+  "activeOrganizations": zod.int()
+}),
+  "auditRetentionNote": zod.string()
+})
+
+
+/**
+ * @summary Submit a private account deletion request with explicit commitment acknowledgement
+ */
+export const requestMemberDeletionBodyNoteMax = 400;
+
+
+
+export const RequestMemberDeletionBody = zod.object({
+  "note": zod.string().max(requestMemberDeletionBodyNoteMax).optional(),
+  "acknowledgeCommitments": zod.literal(true),
+  "acknowledgeAuditRetention": zod.literal(true)
+})
+
+export const RequestMemberDeletionResponse = zod.object({
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
+  "deletionNote": zod.string().nullable(),
+  "activeCommitments": zod.object({
+  "openListings": zod.int(),
+  "activeMatches": zod.int(),
+  "activePledges": zod.int(),
+  "activeCircles": zod.int(),
+  "activeTableReservations": zod.int(),
+  "activeOrganizations": zod.int()
+}),
+  "auditRetentionNote": zod.string()
+})
+
+
+/**
+ * @summary Withdraw a pending account deletion request
+ */
+export const WithdrawMemberDeletionResponse = zod.object({
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "deletionRequestedAt": zod.string().nullable(),
+  "deletionNote": zod.string().nullable(),
+  "activeCommitments": zod.object({
+  "openListings": zod.int(),
+  "activeMatches": zod.int(),
+  "activePledges": zod.int(),
+  "activeCircles": zod.int(),
+  "activeTableReservations": zod.int(),
+  "activeOrganizations": zod.int()
+}),
+  "auditRetentionNote": zod.string()
+})
+
+
+/**
+ * @summary Read real aggregate community impact statistics with separated units and city privacy thresholds
+ */
+export const getCommunityImpactQueryCityMax = 100;
+
+
+
+export const GetCommunityImpactQueryParams = zod.object({
+  "city": zod.coerce.string().max(getCommunityImpactQueryCityMax).optional()
+})
+
+export const GetCommunityImpactResponse = zod.object({
+  "pilotCity": zod.string(),
+  "selectedCity": zod.string().nullable(),
+  "metrics": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "value": zod.int(),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "description": zod.string()
+})),
+  "volunteerHoursNote": zod.string(),
+  "cities": zod.array(zod.object({
+  "city": zod.string(),
+  "isPilot": zod.boolean(),
+  "mealsProvided": zod.int(),
+  "groceriesAndEssentials": zod.int(),
+  "completedPracticalSupport": zod.int(),
+  "professionalContributions": zod.int(),
+  "completedCareCircleTasks": zod.int(),
+  "communityTableAttendance": zod.int(),
+  "activePledges": zod.int(),
+  "approvedOrganizations": zod.int()
+})),
+  "suppressedCitiesCount": zod.int(),
+  "privacyNote": zod.string(),
+  "isReviewer": zod.boolean()
+})
+
+
+/**
+ * @summary Read centralized founder/administrator overview, pending review counts, flags, deletion requests and audit trail
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "pendingCounts": zod.object({
+  "professionals": zod.int(),
+  "organizations": zod.int(),
+  "tableHosts": zod.int(),
+  "safeguardingReports": zod.int(),
+  "deletionRequests": zod.int()
+}),
+  "platformStats": zod.object({
+  "totalMembers": zod.int(),
+  "activePledges": zod.int(),
+  "approvedOrganizations": zod.int(),
+  "approvedHosts": zod.int(),
+  "approvedProfessionals": zod.int(),
+  "restrictedOrSuspendedAccounts": zod.int()
+}),
+  "flaggedSignals": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['duplicate_listings', 'repeated_reports']),
+  "summary": zod.string(),
+  "count": zod.int(),
+  "city": zod.string(),
+  "createdAt": zod.string()
+})),
+  "deletionRequests": zod.array(zod.object({
+  "memberId": zod.int(),
+  "city": zod.string(),
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "requestedAt": zod.string(),
+  "activeCommitmentsCount": zod.int()
+})),
+  "recentAudit": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.string(),
+  "targetKind": zod.string(),
+  "targetId": zod.int(),
+  "summary": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Read consolidated private safeguarding report queue
+ */
+export const GetAdminReportsResponse = zod.object({
+  "reports": zod.array(zod.object({
+  "source": zod.enum(['support', 'circle']),
+  "id": zod.int(),
+  "status": zod.enum(['Pending', 'Under review', 'Resolved', 'Dismissed']),
+  "reason": zod.string(),
+  "details": zod.string(),
+  "targetLabel": zod.string(),
+  "subjectMemberId": zod.int().nullable(),
+  "subjectAccountStatus": zod.string().nullable(),
+  "resolutionNotes": zod.string(),
+  "createdAt": zod.string(),
+  "reviewedAt": zod.string().nullable(),
+  "isSelfInvolved": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Record a safeguarding report review decision and optional member account restriction
+ */
+
+
+
+export const DecideAdminReportParams = zod.object({
+  "source": zod.enum(['support', 'circle']),
+  "reportId": zod.coerce.number().int().min(1)
+})
+
+export const decideAdminReportBodyResolutionNotesMin = 10;
+export const decideAdminReportBodyResolutionNotesMax = 1000;
+
+
+
+export const DecideAdminReportBody = zod.object({
+  "status": zod.enum(['Under review', 'Resolved', 'Dismissed']),
+  "resolutionNotes": zod.string().min(decideAdminReportBodyResolutionNotesMin).max(decideAdminReportBodyResolutionNotesMax),
+  "accountAction": zod.enum(['none', 'restrict', 'suspend', 'reinstate']),
+  "consent": zod.literal(true)
+})
+
+export const DecideAdminReportResponse = zod.object({
+  "source": zod.enum(['support', 'circle']),
+  "id": zod.int(),
+  "status": zod.enum(['Pending', 'Under review', 'Resolved', 'Dismissed']),
+  "reason": zod.string(),
+  "details": zod.string(),
+  "targetLabel": zod.string(),
+  "subjectMemberId": zod.int().nullable(),
+  "subjectAccountStatus": zod.string().nullable(),
+  "resolutionNotes": zod.string(),
+  "createdAt": zod.string(),
+  "reviewedAt": zod.string().nullable(),
+  "isSelfInvolved": zod.boolean()
+})
+
+
+/**
+ * @summary Restrict, suspend or reinstate a member account with an audit record
+ */
+
+
+
+export const UpdateAdminMemberStatusParams = zod.object({
+  "memberId": zod.coerce.number().int().min(1)
+})
+
+export const updateAdminMemberStatusBodyReasonMin = 10;
+export const updateAdminMemberStatusBodyReasonMax = 500;
+
+
+
+export const UpdateAdminMemberStatusBody = zod.object({
+  "accountStatus": zod.enum(['Active', 'Restricted', 'Suspended']),
+  "reason": zod.string().min(updateAdminMemberStatusBodyReasonMin).max(updateAdminMemberStatusBodyReasonMax),
+  "consent": zod.literal(true)
+})
+
+export const UpdateAdminMemberStatusResponse = zod.object({
+  "message": zod.string()
 })
 
 

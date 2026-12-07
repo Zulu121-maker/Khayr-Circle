@@ -4,11 +4,17 @@ import { db, membersTable, memberActivityTable, type Member } from "@workspace/d
 import {
   GetMemberResponse, UpdateMemberBody, UpdateMemberResponse,
   CompleteOnboardingBody, CompleteOnboardingResponse, GetMemberDashboardResponse,
+  GetMemberPrivacySummaryResponse, RequestMemberDeletionBody, RequestMemberDeletionResponse,
+  WithdrawMemberDeletionResponse,
 } from "@workspace/api-zod";
-import { currentMember, memberAuth, onboardingRequired, sameOriginWrite } from "../middlewares/memberAuth";
+import { currentMember, memberAuth, onboardingRequired, sameOriginRequest, sameOriginWrite } from "../middlewares/memberAuth";
+import { getMemberActiveCommitments } from "../lib/admin/centre";
 
 const router: IRouter = Router();
 router.use("/member", memberAuth);
+
+const AUDIT_RETENTION_NOTE =
+  "Before an account is permanently deleted, any open listings, active pledges, pending matches, Community Table seats, Care Circle memberships, or organization roles should be safely completed, cancelled, or handed off so neighbours are not left stranded. Minimal safeguarding, verification, and administrative audit records may be retained in anonymized or reference-only form where required for community safety and accountability.";
 
 function profile(member: Member) {
   return {
@@ -19,6 +25,8 @@ function profile(member: Member) {
     interests: member.interests,
     contributionWays: member.contributionWays,
     onboardingComplete: Boolean(member.onboardingCompletedAt),
+    accountStatus: member.accountStatus as "Active" | "Restricted" | "Suspended",
+    deletionRequestedAt: member.deletionRequestedAt ? member.deletionRequestedAt.toISOString() : null,
     createdAt: member.createdAt.toISOString(),
   };
 }
@@ -101,6 +109,70 @@ router.get("/member/dashboard", onboardingRequired, async (_req, res): Promise<v
   res.json(GetMemberDashboardResponse.parse({
     member: profile(member),
     activity: activity.map((event) => ({ ...event, occurredAt: event.occurredAt.toISOString() })),
+  }));
+});
+
+router.get("/member/privacy-summary", onboardingRequired, async (_req, res): Promise<void> => {
+  const member = currentMember(res);
+  const activeCommitments = await getMemberActiveCommitments(db, member.id);
+  res.json(GetMemberPrivacySummaryResponse.parse({
+    accountStatus: member.accountStatus as "Active" | "Restricted" | "Suspended",
+    deletionRequestedAt: member.deletionRequestedAt ? member.deletionRequestedAt.toISOString() : null,
+    deletionNote: member.deletionNote ?? null,
+    activeCommitments,
+    auditRetentionNote: AUDIT_RETENTION_NOTE,
+  }));
+});
+
+router.post("/member/deletion-request", sameOriginWrite, onboardingRequired, async (req, res): Promise<void> => {
+  const parsed = RequestMemberDeletionBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please acknowledge both outstanding commitments and audit retention before requesting deletion." });
+    return;
+  }
+  const member = currentMember(res);
+  const note = parsed.data.note?.trim() || null;
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(membersTable)
+      .set({ deletionRequestedAt: now, deletionNote: note, updatedAt: now })
+      .where(eq(membersTable.id, member.id));
+    await tx.insert(memberActivityTable).values({
+      memberId: member.id,
+      title: "Submitted a private account deletion request",
+    });
+  });
+  const activeCommitments = await getMemberActiveCommitments(db, member.id);
+  res.json(RequestMemberDeletionResponse.parse({
+    accountStatus: member.accountStatus as "Active" | "Restricted" | "Suspended",
+    deletionRequestedAt: now.toISOString(),
+    deletionNote: note,
+    activeCommitments,
+    auditRetentionNote: AUDIT_RETENTION_NOTE,
+  }));
+});
+
+router.delete("/member/deletion-request", sameOriginRequest, onboardingRequired, async (_req, res): Promise<void> => {
+  const member = currentMember(res);
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(membersTable)
+      .set({ deletionRequestedAt: null, deletionNote: null, updatedAt: now })
+      .where(eq(membersTable.id, member.id));
+    await tx.insert(memberActivityTable).values({
+      memberId: member.id,
+      title: "Withdrew pending account deletion request",
+    });
+  });
+  const activeCommitments = await getMemberActiveCommitments(db, member.id);
+  res.json(WithdrawMemberDeletionResponse.parse({
+    accountStatus: member.accountStatus as "Active" | "Restricted" | "Suspended",
+    deletionRequestedAt: null,
+    deletionNote: null,
+    activeCommitments,
+    auditRetentionNote: AUDIT_RETENTION_NOTE,
   }));
 });
 

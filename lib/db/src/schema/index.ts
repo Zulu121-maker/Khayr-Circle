@@ -42,3 +42,4 @@ export * from "./organization-resources";
 export * from "./organization-tasks";
 export * from "./organization-collaborations";
 export * from "./organization-events";
+export * from "./admin-audit";

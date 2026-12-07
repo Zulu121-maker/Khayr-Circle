@@ -9,6 +9,14 @@ export class SupportError extends Error {
 export function ensure(condition: unknown, status: number, message: string): asserts condition {
   if (!condition) throw new SupportError(status, message);
 }
+export function ensureActiveAccount(actor: { accountStatus?: string | null }) {
+  if (actor.accountStatus === "Suspended" || actor.accountStatus === "Restricted") {
+    throw new SupportError(
+      403,
+      "Your account is currently restricted from starting new commitments. Existing agreed commitments and settings remain accessible.",
+    );
+  }
+}
 // All capacity-changing operations share this transaction-scoped lock. This deliberately
 // serializes the small initial community's writes, including multi-listing cancellations.
 // Pledge renewal uses this same lock so period generation and reservations are atomic.

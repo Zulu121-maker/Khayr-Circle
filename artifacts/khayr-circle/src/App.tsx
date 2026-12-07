@@ -47,6 +47,10 @@ import OrganizationReviewsPage from '@/pages/organizations/reviews';
 import OrganizationDashboardPage from '@/pages/organizations/dashboard';
 import { OrganizationResourceEditPage, OrganizationResourceNewPage } from '@/pages/organizations/resources';
 import OrganizationDemosPage from '@/pages/organizations/demos';
+import './admin.css';
+import ImpactPage from '@/pages/impact';
+import AdminCentrePage from '@/pages/admin/centre';
+import AdminDemoPage from '@/pages/admin/demo';
 import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
@@ -502,6 +506,9 @@ function Router() {
         <Route path="/organizations/:organizationId/resources/new" component={OrganizationResourceNewPage} />
         <Route path="/organizations/:organizationId/resources/:resourceId/edit" component={OrganizationResourceEditPage} />
         <Route path="/organizations/:organizationId" component={OrganizationDashboardPage} />
+        <Route path="/impact" component={ImpactPage} />
+        <Route path="/admin/demo" component={AdminDemoPage} />
+        <Route path="/admin" component={AdminCentrePage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
