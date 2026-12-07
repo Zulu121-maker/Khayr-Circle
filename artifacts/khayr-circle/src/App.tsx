@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -6,21 +6,18 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
-import heroPlaceholder from './assets/hero-placeholder.svg';
-import studentPlaceholder from './assets/student-placeholder.svg';
-import companionshipPlaceholder from './assets/companionship-placeholder.svg';
-import beginningsPlaceholder from './assets/new-beginnings-placeholder.svg';
+import heroIftar from './assets/hero-iftar.jpg';
+import studentPhoto from './assets/student.jpg';
+import elderlyPhoto from './assets/elderly.jpg';
+import familyPhoto from './assets/family.jpg';
+import logoDark from './assets/logo-dark.svg';
 
 const queryClient = new QueryClient();
 
 function Mark({ light = false }: { light?: boolean }) {
   return (
     <a className={`brand-lockup${light ? ' brand-light' : ''}`} href="#top" aria-label="KhayrCircle home">
-      <svg className="brand-symbol" viewBox="0 0 160 160" role="img" aria-label="KhayrCircle mark">
-        <path d="M124 42 A58 58 0 1 0 124 118" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        <path d="M58 40 V120 M58 80 L109 39 M58 80 L109 121" fill="none" stroke="#D4B77D" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="128" cy="80" r="5" fill="#D4B77D" />
-      </svg>
+      <img className="brand-symbol" src={logoDark} alt="" aria-hidden="true" />
       <span>KhayrCircle</span>
     </a>
   );
@@ -41,34 +38,60 @@ const contributions = [
 
 const stories = [
   {
-    image: studentPlaceholder,
-    alt: 'Illustrated landscape placeholder for a student support scenario',
-    category: 'EVERYDAY ESSENTIALS',
-    title: 'A new start, made a little lighter.',
-    body: 'An international student settling into the GTA needs everyday essentials and a few familiar comforts while finding their footing.',
+    image: studentPhoto,
+    alt: 'A young man with headphones around his neck sits thoughtfully at a laptop by a window',
+    category: 'FAR FROM HOME',
+    title: <>An international<br />student.</>,
+    body: 'Studying away from family. Balancing tuition, rent and everyday expenses. Spending meaningful seasons away from loved ones.',
+    imagine: 'Imagine a community that helps them feel at home.',
   },
   {
-    image: companionshipPlaceholder,
-    alt: 'Illustration of two people walking together, used as a replaceable placeholder',
-    category: 'COMPANIONSHIP & CHECK-INS',
-    title: 'A familiar face can mean a lot.',
-    body: 'An older adult could use companionship, dependable rides, and regular check-ins that make each week feel more connected.',
+    image: elderlyPhoto,
+    alt: 'An older man with a white beard and glasses sits in an armchair looking toward a window',
+    category: 'NEVER FORGOTTEN',
+    title: <>An elderly neighbour<br />living alone.</>,
+    body: 'Financially independent, but missing companionship. Sometimes, the greatest gift is simply someone’s time.',
+    imagine: 'Imagine a community that always checks in.',
   },
   {
-    image: beginningsPlaceholder,
-    alt: 'Illustrated gathering placeholder for a family rebuilding scenario',
-    category: 'A STEADY WAY FORWARD',
-    title: 'When life changes, care can gather.',
-    body: 'A family rebuilding after losing its breadwinner may need practical support, shared knowledge, and time to find a new rhythm.',
+    image: familyPhoto,
+    alt: 'A father sits on a sofa holding his young daughter and son close',
+    category: 'THROUGH DIFFICULT TIMES',
+    title: <>A family facing an<br />unexpected loss.</>,
+    body: 'Having recently lost their breadwinner, a family faces financial uncertainty while grieving someone they love.',
+    imagine: 'Imagine a community that stands beside them, not just today, but tomorrow too.',
   },
 ];
 
+function Watermark() {
+  return (
+    <svg className="hero-watermark" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.4">
+        <circle cx="200" cy="200" r="190" />
+        {[0, 60, 120, 180, 240, 300].map((a) => <circle key={a} cx={200 + 95 * Math.cos((a * Math.PI) / 180)} cy={200 + 95 * Math.sin((a * Math.PI) / 180)} r="95" />)}
+        <circle cx="200" cy="200" r="95" />
+      </g>
+    </svg>
+  );
+}
+
 function OnboardingDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onCloseRef.current(); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [open]);
   if (!open) return null;
   return (
     <div className="dialog-scrim" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-        <button className="dialog-close" onClick={onClose} aria-label="Close dialog"><X size={19} /></button>
+        <button ref={closeRef} className="dialog-close" onClick={onClose} aria-label="Close dialog"><X size={19} /></button>
         <span className="dialog-mark"><Check size={22} strokeWidth={1.4} /></span>
         <p className="eyebrow">A NOTE FROM KHAYRCIRCLE</p>
         <h2 id="dialog-title" className="serif">The circle is taking shape.</h2>
@@ -84,6 +107,12 @@ function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   const showSoon = () => { setDialogOpen(true); setMenuOpen(false); };
   const navLinks = [
     { href: '#about', label: 'About' },
@@ -103,11 +132,11 @@ function Home() {
             <button className="sign-in" onClick={showSoon}>Sign In</button>
             <button className="header-join" onClick={showSoon}>Join the Circle <ArrowRight size={14} /></button>
           </div>
-          <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>
+          <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-nav">
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-        {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">
+        {menuOpen && <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
           {navLinks.map((item) => <a href={item.href} key={item.href} onClick={closeMenu}>{item.label}</a>)}
           <button onClick={showSoon}>Sign In</button>
           <button className="mobile-nav-join" onClick={showSoon}>Join the Circle <ArrowRight size={15} /></button>
@@ -115,71 +144,53 @@ function Home() {
       </header>
 
       <main>
-        <section className="hero-section">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow fade-up">GOODNESS GROWS TOGETHER</p>
-              <h1 className="serif fade-up delay-1">Different lives.<br />Different struggles.<br /><em>One shared community.</em></h1>
-              <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another.</p>
-              <div className="hero-actions fade-up delay-2">
-                <button className="btn-primary" onClick={showSoon}>Be part of the circle <ArrowRight size={16} /></button>
-                <a className="text-link" href="#how-it-works">Discover how it works <ArrowDownRight size={16} /></a>
-              </div>
-              <p className="room-note"><span></span>There is always room for one more.</p>
-            </div>
-            <div className="hero-visual">
-              <div className="hero-image-wrap placeholder-frame">
-                <img src={heroPlaceholder} alt="Abstract locally replaceable illustration representing a community gathered together" />
-                <span className="placeholder-note">Illustrative placeholder · replace with local community photo</span>
-              </div>
-              <div className="hero-caption">
-                <span className="caption-line"></span>
-                <p>Care is closer than we think.<br /><span>Greater Toronto Area &amp; Barrie, Ontario</span></p>
-                <span className="caption-coordinates">43° 39′ N<br />79° 23′ W</span>
-              </div>
-              <div className="hero-seal"><span>GOODNESS<br />GROWS<br />TOGETHER</span><span className="seal-dot"></span></div>
-            </div>
-          </div>
-          <div className="hero-bottom wrap">
-            <span>COMMUNITY, NOT CHARITY</span><span className="hero-bottom-rule"></span><span>CARE THAT MOVES BOTH WAYS</span>
-          </div>
-        </section>
-
-        <section className="principles-section" id="about">
-          <div className="wrap principles-inner">
-            <div className="principle-intro">
-              <p className="eyebrow">THE WAY WE SHOW UP</p>
-              <p className="serif principle-heading">Not a handout.<br /><em>A hand held out.</em></p>
-            </div>
-            <div className="principle-grid">
-              <article><span className="principle-index">01</span><h2 className="serif">Give quietly.</h2><p>Let generosity be personal, thoughtful, and free from the spotlight.</p></article>
-              <article><span className="principle-index">02</span><h2 className="serif">Receive with dignity.</h2><p>Ask for what helps, without being reduced to what you need.</p></article>
-              <article><span className="principle-index">03</span><h2 className="serif">Care collectively.</h2><p>Small acts, held together, can make a community more resilient.</p></article>
+        <section className="hero-section" aria-labelledby="hero-title">
+          <Watermark />
+          <div className="wrap hero-copy">
+            <p className="hero-eyebrow fade-up">A MOVEMENT OF COLLECTIVE GOODNESS</p>
+            <h1 id="hero-title" className="serif fade-up delay-1">Different lives.<br />Different struggles.<br /><em>One shared community.</em></h1>
+            <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another.</p>
+            <div className="hero-actions fade-up delay-2">
+              <button className="btn-gold hero-cta" onClick={showSoon} data-testid="button-hero-join">Be part of the circle <ArrowRight size={16} /></button>
+              <a className="btn-ghost" href="#community" data-testid="link-our-story">Our story</a>
             </div>
           </div>
         </section>
 
-        <section className="stories-section section-pad" id="community">
+        <figure className="hero-photo">
+          <img src={heroIftar} alt="Neighbours of many ages and backgrounds share an outdoor evening meal at long tables lit by lanterns and string lights" />
+          <figcaption className="sr-only">An illustrative community gathering.</figcaption>
+        </figure>
+
+        <section className="welcome-section" id="about" aria-labelledby="welcome-title">
           <div className="wrap">
-            <div className="section-heading stories-heading">
-              <div><p className="eyebrow">CARE LOOKS DIFFERENT FOR EVERYONE</p><h2 className="serif">Real life is not<br /><em>one-size-fits-all.</em></h2></div>
-              <p className="section-intro">Support begins by listening. These illustrative scenarios show the kinds of everyday needs a connected community can help meet.</p>
-            </div>
-            <div className="story-grid">
-              {stories.map((story, index) => <article className="story-card" key={story.title}>
-                <div className="story-photo placeholder-frame">
-                  <img className="story-image" src={story.image} alt={story.alt} />
-                  <span className="placeholder-note">Illustrative placeholder · not a real person or testimonial</span>
-                  <span className="story-number">0{index + 1}</span>
-                </div>
+            <h2 id="welcome-title" className="serif welcome-title">There is always room for one more.</h2>
+            <p className="welcome-sub">Inspired by Islamic values. Welcoming to everyone.</p>
+            <ul className="philosophy-row">
+              <li><HandHeart size={34} strokeWidth={1.2} aria-hidden="true" /><span className="serif">Give quietly.</span></li>
+              <li><HeartHandshake size={34} strokeWidth={1.2} aria-hidden="true" /><span className="serif">Receive with dignity.</span></li>
+              <li><UsersRound size={34} strokeWidth={1.2} aria-hidden="true" /><span className="serif">Care collectively.</span></li>
+            </ul>
+            <p className="welcome-coda">Not a handout. <em>A hand held out.</em> Community, not charity &mdash; care that moves both ways across the Greater Toronto Area &amp; Barrie.</p>
+          </div>
+        </section>
+
+        <section className="stories-section" id="community" aria-labelledby="stories-title">
+          <div className="wrap">
+            <p className="gold-eyebrow">REAL NEEDS. MEANINGFUL CONNECTIONS.</p>
+            <h2 id="stories-title" className="serif stories-title">Goodness begins close to home.</h2>
+            <div className="story-list">
+              {stories.map((story, index) => <article className={`story-row${index % 2 ? ' story-row-flip' : ''}`} key={story.category} data-testid={`card-story-${index + 1}`}>
+                <div className="story-photo"><img className="story-image" src={story.image} alt={story.alt} loading="lazy" /></div>
                 <div className="story-content">
-                  <p className="story-category">{story.category}</p>
+                  <p className="story-category">0{index + 1} &mdash; {story.category}</p>
                   <h3 className="serif">{story.title}</h3>
                   <p>{story.body}</p>
+                  <p className="story-imagine">{story.imagine}</p>
                 </div>
               </article>)}
             </div>
-            <p className="scenario-note"><ShieldCheck size={15} /> Illustrative situations only. No individual or community member is represented.</p>
+            <p className="scenario-note"><ShieldCheck size={15} aria-hidden="true" /> Illustrative scenarios with fictional situations. Photographs are representative; no real member, recipient, or testimonial is depicted.</p>
           </div>
         </section>
 
@@ -238,9 +249,8 @@ function Home() {
         </section>
 
         <section className="beginnings-section">
-          <div className="beginnings-photo placeholder-frame">
-            <img src={beginningsPlaceholder} alt="Illustrative gathering scene placeholder for new beginnings" />
-            <span className="placeholder-note">Illustrative placeholder · replace with local community photo</span>
+          <div className="beginnings-photo">
+            <img src={heroIftar} alt="Community members of different generations sharing a meal together outdoors" loading="lazy" />
           </div>
           <div className="beginnings-content">
             <p className="eyebrow">NEW BEGINNINGS</p>
@@ -282,7 +292,7 @@ function Home() {
         <section className="closing-section" id="join">
           <div className="closing-pattern quiet-pattern"></div>
           <div className="wrap closing-content">
-            <span className="closing-star" aria-hidden="true"></span>
+            <img className="closing-logo" src={logoDark} alt="" aria-hidden="true" />
             <p className="eyebrow">GOODNESS GROWS TOGETHER</p>
             <h2 className="serif">One community at a time.<br /><em>One act of Khayr at a time.</em></h2>
             <button className="btn-gold" onClick={showSoon}>Join the Circle <ArrowRight size={16} /></button>

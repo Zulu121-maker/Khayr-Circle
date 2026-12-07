@@ -1,0 +1,1 @@
+- [Approved visual direction](visual-direction.md) — supplied landing and stories references define the approved design; preserve the public-page scope.
