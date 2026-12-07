@@ -20,6 +20,7 @@ export const supportListingsTable = pgTable("support_listings", {
   professionalArrangements: boolean("professional_arrangements").notNull().default(false),
   pledgeAccepting: boolean("pledge_accepting").notNull().default(true),
   communityTable: boolean("community_table").notNull().default(false),
+  organizationActive: boolean("organization_active").notNull().default(true),
   unit: text("unit"),
   eligibility: text("eligibility").notNull().default(""),
   contributorType: text("contributor_type"),

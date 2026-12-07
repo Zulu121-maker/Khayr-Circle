@@ -13,7 +13,8 @@
     "test:pledges": "node tests/run-support-tests.mjs pledges.integration.test.ts",
     "test:circles": "node tests/run-support-tests.mjs circles.integration.test.ts",
     "test:professionals": "node tests/run-support-tests.mjs professionals.integration.test.ts",
-    "test:table": "node tests/run-support-tests.mjs table.integration.test.ts"
+    "test:table": "node tests/run-support-tests.mjs table.integration.test.ts",
+    "test:organizations": "node tests/run-support-tests.mjs organizations.integration.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

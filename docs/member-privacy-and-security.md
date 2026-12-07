@@ -299,3 +299,47 @@ The five fictional demonstrations cover an international-student Ramadan iftar i
 - All three browser contexts signed out and returned 401 for the protected host API. Cleanup required exact synthetic member IDs/emails, verified released reserved/matched quantity and no parallel support matches, removed the one temporary fixture reviewer grant and deleted only the three synthetic members with their cascaded host/review/event/attendance/message/circle/suggestion/activity fixtures. Automated tests independently removed their own fixtures. **Zero active review administrators remained**; founder configuration stays deferred and no real account permissions were changed.
 
 Outstanding pilot limitations: one reviewed venue/city per host, adults-only individual seats, same-day Eastern schedules, no waitlist/group/child/recurring-event booking, no automated identity/age/organization/insurance/venue-capacity/food-safety validation, no continuous safeguarding monitoring, basic text moderation and operator-managed retention. Venue availability, lawful occupancy, dietary suitability and real service delivery require independent confirmation. Notifications are private in-app activity only, not email/push or emergency alerts. No genuine organization/venue was verified, no real gathering occurred, and no production action or publishing was performed.
+
+## Phase 8: Partner & Organization Portal
+
+### Private applications and independent approval
+
+Existing verified members may apply to represent a mosque, charity, nonprofit, community organization or business. Applications collect organization name, type, city, optional https public website, organization contact email/phone, representative role and explicit authority/review consent. Contact fields, website and representative role are visible only to the organization owner and authorized review administrators; they are never published in a community directory.
+
+Applications start in **Pending** status and never imply verification before manual approval. Supported statuses are Pending, Approved, Rejected and Suspended. Approval requires the existing founder-authorized server-side review-administrator grant (denied by default and left unconfigured for real accounts), independent confirmation of organization identity, representative identity and representative authority, private reviewer notes and version-matched concurrency. Administrators cannot review organizations they own or have represented.
+
+Revising an existing application requires explicit acknowledgement, invalidates prior approval, returns the organization to Pending and stops active organization operations (pausing future contribution availability, cancelling pending interests, open volunteer tasks and future affiliated Community Table gatherings, and ending active collaborations). Suspended organizations cannot self-reset by editing. Reapproval never silently restores cancelled gatherings, paused contributions, cancelled tasks or ended collaborations.
+
+### Role-based access, team consent and organization isolation
+
+Approved organizations support **Owner**, **Coordinator** and **Volunteer** roles, enforced server-side on every request:
+- **Owner** can manage the application, invite Coordinators/Volunteers, remove other team members, manage organization contributions, coordinate volunteer tasks and manage cross-organization collaborations. A single owner cannot leave in this pilot.
+- **Coordinator** can manage public contribution terms, volunteer tasks and cross-organization collaborations, without viewing owner-only contact fields or changing team membership.
+- **Volunteer** can view organization aggregate statistics, claim open operational tasks, accept/decline tasks offered to them and mark their own accepted tasks completed. Volunteers cannot access contribution management, collaborations or owner contact details.
+
+Team invitations use a non-enumerating response so account existence is never disclosed. Invited members must explicitly accept and consent to sharing their name and role with the organization team before gaining access. Non-owners may leave at any time; removal or departure stops new organization contributions managed by that member. Every organization endpoint enforces strict server-side organization isolation (404 for non-members).
+
+### Contribution management, Community Table and Care Circle boundaries
+
+Owners and coordinators may create new non-regulated practical Offers, Khayr Pledges or eligible Community Table gatherings atomically through the existing engines, or explicitly attribute an unused, uncommitted personal contribution they own. Retroactive attribution of listings/gatherings with existing matches, reservations or attendance history is rejected. Organization approval does not confer professional credential verification, Community Table host/venue approval or Care Circle access.
+
+Authorized delegates may edit public contribution terms, pause/resume future offer or pledge availability, or trigger existing cancellation/withdrawal/discontinuation workflows. Private match coordination, beneficiary identities, private messages and Community Table guest rosters remain exclusively with the responsible individual through their personal workflows. Community Table gatherings cannot be paused—they must be explicitly cancelled—and require a separately approved non-individual host with verified organization identity and matching city.
+
+Organization statistics group actual available, reserved and fulfilled units by kind, unit and fulfilment basis. Held/reserved units are never counted as fulfilled, host-recorded Community Table attendance is labelled distinctly from two-party support fulfilment, and operational volunteer tasks are never counted as fulfilled support.
+
+Care Circles remain strictly personal and consent-gated. Organization membership or approval grants zero access to any Care Circle. Operational volunteer tasks and cross-organization collaboration proposals/plans reject monetary terms, medical/clinical/client records and Care Circle or beneficiary identifiers.
+
+### Cross-organization collaboration and fictional demonstrations
+
+Approved organizations may invite another approved organization by its exact organization ID exchanged independently (no public organization directory). Invitations share only sender identity and an organization-level proposal. Only after the invited organization's manager explicitly accepts can both teams exchange scoped organization-level plans (`ourPlan`/`theirPlan`). No member lists, private requests, beneficiary data or Care Circle details are shared. Either manager may end a collaboration at any time.
+
+Four clearly labelled fictional demonstrations (Barrie mosque Ramadan meals, local restaurant weekly meals pledge, community organization supporting an elderly resident via an illustrative private circle, and a local business supporting a family experiencing hardship with practical non-monetary aid) run solely in isolated local component state and never represent real partners or write to the database.
+
+### Phase 8 development verification — 2026-12-07
+
+- **All 62 automated tests passed:** 5 new Partner & Organization Portal integration test suites plus all 57 prior member-validation, support, pledge, Care Circle, Professional Giving and Community Table regression tests. Coverage includes private applications, invalid-field/monetary/client-record rejection, independent manual review with self-review prevention, non-enumerating consented team invitations, Owner/Coordinator/Volunteer role isolation, cross-organization isolation, offer/pledge/Community Table contribution attribution and invalidation, volunteer logistics tasks, cross-organization collaboration consent and Care Circle isolation.
+- Full workspace typecheck (`pnpm run typecheck`), backend build/startup and frontend production build passed. Unauthenticated requests to `/api/organizations` and `/api/organizations/reviews` returned 401.
+- A two-context browser verification tested Owner application submission (Pending state), separate temporary Reviewer approval, Approved dashboard controls, volunteer task creation, local-only fictional demonstrations (confirming zero DB writes), desktop (1280×800) and mobile (390×844) layouts with zero horizontal overflow (`scrollWidth === clientWidth`) and zero application console errors, and clean 401 sign-out. A timezone date-display bug on volunteer task due dates (UTC-midnight parsing shifting `YYYY-MM-DD` one day early in America/Toronto) was caught and fixed to use `formatDay`.
+- All synthetic browser test accounts, organization fixtures and the temporary `professional_reviewers` grant were deleted; **zero active review administrators remain**. Founder configuration stays deferred, and no production action or publishing was performed.
+
+Outstanding pilot limitations: single owner per organization (no ownership transfer or owner-leave in pilot), no public organization directory (cross-organization invitations require exchanging exact organization IDs independently), private in-app activity notices only (no email/SMS/push delivery), basic text pattern moderation and operator-managed retention. Organization approval does not verify venues, professional credentials, charity registration or insurance.

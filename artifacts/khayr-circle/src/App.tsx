@@ -40,6 +40,13 @@ import { TableNewPage, TableEditPage } from '@/pages/table/gathering-form-pages'
 import TableDetailPage from '@/pages/table/gathering-detail';
 import TableAttendancePage from '@/pages/table/attendance';
 import TableDemosPage from '@/pages/table/demos';
+import './organizations.css';
+import OrganizationsPage from '@/pages/organizations/home';
+import { OrganizationApplyPage, OrganizationEditPage } from '@/pages/organizations/application';
+import OrganizationReviewsPage from '@/pages/organizations/reviews';
+import OrganizationDashboardPage from '@/pages/organizations/dashboard';
+import { OrganizationResourceEditPage, OrganizationResourceNewPage } from '@/pages/organizations/resources';
+import OrganizationDemosPage from '@/pages/organizations/demos';
 import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
@@ -487,6 +494,14 @@ function Router() {
         <Route path="/table/attendance/:id" component={TableAttendancePage} />
         <Route path="/table/:id/edit" component={TableEditPage} />
         <Route path="/table/:id" component={TableDetailPage} />
+        <Route path="/organizations" component={OrganizationsPage} />
+        <Route path="/organizations/apply" component={OrganizationApplyPage} />
+        <Route path="/organizations/reviews" component={OrganizationReviewsPage} />
+        <Route path="/organizations/demos" component={OrganizationDemosPage} />
+        <Route path="/organizations/:organizationId/edit" component={OrganizationEditPage} />
+        <Route path="/organizations/:organizationId/resources/new" component={OrganizationResourceNewPage} />
+        <Route path="/organizations/:organizationId/resources/:resourceId/edit" component={OrganizationResourceEditPage} />
+        <Route path="/organizations/:organizationId" component={OrganizationDashboardPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

@@ -5,13 +5,231 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export type CircleInputDuration = typeof CircleInputDuration[keyof typeof CircleInputDuration];
+export interface OrganizationNotice {
+  message: string;
+}
+
+export type OrganizationType = typeof OrganizationType[keyof typeof OrganizationType];
 
 
-export const CircleInputDuration = {
-  Temporary: 'Temporary',
-  Ongoing: 'Ongoing',
-  Specified_end_date: 'Specified end date',
+export const OrganizationType = {
+  Mosque: 'Mosque',
+  Charity: 'Charity',
+  Nonprofit: 'Nonprofit',
+  Community_organization: 'Community organization',
+  Business: 'Business',
+} as const;
+
+export type OrganizationRole = typeof OrganizationRole[keyof typeof OrganizationRole];
+
+
+export const OrganizationRole = {
+  Owner: 'Owner',
+  Coordinator: 'Coordinator',
+  Volunteer: 'Volunteer',
+} as const;
+
+export type OrganizationStatus = typeof OrganizationStatus[keyof typeof OrganizationStatus];
+
+
+export const OrganizationStatus = {
+  Pending: 'Pending',
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+} as const;
+
+export interface OrganizationInput {
+  /**
+     * @minLength 3
+     * @maxLength 150
+     */
+  name: string;
+  type: OrganizationType;
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  city: string;
+  /** @maxLength 250 */
+  website: string;
+  /**
+     * @minLength 5
+     * @maxLength 200
+     */
+  contactEmail: string;
+  /** @maxLength 50 */
+  contactPhone: string;
+  /**
+     * @minLength 3
+     * @maxLength 150
+     */
+  representativeRole: string;
+  consent: true;
+  acknowledgePause?: boolean;
+}
+
+/**
+ * @nullable
+ */
+export type OrganizationProfileRole = typeof OrganizationProfileRole[keyof typeof OrganizationProfileRole] | null;
+
+
+export const OrganizationProfileRole = {
+  Owner: 'Owner',
+  Coordinator: 'Coordinator',
+  Volunteer: 'Volunteer',
+} as const;
+
+export interface OrganizationProfile {
+  id: number;
+  name: string;
+  type: OrganizationType;
+  city: string;
+  status: OrganizationStatus;
+  version: number;
+  /** @nullable */
+  role: OrganizationProfileRole;
+  canManage: boolean;
+  /** @nullable */
+  website: string | null;
+  /** @nullable */
+  contactEmail: string | null;
+  /** @nullable */
+  contactPhone: string | null;
+  /** @nullable */
+  representativeRole: string | null;
+  updatedAt: string;
+}
+
+export type OrganizationInvitationRole = typeof OrganizationInvitationRole[keyof typeof OrganizationInvitationRole];
+
+
+export const OrganizationInvitationRole = {
+  Coordinator: 'Coordinator',
+  Volunteer: 'Volunteer',
+} as const;
+
+export interface OrganizationInvitation {
+  id: number;
+  organizationId: number;
+  name: string;
+  city: string;
+  type: OrganizationType;
+  role: OrganizationInvitationRole;
+  expiresAt: string;
+}
+
+export interface OrganizationHome {
+  organizations: OrganizationProfile[];
+  invitations: OrganizationInvitation[];
+  isReviewer: boolean;
+}
+
+export interface OrganizationMember {
+  id: number;
+  name: string;
+  role: OrganizationRole;
+  isMe: boolean;
+}
+
+export type OrganizationMemberInviteRole = typeof OrganizationMemberInviteRole[keyof typeof OrganizationMemberInviteRole];
+
+
+export const OrganizationMemberInviteRole = {
+  Coordinator: 'Coordinator',
+  Volunteer: 'Volunteer',
+} as const;
+
+export interface OrganizationMemberInvite {
+  /**
+     * @minLength 5
+     * @maxLength 200
+     */
+  email: string;
+  role: OrganizationMemberInviteRole;
+  consent: true;
+}
+
+export type OrganizationInvitationActionAction = typeof OrganizationInvitationActionAction[keyof typeof OrganizationInvitationActionAction];
+
+
+export const OrganizationInvitationActionAction = {
+  accept: 'accept',
+  decline: 'decline',
+} as const;
+
+export interface OrganizationInvitationAction {
+  action: OrganizationInvitationActionAction;
+  consent: true;
+}
+
+export type OrganizationMemberActionAction = typeof OrganizationMemberActionAction[keyof typeof OrganizationMemberActionAction];
+
+
+export const OrganizationMemberActionAction = {
+  remove: 'remove',
+  leave: 'leave',
+} as const;
+
+export interface OrganizationMemberAction {
+  action: OrganizationMemberActionAction;
+  consent: true;
+}
+
+export type OrganizationDecisionStatus = typeof OrganizationDecisionStatus[keyof typeof OrganizationDecisionStatus];
+
+
+export const OrganizationDecisionStatus = {
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+} as const;
+
+export interface OrganizationDecision {
+  status: OrganizationDecisionStatus;
+  /** @minimum 1 */
+  version: number;
+  /**
+     * @minLength 10
+     * @maxLength 1500
+     */
+  notes: string;
+  organizationChecked: boolean;
+  representativeChecked: boolean;
+  authorityChecked: boolean;
+  consent: true;
+}
+
+export interface OrganizationReview {
+  id: number;
+  status: string;
+  version: number;
+  notes: string;
+  createdAt: string;
+}
+
+export interface OrganizationReviewCase {
+  organization: OrganizationProfile;
+  isOwn: boolean;
+  history: OrganizationReview[];
+}
+
+export type OrganizationResourceKind = typeof OrganizationResourceKind[keyof typeof OrganizationResourceKind];
+
+
+export const OrganizationResourceKind = {
+  Offer: 'Offer',
+  Pledge: 'Pledge',
+  Gathering: 'Gathering',
+} as const;
+
+export type SupportInputKind = typeof SupportInputKind[keyof typeof SupportInputKind];
+
+
+export const SupportInputKind = {
+  Offer: 'Offer',
+  Request: 'Request',
 } as const;
 
 export type SupportCategory = typeof SupportCategory[keyof typeof SupportCategory];
@@ -25,6 +243,599 @@ export const SupportCategory = {
   Education_and_mentorship: 'Education and mentorship',
   Professional_services: 'Professional services',
   Other_practical_support: 'Other practical support',
+} as const;
+
+export interface SupportInput {
+  professionalContribution?: boolean;
+  kind: SupportInputKind;
+  category: SupportCategory;
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 1200
+     */
+  description: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  availability: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  availableFrom: string;
+  /** @nullable */
+  availableUntil: string | null;
+  /** @nullable */
+  expiresOn: string | null;
+  communityConsent: true;
+}
+
+export type PledgeInputContributorType = typeof PledgeInputContributorType[keyof typeof PledgeInputContributorType];
+
+
+export const PledgeInputContributorType = {
+  Individual: 'Individual',
+  Business: 'Business',
+  Professional: 'Professional',
+} as const;
+
+export type PledgeInputFrequency = typeof PledgeInputFrequency[keyof typeof PledgeInputFrequency];
+
+
+export const PledgeInputFrequency = {
+  'One-time': 'One-time',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+} as const;
+
+export interface PledgeInput {
+  professionalContribution?: boolean;
+  /**
+     * @minLength 3
+     * @maxLength 100
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 1200
+     */
+  description: string;
+  category: SupportCategory;
+  contributorType: PledgeInputContributorType;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  quantity: number;
+  /**
+     * @minLength 1
+     * @maxLength 40
+     */
+  unit: string;
+  frequency: PledgeInputFrequency;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  startsOn: string;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  endsOn: string | null;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  availability: string;
+  /** @maxLength 300 */
+  eligibility: string;
+  anonymousContribution: boolean;
+  communityConsent: true;
+}
+
+export type TableGatheringType = typeof TableGatheringType[keyof typeof TableGatheringType];
+
+
+export const TableGatheringType = {
+  Ramadan_iftar: 'Ramadan iftar',
+  Community_dinner: 'Community dinner',
+  Shared_breakfast: 'Shared breakfast',
+  Shared_lunch: 'Shared lunch',
+  Eid_gathering: 'Eid gathering',
+  Newcomer_welcome_meal: 'Newcomer welcome meal',
+  Student_gathering: 'Student gathering',
+  Community_companionship: 'Community companionship',
+} as const;
+
+export type TableVenueType = typeof TableVenueType[keyof typeof TableVenueType];
+
+
+export const TableVenueType = {
+  Public_community_venue: 'Public community venue',
+  Restaurant: 'Restaurant',
+  Mosque: 'Mosque',
+  Organizational_venue: 'Organizational venue',
+  Public_park: 'Public park',
+} as const;
+
+export type TableDietary = typeof TableDietary[keyof typeof TableDietary];
+
+
+export const TableDietary = {
+  Halal: 'Halal',
+  Vegetarian: 'Vegetarian',
+  Vegan: 'Vegan',
+  'Gluten-free_options': 'Gluten-free options',
+  'Nut-aware_options': 'Nut-aware options',
+  Not_specified: 'Not specified',
+} as const;
+
+export type TableAccessibility = typeof TableAccessibility[keyof typeof TableAccessibility];
+
+
+export const TableAccessibility = {
+  'Step-free_entry': 'Step-free entry',
+  Accessible_washroom: 'Accessible washroom',
+  Seating_available: 'Seating available',
+  Quiet_space: 'Quiet space',
+  Contact_host_about_access: 'Contact host about access',
+  Not_specified: 'Not specified',
+} as const;
+
+export interface TableGatheringInput {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 20
+     * @maxLength 1500
+     */
+  description: string;
+  type: TableGatheringType;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  city: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  /**
+     * @minimum 1
+     * @maximum 200
+     */
+  capacity: number;
+  venueType: TableVenueType;
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  dietary: TableDietary[];
+  /**
+     * @minItems 1
+     * @maxItems 6
+     */
+  accessibility: TableAccessibility[];
+  /** @maxLength 500 */
+  accessibilityInfo: string;
+  /** @maxLength 500 */
+  eligibility: string;
+  deadlineLocal: string;
+  publish: boolean;
+  cancelExisting?: boolean;
+  consent: true;
+}
+
+export interface OrganizationResourceInput {
+  kind: OrganizationResourceKind;
+  /** @minimum 1 */
+  sourceId?: number;
+  offer?: SupportInput;
+  pledge?: PledgeInput;
+  gathering?: TableGatheringInput;
+  consent: true;
+}
+
+export type OrganizationResourceActionAction = typeof OrganizationResourceActionAction[keyof typeof OrganizationResourceActionAction];
+
+
+export const OrganizationResourceActionAction = {
+  pause: 'pause',
+  resume: 'resume',
+  cancel: 'cancel',
+} as const;
+
+export interface OrganizationResourceAction {
+  action: OrganizationResourceActionAction;
+  consent: true;
+}
+
+export type ProfessionalCategory = typeof ProfessionalCategory[keyof typeof ProfessionalCategory];
+
+
+export const ProfessionalCategory = {
+  Physician_or_healthcare_provider: 'Physician or healthcare provider',
+  Dentist: 'Dentist',
+  Pharmacist: 'Pharmacist',
+  Physiotherapist: 'Physiotherapist',
+  Lawyer: 'Lawyer',
+  Accountant: 'Accountant',
+  Teacher_or_tutor: 'Teacher or tutor',
+  Career_mentor: 'Career mentor',
+  Technology_professional: 'Technology professional',
+  Business_owner_or_consultant: 'Business owner or consultant',
+  Other_professional: 'Other professional',
+} as const;
+
+export type ProfessionalStatus = typeof ProfessionalStatus[keyof typeof ProfessionalStatus];
+
+
+export const ProfessionalStatus = {
+  Not_submitted: 'Not submitted',
+  Pending_review: 'Pending review',
+  Verified: 'Verified',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export interface ProfessionalBadge {
+  category: ProfessionalCategory;
+  regulated: boolean;
+  status: ProfessionalStatus;
+  /** @nullable */
+  expiresOn: string | null;
+  externalOnly: boolean;
+}
+
+export type SupportListingKind = typeof SupportListingKind[keyof typeof SupportListingKind];
+
+
+export const SupportListingKind = {
+  Offer: 'Offer',
+  Request: 'Request',
+} as const;
+
+export type SupportStatus = typeof SupportStatus[keyof typeof SupportStatus];
+
+
+export const SupportStatus = {
+  Open: 'Open',
+  Pending: 'Pending',
+  Matched: 'Matched',
+  Fulfilled: 'Fulfilled',
+  Cancelled: 'Cancelled',
+} as const;
+
+export interface SupportListing {
+  professional?: ProfessionalBadge | null;
+  id: number;
+  kind: SupportListingKind;
+  category: SupportCategory;
+  title: string;
+  description: string;
+  city: string;
+  quantity: number;
+  remainingQuantity: number;
+  reservedQuantity: number;
+  fulfilledQuantity: number;
+  availability: string;
+  availableFrom: string;
+  /** @nullable */
+  availableUntil: string | null;
+  /** @nullable */
+  expiresOn: string | null;
+  status: SupportStatus;
+  isMine: boolean;
+  createdAt: string;
+  matchReason: string;
+  /** @nullable */
+  pledgeId: number | null;
+  /** @nullable */
+  unit: string | null;
+  eligibility: string;
+  /** @nullable */
+  contributorType: string | null;
+  acceptingInterest: boolean;
+}
+
+export type PledgeContributorType = typeof PledgeContributorType[keyof typeof PledgeContributorType];
+
+
+export const PledgeContributorType = {
+  Individual: 'Individual',
+  Business: 'Business',
+  Professional: 'Professional',
+} as const;
+
+export type PledgeFrequency = typeof PledgeFrequency[keyof typeof PledgeFrequency];
+
+
+export const PledgeFrequency = {
+  'One-time': 'One-time',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+} as const;
+
+export type PledgeStatus = typeof PledgeStatus[keyof typeof PledgeStatus];
+
+
+export const PledgeStatus = {
+  Active: 'Active',
+  Paused: 'Paused',
+  Completed: 'Completed',
+  Discontinued: 'Discontinued',
+} as const;
+
+export interface PledgePeriod {
+  id: number;
+  startsOn: string;
+  /** @nullable */
+  endsOn: string | null;
+  listing: SupportListing;
+}
+
+export interface Pledge {
+  professionalContribution?: boolean;
+  id: number;
+  title: string;
+  description: string;
+  category: SupportCategory;
+  contributorType: PledgeContributorType;
+  city: string;
+  quantity: number;
+  unit: string;
+  frequency: PledgeFrequency;
+  startsOn: string;
+  /** @nullable */
+  endsOn: string | null;
+  availability: string;
+  eligibility: string;
+  anonymousContribution: boolean;
+  status: PledgeStatus;
+  /** @nullable */
+  nextPeriodStart: string | null;
+  availableQuantity: number;
+  reservedQuantity: number;
+  fulfilledQuantity: number;
+  periods: PledgePeriod[];
+  createdAt: string;
+}
+
+export type TableHostType = typeof TableHostType[keyof typeof TableHostType];
+
+
+export const TableHostType = {
+  Individual: 'Individual',
+  Restaurant: 'Restaurant',
+  Mosque: 'Mosque',
+  Community_organization: 'Community organization',
+} as const;
+
+export type TableHostStatus = typeof TableHostStatus[keyof typeof TableHostStatus];
+
+
+export const TableHostStatus = {
+  Not_submitted: 'Not submitted',
+  Pending_review: 'Pending review',
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Suspended: 'Suspended',
+  Expired: 'Expired',
+} as const;
+
+export type TableGatheringStatus = typeof TableGatheringStatus[keyof typeof TableGatheringStatus];
+
+
+export const TableGatheringStatus = {
+  Draft: 'Draft',
+  Published: 'Published',
+  Cancelled: 'Cancelled',
+  Ended: 'Ended',
+} as const;
+
+export interface TableGathering {
+  id: number;
+  listingId: number;
+  title: string;
+  description: string;
+  type: TableGatheringType;
+  city: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  startsAt: string;
+  endsAt: string;
+  deadline: string;
+  deadlineLocal: string;
+  timeZone: string;
+  capacity: number;
+  reservedSeats: number;
+  attendedSeats: number;
+  availableSeats: number;
+  venueType: TableVenueType;
+  dietary: TableDietary[];
+  accessibility: TableAccessibility[];
+  accessibilityInfo: string;
+  eligibility: string;
+  hostType: TableHostType;
+  hostApproval: TableHostStatus;
+  organizationVerified: boolean;
+  hostLabel: string;
+  isMine: boolean;
+  status: TableGatheringStatus;
+  bookable: boolean;
+}
+
+export interface OrganizationResource {
+  id: number;
+  sourceId: number;
+  kind: OrganizationResourceKind;
+  title: string;
+  city: string;
+  status: string;
+  paused: boolean;
+  unit: string;
+  available: number;
+  reserved: number;
+  fulfilled: number;
+  basis: string;
+  isResponsible: boolean;
+  offer: SupportListing | null;
+  pledge: Pledge | null;
+  gathering: TableGathering | null;
+}
+
+export interface OrganizationStatistic {
+  kind: OrganizationResourceKind;
+  unit: string;
+  basis: string;
+  available: number;
+  reserved: number;
+  fulfilled: number;
+}
+
+export interface OrganizationTaskInput {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 500
+     */
+  description: string;
+  dueOn: string;
+  /** @minimum 1 */
+  membershipId?: number;
+  consent: true;
+}
+
+export type OrganizationTaskActionAction = typeof OrganizationTaskActionAction[keyof typeof OrganizationTaskActionAction];
+
+
+export const OrganizationTaskActionAction = {
+  accept: 'accept',
+  decline: 'decline',
+  claim: 'claim',
+  complete: 'complete',
+  cancel: 'cancel',
+} as const;
+
+export interface OrganizationTaskAction {
+  action: OrganizationTaskActionAction;
+  consent: true;
+}
+
+export type OrganizationTaskStatus = typeof OrganizationTaskStatus[keyof typeof OrganizationTaskStatus];
+
+
+export const OrganizationTaskStatus = {
+  Open: 'Open',
+  Offered: 'Offered',
+  Accepted: 'Accepted',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
+} as const;
+
+export interface OrganizationTask {
+  id: number;
+  title: string;
+  description: string;
+  dueOn: string;
+  status: OrganizationTaskStatus;
+  isMine: boolean;
+  /** @nullable */
+  assigneeName: string | null;
+}
+
+export interface OrganizationCollaborationInput {
+  /** @minimum 1 */
+  targetOrganizationId: number;
+  /**
+     * @minLength 20
+     * @maxLength 1000
+     */
+  proposal: string;
+  consent: true;
+}
+
+export type OrganizationCollaborationActionAction = typeof OrganizationCollaborationActionAction[keyof typeof OrganizationCollaborationActionAction];
+
+
+export const OrganizationCollaborationActionAction = {
+  accept: 'accept',
+  decline: 'decline',
+  end: 'end',
+  update: 'update',
+} as const;
+
+export interface OrganizationCollaborationAction {
+  action: OrganizationCollaborationActionAction;
+  /** @maxLength 1000 */
+  plan?: string;
+  consent: true;
+}
+
+export type OrganizationCollaborationStatus = typeof OrganizationCollaborationStatus[keyof typeof OrganizationCollaborationStatus];
+
+
+export const OrganizationCollaborationStatus = {
+  Pending: 'Pending',
+  Active: 'Active',
+  Declined: 'Declined',
+  Ended: 'Ended',
+  Expired: 'Expired',
+} as const;
+
+export interface OrganizationCollaboration {
+  id: number;
+  partnerId: number;
+  /** @nullable */
+  partnerName: string | null;
+  status: OrganizationCollaborationStatus;
+  incoming: boolean;
+  proposal: string;
+  ourPlan: string;
+  theirPlan: string;
+  expiresAt: string;
+}
+
+export interface OrganizationDashboard {
+  organization: OrganizationProfile;
+  members: OrganizationMember[];
+  resources: OrganizationResource[];
+  statistics: OrganizationStatistic[];
+  tasks: OrganizationTask[];
+  collaborations: OrganizationCollaboration[];
+}
+
+export type CircleInputDuration = typeof CircleInputDuration[keyof typeof CircleInputDuration];
+
+
+export const CircleInputDuration = {
+  Temporary: 'Temporary',
+  Ongoing: 'Ongoing',
+  Specified_end_date: 'Specified end date',
 } as const;
 
 export interface CircleInput {
@@ -399,141 +1210,6 @@ export interface MemberDashboard {
   activity: MemberActivity[];
 }
 
-export type SupportStatus = typeof SupportStatus[keyof typeof SupportStatus];
-
-
-export const SupportStatus = {
-  Open: 'Open',
-  Pending: 'Pending',
-  Matched: 'Matched',
-  Fulfilled: 'Fulfilled',
-  Cancelled: 'Cancelled',
-} as const;
-
-export type SupportInputKind = typeof SupportInputKind[keyof typeof SupportInputKind];
-
-
-export const SupportInputKind = {
-  Offer: 'Offer',
-  Request: 'Request',
-} as const;
-
-export interface SupportInput {
-  professionalContribution?: boolean;
-  kind: SupportInputKind;
-  category: SupportCategory;
-  /**
-     * @minLength 3
-     * @maxLength 100
-     */
-  title: string;
-  /**
-     * @minLength 10
-     * @maxLength 1200
-     */
-  description: string;
-  /**
-     * @minLength 1
-     * @maxLength 100
-     */
-  city: string;
-  /**
-     * @minimum 1
-     * @maximum 10000
-     */
-  quantity: number;
-  /**
-     * @minLength 3
-     * @maxLength 300
-     */
-  availability: string;
-  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  availableFrom: string;
-  /** @nullable */
-  availableUntil: string | null;
-  /** @nullable */
-  expiresOn: string | null;
-  communityConsent: true;
-}
-
-export type SupportListingKind = typeof SupportListingKind[keyof typeof SupportListingKind];
-
-
-export const SupportListingKind = {
-  Offer: 'Offer',
-  Request: 'Request',
-} as const;
-
-export type ProfessionalCategory = typeof ProfessionalCategory[keyof typeof ProfessionalCategory];
-
-
-export const ProfessionalCategory = {
-  Physician_or_healthcare_provider: 'Physician or healthcare provider',
-  Dentist: 'Dentist',
-  Pharmacist: 'Pharmacist',
-  Physiotherapist: 'Physiotherapist',
-  Lawyer: 'Lawyer',
-  Accountant: 'Accountant',
-  Teacher_or_tutor: 'Teacher or tutor',
-  Career_mentor: 'Career mentor',
-  Technology_professional: 'Technology professional',
-  Business_owner_or_consultant: 'Business owner or consultant',
-  Other_professional: 'Other professional',
-} as const;
-
-export type ProfessionalStatus = typeof ProfessionalStatus[keyof typeof ProfessionalStatus];
-
-
-export const ProfessionalStatus = {
-  Not_submitted: 'Not submitted',
-  Pending_review: 'Pending review',
-  Verified: 'Verified',
-  Rejected: 'Rejected',
-  Suspended: 'Suspended',
-  Expired: 'Expired',
-} as const;
-
-export interface ProfessionalBadge {
-  category: ProfessionalCategory;
-  regulated: boolean;
-  status: ProfessionalStatus;
-  /** @nullable */
-  expiresOn: string | null;
-  externalOnly: boolean;
-}
-
-export interface SupportListing {
-  professional?: ProfessionalBadge | null;
-  id: number;
-  kind: SupportListingKind;
-  category: SupportCategory;
-  title: string;
-  description: string;
-  city: string;
-  quantity: number;
-  remainingQuantity: number;
-  reservedQuantity: number;
-  fulfilledQuantity: number;
-  availability: string;
-  availableFrom: string;
-  /** @nullable */
-  availableUntil: string | null;
-  /** @nullable */
-  expiresOn: string | null;
-  status: SupportStatus;
-  isMine: boolean;
-  createdAt: string;
-  matchReason: string;
-  /** @nullable */
-  pledgeId: number | null;
-  /** @nullable */
-  unit: string | null;
-  eligibility: string;
-  /** @nullable */
-  contributorType: string | null;
-  acceptingInterest: boolean;
-}
-
 export interface SupportInterest {
   eligibilityConfirmed?: boolean;
   /**
@@ -659,72 +1335,6 @@ export interface SupportDemonstration {
   matchReason: string;
 }
 
-export type PledgeInputContributorType = typeof PledgeInputContributorType[keyof typeof PledgeInputContributorType];
-
-
-export const PledgeInputContributorType = {
-  Individual: 'Individual',
-  Business: 'Business',
-  Professional: 'Professional',
-} as const;
-
-export type PledgeInputFrequency = typeof PledgeInputFrequency[keyof typeof PledgeInputFrequency];
-
-
-export const PledgeInputFrequency = {
-  'One-time': 'One-time',
-  Weekly: 'Weekly',
-  Monthly: 'Monthly',
-} as const;
-
-export interface PledgeInput {
-  professionalContribution?: boolean;
-  /**
-     * @minLength 3
-     * @maxLength 100
-     */
-  title: string;
-  /**
-     * @minLength 10
-     * @maxLength 1200
-     */
-  description: string;
-  category: SupportCategory;
-  contributorType: PledgeInputContributorType;
-  /**
-     * @minLength 1
-     * @maxLength 100
-     */
-  city: string;
-  /**
-     * @minimum 1
-     * @maximum 10000
-     */
-  quantity: number;
-  /**
-     * @minLength 1
-     * @maxLength 40
-     */
-  unit: string;
-  frequency: PledgeInputFrequency;
-  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  startsOn: string;
-  /**
-     * @nullable
-     * @pattern ^\d{4}-\d{2}-\d{2}$
-     */
-  endsOn: string | null;
-  /**
-     * @minLength 3
-     * @maxLength 300
-     */
-  availability: string;
-  /** @maxLength 300 */
-  eligibility: string;
-  anonymousContribution: boolean;
-  communityConsent: true;
-}
-
 export type PledgeActionAction = typeof PledgeActionAction[keyof typeof PledgeActionAction];
 
 
@@ -737,69 +1347,6 @@ export const PledgeActionAction = {
 export interface PledgeAction {
   action: PledgeActionAction;
   consent: true;
-}
-
-export interface PledgePeriod {
-  id: number;
-  startsOn: string;
-  /** @nullable */
-  endsOn: string | null;
-  listing: SupportListing;
-}
-
-export type PledgeContributorType = typeof PledgeContributorType[keyof typeof PledgeContributorType];
-
-
-export const PledgeContributorType = {
-  Individual: 'Individual',
-  Business: 'Business',
-  Professional: 'Professional',
-} as const;
-
-export type PledgeFrequency = typeof PledgeFrequency[keyof typeof PledgeFrequency];
-
-
-export const PledgeFrequency = {
-  'One-time': 'One-time',
-  Weekly: 'Weekly',
-  Monthly: 'Monthly',
-} as const;
-
-export type PledgeStatus = typeof PledgeStatus[keyof typeof PledgeStatus];
-
-
-export const PledgeStatus = {
-  Active: 'Active',
-  Paused: 'Paused',
-  Completed: 'Completed',
-  Discontinued: 'Discontinued',
-} as const;
-
-export interface Pledge {
-  professionalContribution?: boolean;
-  id: number;
-  title: string;
-  description: string;
-  category: SupportCategory;
-  contributorType: PledgeContributorType;
-  city: string;
-  quantity: number;
-  unit: string;
-  frequency: PledgeFrequency;
-  startsOn: string;
-  /** @nullable */
-  endsOn: string | null;
-  availability: string;
-  eligibility: string;
-  anonymousContribution: boolean;
-  status: PledgeStatus;
-  /** @nullable */
-  nextPeriodStart: string | null;
-  availableQuantity: number;
-  reservedQuantity: number;
-  fulfilledQuantity: number;
-  periods: PledgePeriod[];
-  createdAt: string;
 }
 
 export interface PledgeDemonstration {
@@ -925,39 +1472,6 @@ export interface TableConsent {
   consent: true;
 }
 
-export type TableHostType = typeof TableHostType[keyof typeof TableHostType];
-
-
-export const TableHostType = {
-  Individual: 'Individual',
-  Restaurant: 'Restaurant',
-  Mosque: 'Mosque',
-  Community_organization: 'Community organization',
-} as const;
-
-export type TableVenueType = typeof TableVenueType[keyof typeof TableVenueType];
-
-
-export const TableVenueType = {
-  Public_community_venue: 'Public community venue',
-  Restaurant: 'Restaurant',
-  Mosque: 'Mosque',
-  Organizational_venue: 'Organizational venue',
-  Public_park: 'Public park',
-} as const;
-
-export type TableHostStatus = typeof TableHostStatus[keyof typeof TableHostStatus];
-
-
-export const TableHostStatus = {
-  Not_submitted: 'Not submitted',
-  Pending_review: 'Pending review',
-  Approved: 'Approved',
-  Rejected: 'Rejected',
-  Suspended: 'Suspended',
-  Expired: 'Expired',
-} as const;
-
 export interface TableHostInput {
   hostType: TableHostType;
   /** @maxLength 150 */
@@ -1039,133 +1553,6 @@ export interface TableHostReview {
   applicantName: string;
   isOwn: boolean;
   history: ProfessionalAudit[];
-}
-
-export type TableGatheringType = typeof TableGatheringType[keyof typeof TableGatheringType];
-
-
-export const TableGatheringType = {
-  Ramadan_iftar: 'Ramadan iftar',
-  Community_dinner: 'Community dinner',
-  Shared_breakfast: 'Shared breakfast',
-  Shared_lunch: 'Shared lunch',
-  Eid_gathering: 'Eid gathering',
-  Newcomer_welcome_meal: 'Newcomer welcome meal',
-  Student_gathering: 'Student gathering',
-  Community_companionship: 'Community companionship',
-} as const;
-
-export type TableDietary = typeof TableDietary[keyof typeof TableDietary];
-
-
-export const TableDietary = {
-  Halal: 'Halal',
-  Vegetarian: 'Vegetarian',
-  Vegan: 'Vegan',
-  'Gluten-free_options': 'Gluten-free options',
-  'Nut-aware_options': 'Nut-aware options',
-  Not_specified: 'Not specified',
-} as const;
-
-export type TableAccessibility = typeof TableAccessibility[keyof typeof TableAccessibility];
-
-
-export const TableAccessibility = {
-  'Step-free_entry': 'Step-free entry',
-  Accessible_washroom: 'Accessible washroom',
-  Seating_available: 'Seating available',
-  Quiet_space: 'Quiet space',
-  Contact_host_about_access: 'Contact host about access',
-  Not_specified: 'Not specified',
-} as const;
-
-export interface TableGatheringInput {
-  /**
-     * @minLength 3
-     * @maxLength 120
-     */
-  title: string;
-  /**
-     * @minLength 20
-     * @maxLength 1500
-     */
-  description: string;
-  type: TableGatheringType;
-  /**
-     * @minLength 1
-     * @maxLength 100
-     */
-  city: string;
-  day: string;
-  startTime: string;
-  endTime: string;
-  /**
-     * @minimum 1
-     * @maximum 200
-     */
-  capacity: number;
-  venueType: TableVenueType;
-  /**
-     * @minItems 1
-     * @maxItems 6
-     */
-  dietary: TableDietary[];
-  /**
-     * @minItems 1
-     * @maxItems 6
-     */
-  accessibility: TableAccessibility[];
-  /** @maxLength 500 */
-  accessibilityInfo: string;
-  /** @maxLength 500 */
-  eligibility: string;
-  deadlineLocal: string;
-  publish: boolean;
-  cancelExisting?: boolean;
-  consent: true;
-}
-
-export type TableGatheringStatus = typeof TableGatheringStatus[keyof typeof TableGatheringStatus];
-
-
-export const TableGatheringStatus = {
-  Draft: 'Draft',
-  Published: 'Published',
-  Cancelled: 'Cancelled',
-  Ended: 'Ended',
-} as const;
-
-export interface TableGathering {
-  id: number;
-  listingId: number;
-  title: string;
-  description: string;
-  type: TableGatheringType;
-  city: string;
-  day: string;
-  startTime: string;
-  endTime: string;
-  startsAt: string;
-  endsAt: string;
-  deadline: string;
-  deadlineLocal: string;
-  timeZone: string;
-  capacity: number;
-  reservedSeats: number;
-  attendedSeats: number;
-  availableSeats: number;
-  venueType: TableVenueType;
-  dietary: TableDietary[];
-  accessibility: TableAccessibility[];
-  accessibilityInfo: string;
-  eligibility: string;
-  hostType: TableHostType;
-  hostApproval: TableHostStatus;
-  organizationVerified: boolean;
-  hostLabel: string;
-  isMine: boolean;
-  status: TableGatheringStatus;
-  bookable: boolean;
 }
 
 export type TableAttendanceStatus = typeof TableAttendanceStatus[keyof typeof TableAttendanceStatus];

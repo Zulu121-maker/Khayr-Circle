@@ -693,8 +693,480 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TableSuggestionInput" } } } }
       responses:
         "200": { description: Privately suggested without registration, content: { application/json: { schema: { $ref: "#/components/schemas/TableSuggestion" } } } }
+  /organizations:
+    get:
+      operationId: getOrganizations
+      responses:
+        "200":
+          description: Private organization memberships and invitations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationHome" }
+    post:
+      operationId: createOrganization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationInput" }
+      responses:
+        "200":
+          description: Private pending application
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+  /organizations/reviews:
+    get:
+      operationId: getOrganizationReviews
+      responses:
+        "200":
+          description: Authorized private manual review queue
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/OrganizationReviewCase" } }
+  /organizations/{organizationId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getOrganization
+      responses:
+        "200":
+          description: Role-scoped private dashboard
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+    put:
+      operationId: updateOrganization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationInput" }
+      responses:
+        "200":
+          description: Approval invalidated and new contribution activity stopped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+  /organizations/{organizationId}/review:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: reviewOrganization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationDecision" }
+      responses:
+        "200":
+          description: Versioned independent review decision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationReviewCase" }
+  /organizations/{organizationId}/invitations:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: inviteOrganizationMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationMemberInvite" }
+      responses:
+        "200":
+          description: Non-enumerating invitation acknowledgment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationNotice" }
+  /organizations/invitations/{invitationId}:
+    parameters:
+      - { name: invitationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: respondOrganizationInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationInvitationAction" }
+      responses:
+        "200":
+          description: Explicit role and team identity-sharing consent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationHome" }
+  /organizations/{organizationId}/members/{membershipId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: membershipId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: changeOrganizationMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationMemberAction" }
+      responses:
+        "200":
+          description: Membership ended and new contributions stopped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationNotice" }
+  /organizations/{organizationId}/resources:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: createOrganizationResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationResourceInput" }
+      responses:
+        "200":
+          description: Atomically created or explicitly attributed unused contribution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationResource" }
+  /organizations/{organizationId}/resources/{resourceId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: resourceId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getOrganizationResource
+      responses:
+        "200":
+          description: Management terms without beneficiary or participant information
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationResource" }
+    put:
+      operationId: updateOrganizationResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationResourceInput" }
+      responses:
+        "200":
+          description: Existing contribution workflow updated under organization authorization
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationResource" }
+  /organizations/{organizationId}/resources/{resourceId}/actions:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: resourceId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOrganizationResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationResourceAction" }
+      responses:
+        "200":
+          description: Existing cancellation or future-availability workflow applied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationResource" }
+  /organizations/{organizationId}/tasks:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: createOrganizationTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationTaskInput" }
+      responses:
+        "200":
+          description: Non-case volunteer logistics task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+  /organizations/{organizationId}/tasks/{taskId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: taskId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOrganizationTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationTaskAction" }
+      responses:
+        "200":
+          description: Explicit volunteer acceptance, completion or cancellation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+  /organizations/{organizationId}/collaborations:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: inviteOrganizationCollaboration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationCollaborationInput" }
+      responses:
+        "200":
+          description: Private organization-level invitation, not data sharing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
+  /organizations/{organizationId}/collaborations/{collaborationId}:
+    parameters:
+      - { name: organizationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: collaborationId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: actOrganizationCollaboration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizationCollaborationAction" }
+      responses:
+        "200":
+          description: Mutual organization consent or scoped shared plan update
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrganizationDashboard" }
 components:
   schemas:
+    OrganizationNotice:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    OrganizationType:
+      type: string
+      enum: [Mosque, Charity, Nonprofit, Community organization, Business]
+    OrganizationRole:
+      type: string
+      enum: [Owner, Coordinator, Volunteer]
+    OrganizationStatus:
+      type: string
+      enum: [Pending, Approved, Rejected, Suspended]
+    OrganizationInput:
+      type: object
+      required: [name, type, city, website, contactEmail, contactPhone, representativeRole, consent]
+      properties:
+        name: { type: string, minLength: 3, maxLength: 150 }
+        type: { $ref: "#/components/schemas/OrganizationType" }
+        city: { type: string, minLength: 2, maxLength: 100 }
+        website: { type: string, maxLength: 250 }
+        contactEmail: { type: string, minLength: 5, maxLength: 200 }
+        contactPhone: { type: string, maxLength: 50 }
+        representativeRole: { type: string, minLength: 3, maxLength: 150 }
+        consent: { type: boolean, enum: [true] }
+        acknowledgePause: { type: boolean }
+    OrganizationProfile:
+      type: object
+      required: [id, name, type, city, status, version, role, canManage, website, contactEmail, contactPhone, representativeRole, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { $ref: "#/components/schemas/OrganizationType" }
+        city: { type: string }
+        status: { $ref: "#/components/schemas/OrganizationStatus" }
+        version: { type: integer }
+        role: { type: [string, "null"], enum: [Owner, Coordinator, Volunteer, null] }
+        canManage: { type: boolean }
+        website: { type: [string, "null"] }
+        contactEmail: { type: [string, "null"] }
+        contactPhone: { type: [string, "null"] }
+        representativeRole: { type: [string, "null"] }
+        updatedAt: { type: string }
+    OrganizationInvitation:
+      type: object
+      required: [id, organizationId, name, city, type, role, expiresAt]
+      properties:
+        id: { type: integer }
+        organizationId: { type: integer }
+        name: { type: string }
+        city: { type: string }
+        type: { $ref: "#/components/schemas/OrganizationType" }
+        role: { type: string, enum: [Coordinator, Volunteer] }
+        expiresAt: { type: string }
+    OrganizationHome:
+      type: object
+      required: [organizations, invitations, isReviewer]
+      properties:
+        organizations: { type: array, items: { $ref: "#/components/schemas/OrganizationProfile" } }
+        invitations: { type: array, items: { $ref: "#/components/schemas/OrganizationInvitation" } }
+        isReviewer: { type: boolean }
+    OrganizationMember:
+      type: object
+      required: [id, name, role, isMe]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        role: { $ref: "#/components/schemas/OrganizationRole" }
+        isMe: { type: boolean }
+    OrganizationMemberInvite:
+      type: object
+      required: [email, role, consent]
+      properties:
+        email: { type: string, minLength: 5, maxLength: 200 }
+        role: { type: string, enum: [Coordinator, Volunteer] }
+        consent: { type: boolean, enum: [true] }
+    OrganizationInvitationAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [accept, decline] }
+        consent: { type: boolean, enum: [true] }
+    OrganizationMemberAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [remove, leave] }
+        consent: { type: boolean, enum: [true] }
+    OrganizationDecision:
+      type: object
+      required: [status, version, notes, organizationChecked, representativeChecked, authorityChecked, consent]
+      properties:
+        status: { type: string, enum: [Approved, Rejected, Suspended] }
+        version: { type: integer, minimum: 1 }
+        notes: { type: string, minLength: 10, maxLength: 1500 }
+        organizationChecked: { type: boolean }
+        representativeChecked: { type: boolean }
+        authorityChecked: { type: boolean }
+        consent: { type: boolean, enum: [true] }
+    OrganizationReview:
+      type: object
+      required: [id, status, version, notes, createdAt]
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        version: { type: integer }
+        notes: { type: string }
+        createdAt: { type: string }
+    OrganizationReviewCase:
+      type: object
+      required: [organization, isOwn, history]
+      properties:
+        organization: { $ref: "#/components/schemas/OrganizationProfile" }
+        isOwn: { type: boolean }
+        history: { type: array, items: { $ref: "#/components/schemas/OrganizationReview" } }
+    OrganizationResourceKind:
+      type: string
+      enum: [Offer, Pledge, Gathering]
+    OrganizationResourceInput:
+      type: object
+      required: [kind, consent]
+      properties:
+        kind: { $ref: "#/components/schemas/OrganizationResourceKind" }
+        sourceId: { type: integer, minimum: 1 }
+        offer: { $ref: "#/components/schemas/SupportInput" }
+        pledge: { $ref: "#/components/schemas/PledgeInput" }
+        gathering: { $ref: "#/components/schemas/TableGatheringInput" }
+        consent: { type: boolean, enum: [true] }
+    OrganizationResourceAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [pause, resume, cancel] }
+        consent: { type: boolean, enum: [true] }
+    OrganizationResource:
+      type: object
+      required: [id, sourceId, kind, title, city, status, paused, unit, available, reserved, fulfilled, basis, isResponsible, offer, pledge, gathering]
+      properties:
+        id: { type: integer }
+        sourceId: { type: integer }
+        kind: { $ref: "#/components/schemas/OrganizationResourceKind" }
+        title: { type: string }
+        city: { type: string }
+        status: { type: string }
+        paused: { type: boolean }
+        unit: { type: string }
+        available: { type: integer }
+        reserved: { type: integer }
+        fulfilled: { type: integer }
+        basis: { type: string }
+        isResponsible: { type: boolean }
+        offer: { anyOf: [{ $ref: "#/components/schemas/SupportListing" }, { type: "null" }] }
+        pledge: { anyOf: [{ $ref: "#/components/schemas/Pledge" }, { type: "null" }] }
+        gathering: { anyOf: [{ $ref: "#/components/schemas/TableGathering" }, { type: "null" }] }
+    OrganizationStatistic:
+      type: object
+      required: [kind, unit, basis, available, reserved, fulfilled]
+      properties:
+        kind: { $ref: "#/components/schemas/OrganizationResourceKind" }
+        unit: { type: string }
+        basis: { type: string }
+        available: { type: integer }
+        reserved: { type: integer }
+        fulfilled: { type: integer }
+    OrganizationTaskInput:
+      type: object
+      required: [title, description, dueOn, consent]
+      properties:
+        title: { type: string, minLength: 3, maxLength: 120 }
+        description: { type: string, minLength: 10, maxLength: 500 }
+        dueOn: { type: string }
+        membershipId: { type: integer, minimum: 1 }
+        consent: { type: boolean, enum: [true] }
+    OrganizationTaskAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [accept, decline, claim, complete, cancel] }
+        consent: { type: boolean, enum: [true] }
+    OrganizationTask:
+      type: object
+      required: [id, title, description, dueOn, status, isMine, assigneeName]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        dueOn: { type: string }
+        status: { type: string, enum: [Open, Offered, Accepted, Completed, Cancelled] }
+        isMine: { type: boolean }
+        assigneeName: { type: [string, "null"] }
+    OrganizationCollaborationInput:
+      type: object
+      required: [targetOrganizationId, proposal, consent]
+      properties:
+        targetOrganizationId: { type: integer, minimum: 1 }
+        proposal: { type: string, minLength: 20, maxLength: 1000 }
+        consent: { type: boolean, enum: [true] }
+    OrganizationCollaborationAction:
+      type: object
+      required: [action, consent]
+      properties:
+        action: { type: string, enum: [accept, decline, end, update] }
+        plan: { type: string, maxLength: 1000 }
+        consent: { type: boolean, enum: [true] }
+    OrganizationCollaboration:
+      type: object
+      required: [id, partnerId, partnerName, status, incoming, proposal, ourPlan, theirPlan, expiresAt]
+      properties:
+        id: { type: integer }
+        partnerId: { type: integer }
+        partnerName: { type: [string, "null"] }
+        status: { type: string, enum: [Pending, Active, Declined, Ended, Expired] }
+        incoming: { type: boolean }
+        proposal: { type: string }
+        ourPlan: { type: string }
+        theirPlan: { type: string }
+        expiresAt: { type: string }
+    OrganizationDashboard:
+      type: object
+      required: [organization, members, resources, statistics, tasks, collaborations]
+      properties:
+        organization: { $ref: "#/components/schemas/OrganizationProfile" }
+        members: { type: array, items: { $ref: "#/components/schemas/OrganizationMember" } }
+        resources: { type: array, items: { $ref: "#/components/schemas/OrganizationResource" } }
+        statistics: { type: array, items: { $ref: "#/components/schemas/OrganizationStatistic" } }
+        tasks: { type: array, items: { $ref: "#/components/schemas/OrganizationTask" } }
+        collaborations: { type: array, items: { $ref: "#/components/schemas/OrganizationCollaboration" } }
     CircleInput:
       type: object
       required: [name, city, description, categories, duration, forSelf, consent]

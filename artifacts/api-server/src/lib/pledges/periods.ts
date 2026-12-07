@@ -3,6 +3,7 @@ import { pledgesTable, pledgePeriodsTable, supportListingsTable, professionalPro
 import { supportWrite, today, type Store } from "../support/common";
 import { nextStart, periodEnd } from "./schedule";
 import { snapshot } from "../professionals/eligibility";
+import { pledgeOrganizationAccepting } from "../organizations/guards";
 
 export async function generatePeriod(tx: Store, pledge: PledgeRow, start: string) {
   if (pledge.endsOn && start > pledge.endsOn) return;
@@ -17,6 +18,7 @@ export async function generatePeriod(tx: Store, pledge: PledgeRow, start: string
       professionalArrangements: snapshot(p).professionalArrangements && p.category === pledge.professionalCategory
         && p.regulated === pledge.professionalRegulated && p.city.trim().toLowerCase() === pledge.city.trim().toLowerCase() } : {}),
     ownerId: pledge.ownerId, pledgeId: pledge.id, pledgeAccepting: pledge.status === "Active",
+    organizationActive: await pledgeOrganizationAccepting(tx, pledge.id, pledge.ownerId),
     kind: "Offer", title: pledge.title, description: pledge.description, category: pledge.category,
     contributorType: pledge.contributorType, city: pledge.city, quantity: pledge.quantity, unit: pledge.unit,
     availability: pledge.availability, eligibility: pledge.eligibility,

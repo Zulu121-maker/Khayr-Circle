@@ -3,6 +3,7 @@ import { db, tableHostsTable, tableGatheringsTable as gatherings, tableAttendanc
 import type { TableGatheringInput, GetTableGatheringsParams } from "@workspace/api-zod";
 import { accountEvent, cityKey, ensure, remaining, supportWrite, today } from "../support/common";
 import { attendanceView, bookable, cancelInStore, context, gatheringView, held, hostByMember, hostEligible, localInstant, privateVenue, release, safePublic, sharing } from "./common";
+import { linkedHostOrganization, personalOrganizationGuard, inheritOrganizationGathering, type ResourceHook } from "../organizations/guards";
 
 function clean(actor: Member, input: TableGatheringInput) {
   ensure(input.consent, 400, "Confirm complimentary adult-only hospitality and host-provided dietary/accessibility information.");
@@ -19,10 +20,15 @@ function clean(actor: Member, input: TableGatheringInput) {
   const { consent: _consent, publish: _publish, cancelExisting: _cancel, capacity: _capacity, ...saved } = data;
   return { ...saved, startsAt, endsAt, deadline, dietary: [...new Set(data.dietary)], accessibility: [...new Set(data.accessibility)] };
 }
-export async function saveGathering(actor: Member, input: TableGatheringInput, id?: number) {
+export async function saveGathering(actor: Member, input: TableGatheringInput, id?: number, hook?: ResourceHook) {
   let savedId = id;
   await supportWrite(async tx => {
     const data = clean(actor, input), h = await hostByMember(tx, actor.id);
+    if (h.organizationId) await linkedHostOrganization(tx, actor, h.organizationId, h.organizationName, h.city);
+    if (id) {
+      if (hook) await hook(tx, id);
+      await personalOrganizationGuard(tx, actor, "Gathering", id);
+    }
     ensure(cityKey(data.city) === cityKey(h.city) && data.venueType === h.venueType, 400, "Use the venue type and city in your host application.");
     const publicCopy = [data.title, data.description, data.city, data.accessibilityInfo, data.eligibility].join("\n").toLocaleLowerCase("en-CA");
     const privateNames = [h.venueName, h.venueAddress,
@@ -57,6 +63,8 @@ export async function saveGathering(actor: Member, input: TableGatheringInput, i
         availableFrom: data.day, availableUntil: data.day, expiresOn: data.day, communityTable: true, unit: "adult seats" }).returning();
       const [g] = await tx.insert(gatherings).values({ ...values, hostId: h.id, listingId: l.id }).returning();
       savedId = g.id;
+      await inheritOrganizationGathering(tx, actor, h, g.id);
+      if (hook) await hook(tx, g.id);
     }
     await accountEvent(tx, [actor.id], `Community Table: ${input.publish ? "published" : "saved a draft gathering"}. Open My Community Table.`);
   });
@@ -94,8 +102,10 @@ export async function myTable(actor: Member) {
   for (const a of mine) { const c = await context(db, a.gatheringId); reservations.push(await attendanceView(db, a, c.g, c.h, actor.id)); }
   return { hosting, reservations };
 }
-export async function cancelGathering(actor: Member, id: number, consent: boolean) {
+export async function cancelGathering(actor: Member, id: number, consent: boolean, hook?: ResourceHook) {
   await supportWrite(async tx => {
+    if (hook) await hook(tx, id);
+    await personalOrganizationGuard(tx, actor, "Gathering", id, true);
     ensure(consent, 400, "Confirm gathering cancellation and in-app participant notifications.");
     const c = await context(tx, id);
     ensure(c.h.memberId === actor.id, 404, "Gathering not found.");

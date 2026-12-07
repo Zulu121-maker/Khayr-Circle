@@ -8,7 +8,10 @@ import { CheckRow, PilotNotes } from './table-ui';
 
 type Errs = Partial<Record<'title' | 'description' | 'type' | 'day' | 'time' | 'capacity' | 'dietary' | 'accessibility' | 'accessibilityInfo' | 'eligibility' | 'deadline' | 'consent' | 'cancel', string>>;
 
-export function GatheringForm({ initial, host, canPublish, pending, serverError, submitLabel, onSubmit }: {
+export function GatheringForm({ initial, host, canPublish, pending, serverError, submitLabel, onSubmit, cancelHref, hostEditHref = '/table/host' }: {
+  cancelHref?: string;
+  /** Set to null to hide the personal host-application link (e.g. for organization delegates). */
+  hostEditHref?: string | null;
   initial: TableGatheringDetail | null;
   host: { city: string; venueType: TableVenueType };
   canPublish: boolean; pending: boolean; serverError: string | null; submitLabel: string;
@@ -114,7 +117,7 @@ export function GatheringForm({ initial, host, canPublish, pending, serverError,
 
       <fieldset className="kc-fields">
         <legend className="kct-legend serif">Where</legend>
-        <div className="kct-locked" data-testid="text-locked-venue"><MapPin size={16} /><div><strong>{host.city} · {host.venueType}</strong><span><Lock size={11} /> Copied from your host application. The private venue is shared only with confirmed guests. To change it, <Link href="/table/host" className="kc-text-link">edit your host application</Link>; that resets approval.</span></div></div>
+        <div className="kct-locked" data-testid="text-locked-venue"><MapPin size={16} /><div><strong>{host.city} · {host.venueType}</strong><span><Lock size={11} /> {hostEditHref ? <>Copied from your host application. The private venue is shared only with confirmed guests. To change it, <Link href={hostEditHref} className="kc-text-link">edit your host application</Link>; that resets approval.</> : 'From the host\'s reviewed profile. The private venue is shared only with confirmed guests.'}</span></div></div>
       </fieldset>
 
       <fieldset className="kc-fields">
@@ -142,7 +145,7 @@ export function GatheringForm({ initial, host, canPublish, pending, serverError,
       {err('consent')}
       {serverError && <div className="kc-alert" role="alert">{serverError}</div>}
       <div className="kc-form-actions">
-        <Link href={initial ? `/table/${initial.id}` : '/table/mine'} className="kc-btn kc-btn-quiet" data-testid="link-cancel-gathering-form">Cancel</Link>
+        <Link href={cancelHref ?? (initial ? `/table/${initial.id}` : '/table/mine')} className="kc-btn kc-btn-quiet" data-testid="link-cancel-gathering-form">Cancel</Link>
         <button type="submit" className="kc-btn kc-btn-primary" disabled={pending} data-testid="button-save-gathering">{pending ? 'Saving' : submitLabel}</button>
       </div>
     </form>

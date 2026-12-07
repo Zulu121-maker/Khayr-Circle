@@ -11,7 +11,7 @@ export function hostStatus(h: TableHostRow) {
   return h.status === "Approved" && (!h.expiresOn || h.expiresOn < today()) ? "Expired" : h.status;
 }
 export function hostEligible(h: TableHostRow, through = today()) {
-  return hostStatus(h) === "Approved" && Boolean(h.expiresOn && h.expiresOn >= through);
+  return h.organizationActive && hostStatus(h) === "Approved" && Boolean(h.expiresOn && h.expiresOn >= through);
 }
 export async function hostByMember(tx: Store, memberId: number) {
   const [h] = await tx.select().from(tableHostsTable).where(eq(tableHostsTable.memberId, memberId));

@@ -3545,3 +3545,2512 @@ export const SuggestTableGatheringResponse = zod.object({
 })
 
 
+export const GetOrganizationsResponse = zod.object({
+  "organizations": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "organizationId": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "role": zod.enum(['Coordinator', 'Volunteer']),
+  "expiresAt": zod.string()
+})),
+  "isReviewer": zod.boolean()
+})
+
+
+export const createOrganizationBodyNameMin = 3;
+export const createOrganizationBodyNameMax = 150;
+
+export const createOrganizationBodyCityMin = 2;
+export const createOrganizationBodyCityMax = 100;
+
+export const createOrganizationBodyWebsiteMax = 250;
+
+export const createOrganizationBodyContactEmailMin = 5;
+export const createOrganizationBodyContactEmailMax = 200;
+
+export const createOrganizationBodyContactPhoneMax = 50;
+
+export const createOrganizationBodyRepresentativeRoleMin = 3;
+export const createOrganizationBodyRepresentativeRoleMax = 150;
+
+
+
+export const CreateOrganizationBody = zod.object({
+  "name": zod.string().min(createOrganizationBodyNameMin).max(createOrganizationBodyNameMax),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string().min(createOrganizationBodyCityMin).max(createOrganizationBodyCityMax),
+  "website": zod.string().max(createOrganizationBodyWebsiteMax),
+  "contactEmail": zod.string().min(createOrganizationBodyContactEmailMin).max(createOrganizationBodyContactEmailMax),
+  "contactPhone": zod.string().max(createOrganizationBodyContactPhoneMax),
+  "representativeRole": zod.string().min(createOrganizationBodyRepresentativeRoleMin).max(createOrganizationBodyRepresentativeRoleMax),
+  "consent": zod.literal(true),
+  "acknowledgePause": zod.boolean().optional()
+})
+
+export const CreateOrganizationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+export const GetOrganizationReviewsResponseItem = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.int(),
+  "status": zod.string(),
+  "version": zod.int(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+export const GetOrganizationReviewsResponse = zod.array(GetOrganizationReviewsResponseItem)
+
+
+
+
+
+export const GetOrganizationParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+export const GetOrganizationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+
+
+
+export const UpdateOrganizationParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+export const updateOrganizationBodyNameMin = 3;
+export const updateOrganizationBodyNameMax = 150;
+
+export const updateOrganizationBodyCityMin = 2;
+export const updateOrganizationBodyCityMax = 100;
+
+export const updateOrganizationBodyWebsiteMax = 250;
+
+export const updateOrganizationBodyContactEmailMin = 5;
+export const updateOrganizationBodyContactEmailMax = 200;
+
+export const updateOrganizationBodyContactPhoneMax = 50;
+
+export const updateOrganizationBodyRepresentativeRoleMin = 3;
+export const updateOrganizationBodyRepresentativeRoleMax = 150;
+
+
+
+export const UpdateOrganizationBody = zod.object({
+  "name": zod.string().min(updateOrganizationBodyNameMin).max(updateOrganizationBodyNameMax),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string().min(updateOrganizationBodyCityMin).max(updateOrganizationBodyCityMax),
+  "website": zod.string().max(updateOrganizationBodyWebsiteMax),
+  "contactEmail": zod.string().min(updateOrganizationBodyContactEmailMin).max(updateOrganizationBodyContactEmailMax),
+  "contactPhone": zod.string().max(updateOrganizationBodyContactPhoneMax),
+  "representativeRole": zod.string().min(updateOrganizationBodyRepresentativeRoleMin).max(updateOrganizationBodyRepresentativeRoleMax),
+  "consent": zod.literal(true),
+  "acknowledgePause": zod.boolean().optional()
+})
+
+export const UpdateOrganizationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+
+
+
+export const ReviewOrganizationParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+
+export const reviewOrganizationBodyNotesMin = 10;
+export const reviewOrganizationBodyNotesMax = 1500;
+
+
+
+export const ReviewOrganizationBody = zod.object({
+  "status": zod.enum(['Approved', 'Rejected', 'Suspended']),
+  "version": zod.int().min(1),
+  "notes": zod.string().min(reviewOrganizationBodyNotesMin).max(reviewOrganizationBodyNotesMax),
+  "organizationChecked": zod.boolean(),
+  "representativeChecked": zod.boolean(),
+  "authorityChecked": zod.boolean(),
+  "consent": zod.literal(true)
+})
+
+export const ReviewOrganizationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "isOwn": zod.boolean(),
+  "history": zod.array(zod.object({
+  "id": zod.int(),
+  "status": zod.string(),
+  "version": zod.int(),
+  "notes": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+
+
+
+export const InviteOrganizationMemberParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+export const inviteOrganizationMemberBodyEmailMin = 5;
+export const inviteOrganizationMemberBodyEmailMax = 200;
+
+
+
+export const InviteOrganizationMemberBody = zod.object({
+  "email": zod.string().min(inviteOrganizationMemberBodyEmailMin).max(inviteOrganizationMemberBodyEmailMax),
+  "role": zod.enum(['Coordinator', 'Volunteer']),
+  "consent": zod.literal(true)
+})
+
+export const InviteOrganizationMemberResponse = zod.object({
+  "message": zod.string()
+})
+
+
+
+
+
+export const RespondOrganizationInvitationParams = zod.object({
+  "invitationId": zod.coerce.number().int().min(1)
+})
+
+export const RespondOrganizationInvitationBody = zod.object({
+  "action": zod.enum(['accept', 'decline']),
+  "consent": zod.literal(true)
+})
+
+export const RespondOrganizationInvitationResponse = zod.object({
+  "organizations": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+})),
+  "invitations": zod.array(zod.object({
+  "id": zod.int(),
+  "organizationId": zod.int(),
+  "name": zod.string(),
+  "city": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "role": zod.enum(['Coordinator', 'Volunteer']),
+  "expiresAt": zod.string()
+})),
+  "isReviewer": zod.boolean()
+})
+
+
+
+
+
+
+export const ChangeOrganizationMemberParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "membershipId": zod.coerce.number().int().min(1)
+})
+
+export const ChangeOrganizationMemberBody = zod.object({
+  "action": zod.enum(['remove', 'leave']),
+  "consent": zod.literal(true)
+})
+
+export const ChangeOrganizationMemberResponse = zod.object({
+  "message": zod.string()
+})
+
+
+
+
+
+export const CreateOrganizationResourceParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+
+export const createOrganizationResourceBodyOfferTitleMin = 3;
+export const createOrganizationResourceBodyOfferTitleMax = 100;
+
+export const createOrganizationResourceBodyOfferDescriptionMin = 10;
+export const createOrganizationResourceBodyOfferDescriptionMax = 1200;
+
+export const createOrganizationResourceBodyOfferCityMax = 100;
+
+export const createOrganizationResourceBodyOfferQuantityMax = 10000;
+
+export const createOrganizationResourceBodyOfferAvailabilityMin = 3;
+export const createOrganizationResourceBodyOfferAvailabilityMax = 300;
+
+export const createOrganizationResourceBodyOfferAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createOrganizationResourceBodyPledgeTitleMin = 3;
+export const createOrganizationResourceBodyPledgeTitleMax = 100;
+
+export const createOrganizationResourceBodyPledgeDescriptionMin = 10;
+export const createOrganizationResourceBodyPledgeDescriptionMax = 1200;
+
+export const createOrganizationResourceBodyPledgeCityMax = 100;
+
+export const createOrganizationResourceBodyPledgeQuantityMax = 10000;
+
+export const createOrganizationResourceBodyPledgeUnitMax = 40;
+
+export const createOrganizationResourceBodyPledgeStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createOrganizationResourceBodyPledgeEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createOrganizationResourceBodyPledgeAvailabilityMin = 3;
+export const createOrganizationResourceBodyPledgeAvailabilityMax = 300;
+
+export const createOrganizationResourceBodyPledgeEligibilityMax = 300;
+
+export const createOrganizationResourceBodyPledgeAnonymousContributionDefault = true;
+export const createOrganizationResourceBodyGatheringTitleMin = 3;
+export const createOrganizationResourceBodyGatheringTitleMax = 120;
+
+export const createOrganizationResourceBodyGatheringDescriptionMin = 20;
+export const createOrganizationResourceBodyGatheringDescriptionMax = 1500;
+
+export const createOrganizationResourceBodyGatheringCityMax = 100;
+
+export const createOrganizationResourceBodyGatheringCapacityMax = 200;
+
+export const createOrganizationResourceBodyGatheringDietaryMax = 6;
+
+export const createOrganizationResourceBodyGatheringAccessibilityMax = 6;
+
+export const createOrganizationResourceBodyGatheringAccessibilityInfoMax = 500;
+
+export const createOrganizationResourceBodyGatheringEligibilityMax = 500;
+
+
+
+export const CreateOrganizationResourceBody = zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "sourceId": zod.int().min(1).optional(),
+  "offer": zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string().min(createOrganizationResourceBodyOfferTitleMin).max(createOrganizationResourceBodyOfferTitleMax),
+  "description": zod.string().min(createOrganizationResourceBodyOfferDescriptionMin).max(createOrganizationResourceBodyOfferDescriptionMax),
+  "city": zod.string().min(1).max(createOrganizationResourceBodyOfferCityMax),
+  "quantity": zod.int().min(1).max(createOrganizationResourceBodyOfferQuantityMax),
+  "availability": zod.string().min(createOrganizationResourceBodyOfferAvailabilityMin).max(createOrganizationResourceBodyOfferAvailabilityMax),
+  "availableFrom": zod.string().regex(createOrganizationResourceBodyOfferAvailableFromRegExp),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "communityConsent": zod.literal(true)
+}).optional(),
+  "pledge": zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "title": zod.string().min(createOrganizationResourceBodyPledgeTitleMin).max(createOrganizationResourceBodyPledgeTitleMax),
+  "description": zod.string().min(createOrganizationResourceBodyPledgeDescriptionMin).max(createOrganizationResourceBodyPledgeDescriptionMax),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string().min(1).max(createOrganizationResourceBodyPledgeCityMax),
+  "quantity": zod.int().min(1).max(createOrganizationResourceBodyPledgeQuantityMax),
+  "unit": zod.string().min(1).max(createOrganizationResourceBodyPledgeUnitMax),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string().regex(createOrganizationResourceBodyPledgeStartsOnRegExp),
+  "endsOn": zod.string().regex(createOrganizationResourceBodyPledgeEndsOnRegExp).nullable(),
+  "availability": zod.string().min(createOrganizationResourceBodyPledgeAvailabilityMin).max(createOrganizationResourceBodyPledgeAvailabilityMax),
+  "eligibility": zod.string().max(createOrganizationResourceBodyPledgeEligibilityMax),
+  "anonymousContribution": zod.boolean().default(createOrganizationResourceBodyPledgeAnonymousContributionDefault),
+  "communityConsent": zod.literal(true)
+}).optional(),
+  "gathering": zod.object({
+  "title": zod.string().min(createOrganizationResourceBodyGatheringTitleMin).max(createOrganizationResourceBodyGatheringTitleMax),
+  "description": zod.string().min(createOrganizationResourceBodyGatheringDescriptionMin).max(createOrganizationResourceBodyGatheringDescriptionMax),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string().min(1).max(createOrganizationResourceBodyGatheringCityMax),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "capacity": zod.int().min(1).max(createOrganizationResourceBodyGatheringCapacityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])).min(1).max(createOrganizationResourceBodyGatheringDietaryMax),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])).min(1).max(createOrganizationResourceBodyGatheringAccessibilityMax),
+  "accessibilityInfo": zod.string().max(createOrganizationResourceBodyGatheringAccessibilityInfoMax),
+  "eligibility": zod.string().max(createOrganizationResourceBodyGatheringEligibilityMax),
+  "deadlineLocal": zod.string(),
+  "publish": zod.boolean(),
+  "cancelExisting": zod.boolean().optional(),
+  "consent": zod.literal(true)
+}).optional(),
+  "consent": zod.literal(true)
+})
+
+export const CreateOrganizationResourceResponse = zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})
+
+
+
+
+
+
+export const GetOrganizationResourceParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "resourceId": zod.coerce.number().int().min(1)
+})
+
+export const GetOrganizationResourceResponse = zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})
+
+
+
+
+
+
+export const UpdateOrganizationResourceParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "resourceId": zod.coerce.number().int().min(1)
+})
+
+
+export const updateOrganizationResourceBodyOfferTitleMin = 3;
+export const updateOrganizationResourceBodyOfferTitleMax = 100;
+
+export const updateOrganizationResourceBodyOfferDescriptionMin = 10;
+export const updateOrganizationResourceBodyOfferDescriptionMax = 1200;
+
+export const updateOrganizationResourceBodyOfferCityMax = 100;
+
+export const updateOrganizationResourceBodyOfferQuantityMax = 10000;
+
+export const updateOrganizationResourceBodyOfferAvailabilityMin = 3;
+export const updateOrganizationResourceBodyOfferAvailabilityMax = 300;
+
+export const updateOrganizationResourceBodyOfferAvailableFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateOrganizationResourceBodyPledgeTitleMin = 3;
+export const updateOrganizationResourceBodyPledgeTitleMax = 100;
+
+export const updateOrganizationResourceBodyPledgeDescriptionMin = 10;
+export const updateOrganizationResourceBodyPledgeDescriptionMax = 1200;
+
+export const updateOrganizationResourceBodyPledgeCityMax = 100;
+
+export const updateOrganizationResourceBodyPledgeQuantityMax = 10000;
+
+export const updateOrganizationResourceBodyPledgeUnitMax = 40;
+
+export const updateOrganizationResourceBodyPledgeStartsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateOrganizationResourceBodyPledgeEndsOnRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateOrganizationResourceBodyPledgeAvailabilityMin = 3;
+export const updateOrganizationResourceBodyPledgeAvailabilityMax = 300;
+
+export const updateOrganizationResourceBodyPledgeEligibilityMax = 300;
+
+export const updateOrganizationResourceBodyPledgeAnonymousContributionDefault = true;
+export const updateOrganizationResourceBodyGatheringTitleMin = 3;
+export const updateOrganizationResourceBodyGatheringTitleMax = 120;
+
+export const updateOrganizationResourceBodyGatheringDescriptionMin = 20;
+export const updateOrganizationResourceBodyGatheringDescriptionMax = 1500;
+
+export const updateOrganizationResourceBodyGatheringCityMax = 100;
+
+export const updateOrganizationResourceBodyGatheringCapacityMax = 200;
+
+export const updateOrganizationResourceBodyGatheringDietaryMax = 6;
+
+export const updateOrganizationResourceBodyGatheringAccessibilityMax = 6;
+
+export const updateOrganizationResourceBodyGatheringAccessibilityInfoMax = 500;
+
+export const updateOrganizationResourceBodyGatheringEligibilityMax = 500;
+
+
+
+export const UpdateOrganizationResourceBody = zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "sourceId": zod.int().min(1).optional(),
+  "offer": zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string().min(updateOrganizationResourceBodyOfferTitleMin).max(updateOrganizationResourceBodyOfferTitleMax),
+  "description": zod.string().min(updateOrganizationResourceBodyOfferDescriptionMin).max(updateOrganizationResourceBodyOfferDescriptionMax),
+  "city": zod.string().min(1).max(updateOrganizationResourceBodyOfferCityMax),
+  "quantity": zod.int().min(1).max(updateOrganizationResourceBodyOfferQuantityMax),
+  "availability": zod.string().min(updateOrganizationResourceBodyOfferAvailabilityMin).max(updateOrganizationResourceBodyOfferAvailabilityMax),
+  "availableFrom": zod.string().regex(updateOrganizationResourceBodyOfferAvailableFromRegExp),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "communityConsent": zod.literal(true)
+}).optional(),
+  "pledge": zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "title": zod.string().min(updateOrganizationResourceBodyPledgeTitleMin).max(updateOrganizationResourceBodyPledgeTitleMax),
+  "description": zod.string().min(updateOrganizationResourceBodyPledgeDescriptionMin).max(updateOrganizationResourceBodyPledgeDescriptionMax),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string().min(1).max(updateOrganizationResourceBodyPledgeCityMax),
+  "quantity": zod.int().min(1).max(updateOrganizationResourceBodyPledgeQuantityMax),
+  "unit": zod.string().min(1).max(updateOrganizationResourceBodyPledgeUnitMax),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string().regex(updateOrganizationResourceBodyPledgeStartsOnRegExp),
+  "endsOn": zod.string().regex(updateOrganizationResourceBodyPledgeEndsOnRegExp).nullable(),
+  "availability": zod.string().min(updateOrganizationResourceBodyPledgeAvailabilityMin).max(updateOrganizationResourceBodyPledgeAvailabilityMax),
+  "eligibility": zod.string().max(updateOrganizationResourceBodyPledgeEligibilityMax),
+  "anonymousContribution": zod.boolean().default(updateOrganizationResourceBodyPledgeAnonymousContributionDefault),
+  "communityConsent": zod.literal(true)
+}).optional(),
+  "gathering": zod.object({
+  "title": zod.string().min(updateOrganizationResourceBodyGatheringTitleMin).max(updateOrganizationResourceBodyGatheringTitleMax),
+  "description": zod.string().min(updateOrganizationResourceBodyGatheringDescriptionMin).max(updateOrganizationResourceBodyGatheringDescriptionMax),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string().min(1).max(updateOrganizationResourceBodyGatheringCityMax),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "capacity": zod.int().min(1).max(updateOrganizationResourceBodyGatheringCapacityMax),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])).min(1).max(updateOrganizationResourceBodyGatheringDietaryMax),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])).min(1).max(updateOrganizationResourceBodyGatheringAccessibilityMax),
+  "accessibilityInfo": zod.string().max(updateOrganizationResourceBodyGatheringAccessibilityInfoMax),
+  "eligibility": zod.string().max(updateOrganizationResourceBodyGatheringEligibilityMax),
+  "deadlineLocal": zod.string(),
+  "publish": zod.boolean(),
+  "cancelExisting": zod.boolean().optional(),
+  "consent": zod.literal(true)
+}).optional(),
+  "consent": zod.literal(true)
+})
+
+export const UpdateOrganizationResourceResponse = zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})
+
+
+
+
+
+
+export const ActOrganizationResourceParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "resourceId": zod.coerce.number().int().min(1)
+})
+
+export const ActOrganizationResourceBody = zod.object({
+  "action": zod.enum(['pause', 'resume', 'cancel']),
+  "consent": zod.literal(true)
+})
+
+export const ActOrganizationResourceResponse = zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})
+
+
+
+
+
+export const CreateOrganizationTaskParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+export const createOrganizationTaskBodyTitleMin = 3;
+export const createOrganizationTaskBodyTitleMax = 120;
+
+export const createOrganizationTaskBodyDescriptionMin = 10;
+export const createOrganizationTaskBodyDescriptionMax = 500;
+
+
+
+
+export const CreateOrganizationTaskBody = zod.object({
+  "title": zod.string().min(createOrganizationTaskBodyTitleMin).max(createOrganizationTaskBodyTitleMax),
+  "description": zod.string().min(createOrganizationTaskBodyDescriptionMin).max(createOrganizationTaskBodyDescriptionMax),
+  "dueOn": zod.string(),
+  "membershipId": zod.int().min(1).optional(),
+  "consent": zod.literal(true)
+})
+
+export const CreateOrganizationTaskResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+
+
+
+
+export const ActOrganizationTaskParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "taskId": zod.coerce.number().int().min(1)
+})
+
+export const ActOrganizationTaskBody = zod.object({
+  "action": zod.enum(['accept', 'decline', 'claim', 'complete', 'cancel']),
+  "consent": zod.literal(true)
+})
+
+export const ActOrganizationTaskResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+
+
+
+export const InviteOrganizationCollaborationParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1)
+})
+
+
+export const inviteOrganizationCollaborationBodyProposalMin = 20;
+export const inviteOrganizationCollaborationBodyProposalMax = 1000;
+
+
+
+export const InviteOrganizationCollaborationBody = zod.object({
+  "targetOrganizationId": zod.int().min(1),
+  "proposal": zod.string().min(inviteOrganizationCollaborationBodyProposalMin).max(inviteOrganizationCollaborationBodyProposalMax),
+  "consent": zod.literal(true)
+})
+
+export const InviteOrganizationCollaborationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+
+
+
+
+
+export const ActOrganizationCollaborationParams = zod.object({
+  "organizationId": zod.coerce.number().int().min(1),
+  "collaborationId": zod.coerce.number().int().min(1)
+})
+
+export const actOrganizationCollaborationBodyPlanMax = 1000;
+
+
+
+export const ActOrganizationCollaborationBody = zod.object({
+  "action": zod.enum(['accept', 'decline', 'end', 'update']),
+  "plan": zod.string().max(actOrganizationCollaborationBodyPlanMax).optional(),
+  "consent": zod.literal(true)
+})
+
+export const ActOrganizationCollaborationResponse = zod.object({
+  "organization": zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "type": zod.enum(['Mosque', 'Charity', 'Nonprofit', 'Community organization', 'Business']),
+  "city": zod.string(),
+  "status": zod.enum(['Pending', 'Approved', 'Rejected', 'Suspended']),
+  "version": zod.int(),
+  "role": zod.union([zod.literal('Owner'),zod.literal('Coordinator'),zod.literal('Volunteer'),zod.literal(null)]).nullable(),
+  "canManage": zod.boolean(),
+  "website": zod.string().nullable(),
+  "contactEmail": zod.string().nullable(),
+  "contactPhone": zod.string().nullable(),
+  "representativeRole": zod.string().nullable(),
+  "updatedAt": zod.string()
+}),
+  "members": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "role": zod.enum(['Owner', 'Coordinator', 'Volunteer']),
+  "isMe": zod.boolean()
+})),
+  "resources": zod.array(zod.object({
+  "id": zod.int(),
+  "sourceId": zod.int(),
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "title": zod.string(),
+  "city": zod.string(),
+  "status": zod.string(),
+  "paused": zod.boolean(),
+  "unit": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int(),
+  "basis": zod.string(),
+  "isResponsible": zod.boolean(),
+  "offer": zod.union([zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+}),zod.null()]),
+  "pledge": zod.union([zod.object({
+  "professionalContribution": zod.boolean().optional(),
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "contributorType": zod.enum(['Individual', 'Business', 'Professional']),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "unit": zod.string(),
+  "frequency": zod.enum(['One-time', 'Weekly', 'Monthly']),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "availability": zod.string(),
+  "eligibility": zod.string(),
+  "anonymousContribution": zod.boolean(),
+  "status": zod.enum(['Active', 'Paused', 'Completed', 'Discontinued']),
+  "nextPeriodStart": zod.string().nullable(),
+  "availableQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "periods": zod.array(zod.object({
+  "id": zod.int(),
+  "startsOn": zod.string(),
+  "endsOn": zod.string().nullable(),
+  "listing": zod.object({
+  "professional": zod.union([zod.object({
+  "category": zod.enum(['Physician or healthcare provider', 'Dentist', 'Pharmacist', 'Physiotherapist', 'Lawyer', 'Accountant', 'Teacher or tutor', 'Career mentor', 'Technology professional', 'Business owner or consultant', 'Other professional']),
+  "regulated": zod.boolean(),
+  "status": zod.enum(['Not submitted', 'Pending review', 'Verified', 'Rejected', 'Suspended', 'Expired']),
+  "expiresOn": zod.string().nullable(),
+  "externalOnly": zod.boolean()
+}),zod.null()]).optional(),
+  "id": zod.int(),
+  "kind": zod.enum(['Offer', 'Request']),
+  "category": zod.enum(['Food and groceries', 'Clothing and household essentials', 'Transportation', 'Time and companionship', 'Education and mentorship', 'Professional services', 'Other practical support']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "city": zod.string(),
+  "quantity": zod.int(),
+  "remainingQuantity": zod.int(),
+  "reservedQuantity": zod.int(),
+  "fulfilledQuantity": zod.int(),
+  "availability": zod.string(),
+  "availableFrom": zod.string(),
+  "availableUntil": zod.string().nullable(),
+  "expiresOn": zod.string().nullable(),
+  "status": zod.enum(['Open', 'Pending', 'Matched', 'Fulfilled', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "matchReason": zod.string(),
+  "pledgeId": zod.int().nullable(),
+  "unit": zod.string().nullable(),
+  "eligibility": zod.string(),
+  "contributorType": zod.string().nullable(),
+  "acceptingInterest": zod.boolean()
+})
+})),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "gathering": zod.union([zod.object({
+  "id": zod.int(),
+  "listingId": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "type": zod.enum(['Ramadan iftar', 'Community dinner', 'Shared breakfast', 'Shared lunch', 'Eid gathering', 'Newcomer welcome meal', 'Student gathering', 'Community companionship']),
+  "city": zod.string(),
+  "day": zod.string(),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "deadline": zod.string(),
+  "deadlineLocal": zod.string(),
+  "timeZone": zod.string(),
+  "capacity": zod.int(),
+  "reservedSeats": zod.int(),
+  "attendedSeats": zod.int(),
+  "availableSeats": zod.int(),
+  "venueType": zod.enum(['Public community venue', 'Restaurant', 'Mosque', 'Organizational venue', 'Public park']),
+  "dietary": zod.array(zod.enum(['Halal', 'Vegetarian', 'Vegan', 'Gluten-free options', 'Nut-aware options', 'Not specified'])),
+  "accessibility": zod.array(zod.enum(['Step-free entry', 'Accessible washroom', 'Seating available', 'Quiet space', 'Contact host about access', 'Not specified'])),
+  "accessibilityInfo": zod.string(),
+  "eligibility": zod.string(),
+  "hostType": zod.enum(['Individual', 'Restaurant', 'Mosque', 'Community organization']),
+  "hostApproval": zod.enum(['Not submitted', 'Pending review', 'Approved', 'Rejected', 'Suspended', 'Expired']),
+  "organizationVerified": zod.boolean(),
+  "hostLabel": zod.string(),
+  "isMine": zod.boolean(),
+  "status": zod.enum(['Draft', 'Published', 'Cancelled', 'Ended']),
+  "bookable": zod.boolean()
+}),zod.null()])
+})),
+  "statistics": zod.array(zod.object({
+  "kind": zod.enum(['Offer', 'Pledge', 'Gathering']),
+  "unit": zod.string(),
+  "basis": zod.string(),
+  "available": zod.int(),
+  "reserved": zod.int(),
+  "fulfilled": zod.int()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.int(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "dueOn": zod.string(),
+  "status": zod.enum(['Open', 'Offered', 'Accepted', 'Completed', 'Cancelled']),
+  "isMine": zod.boolean(),
+  "assigneeName": zod.string().nullable()
+})),
+  "collaborations": zod.array(zod.object({
+  "id": zod.int(),
+  "partnerId": zod.int(),
+  "partnerName": zod.string().nullable(),
+  "status": zod.enum(['Pending', 'Active', 'Declined', 'Ended', 'Expired']),
+  "incoming": zod.boolean(),
+  "proposal": zod.string(),
+  "ourPlan": zod.string(),
+  "theirPlan": zod.string(),
+  "expiresAt": zod.string()
+}))
+})
+
+

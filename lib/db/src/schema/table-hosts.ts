@@ -3,10 +3,13 @@ import { pgTable, serial, integer, text, boolean, date, timestamp, check } from 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { membersTable } from "./members";
+import { organizationsTable } from "./organizations";
 
 export const tableHostsTable = pgTable("table_hosts", {
   id: serial("id").primaryKey(),
   memberId: integer("member_id").notNull().unique().references(() => membersTable.id, { onDelete: "cascade" }),
+  organizationId: integer("organization_id").references(() => organizationsTable.id),
+  organizationActive: boolean("organization_active").notNull().default(true),
   hostType: text("host_type").notNull(),
   organizationName: text("organization_name").notNull().default(""),
   publicOrganizationConsent: boolean("public_organization_consent").notNull().default(false),

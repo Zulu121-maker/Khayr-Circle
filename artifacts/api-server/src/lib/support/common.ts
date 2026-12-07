@@ -22,7 +22,7 @@ export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America
 export const cityKey = (city: string) => city.trim().toLocaleLowerCase("en-CA").replace(/\s+/g, " ");
 export const remaining = (row: SupportListingRow) => row.quantity - row.reservedQuantity - row.fulfilledQuantity;
 export function isAvailable(row: SupportListingRow) {
-  return !row.communityTable && !["Cancelled", "Fulfilled"].includes(row.status) && remaining(row) > 0
+  return row.organizationActive && !row.communityTable && !["Cancelled", "Fulfilled"].includes(row.status) && remaining(row) > 0
     && (!row.professionalProfileId || (row.professionalArrangements
       && !["Rejected", "Suspended", "Expired"].includes(row.professionalStatus || "")
       && (!row.professionalRegulated || (row.professionalStatus === "Verified" && Boolean(row.professionalExpiresOn && row.professionalExpiresOn >= today())))

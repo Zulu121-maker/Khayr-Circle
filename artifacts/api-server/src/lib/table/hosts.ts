@@ -5,6 +5,7 @@ import { ensure, supportWrite, today, validDay, noMoney, publicText } from "../s
 import { noClientRecords } from "../professionals/eligibility";
 import { isReviewer } from "../professionals/profiles";
 import { hostByMember, hostEligible, hostStatus, revokeHostEvents } from "./common";
+import { linkedHostOrganization } from "../organizations/guards";
 
 function view(h: TableHostRow) {
   const { memberId: _member, consentedAt: _consent, ...data } = h;
@@ -23,6 +24,7 @@ export async function saveHost(actor: Member, input: TableHostInput) {
     const { consent: _consent, acknowledgeCancellation: _ack, ...raw } = input;
     const data = { ...raw, organizationName: raw.organizationName.trim(), city: raw.city.trim(), venueName: raw.venueName.trim(),
       venueAddress: raw.venueAddress.trim(), arrivalInstructions: raw.arrivalInstructions.trim(), safeguards: raw.safeguards.trim() };
+    if (old?.organizationId) await linkedHostOrganization(tx, actor, old.organizationId, data.organizationName, data.city);
     ensure(data.city && data.venueName.length >= 3 && data.venueAddress.length >= 10 && data.safeguards.length >= 20, 400, "Complete venue and safeguarding information.");
     ensure(["Public community venue", "Restaurant", "Mosque", "Organizational venue", "Public park"].includes(data.venueType), 400, "Private homes are disabled in the pilot.");
     ensure(data.hostType === "Individual" || data.organizationName.length >= 3, 400, "Provide the organization's private review name.");
@@ -31,6 +33,7 @@ export async function saveHost(actor: Member, input: TableHostInput) {
     if (data.publicOrganizationConsent) publicText(data.organizationName, "");
     if (old) await revokeHostEvents(tx, old);
     const values = { ...data, status: "Not submitted", organizationVerified: false, expiresOn: null,
+      ...(old?.organizationId ? { organizationActive: true } : {}),
       consentedAt: new Date(), updatedAt: new Date(), version: old ? old.version + 1 : 1 };
     const [h] = old ? await tx.update(hosts).set(values).where(eq(hosts.id, old.id)).returning()
       : await tx.insert(hosts).values({ ...values, memberId: actor.id }).returning();

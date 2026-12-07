@@ -4,14 +4,16 @@ import type { ExploreSupportParams, SupportInput, SupportReport } from "@workspa
 import { activeMatch, accountEvent, changeCapacity, cityKey, cleanListing, ensure, isAvailable, linkedListingIds, listingById, listingView, overlaps, supportWrite } from "./common";
 import { refreshPledgePeriods } from "../pledges/periods";
 import { contributionAuthorization, snapshot } from "../professionals/eligibility";
+import { personalOrganizationGuard, type ResourceHook } from "../organizations/guards";
 
-export async function createListing(actor: Member, input: SupportInput) {
+export async function createListing(actor: Member, input: SupportInput, hook?: ResourceHook) {
   return supportWrite(async (tx) => {
     ensure(!input.professionalContribution || input.kind === "Offer", 400, "Professional profiles authorize offers, not client records or public regulated-service requests.");
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}`, input.city);
     ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services, not everyday support categories.");
     const data = cleanListing(input, actor.fullName, Boolean(p?.regulated));
     const [row] = await tx.insert(supportListingsTable).values({ ...data, ...(p ? snapshot(p) : {}), ownerId: actor.id }).returning();
+    if (hook) await hook(tx, row.id);
     await accountEvent(tx, [actor.id], data.kind === "Offer" ? "Created a support offer" : "Created a private support request");
     return listingView(row, actor.id);
   });
@@ -29,8 +31,11 @@ export async function getListing(actor: Member, id: number) {
   }
   return listingView(row, actor.id);
 }
-export async function updateListing(actor: Member, id: number, input: SupportInput) {
+export async function updateListing(actor: Member, id: number, input: SupportInput, hook?: ResourceHook) {
   return supportWrite(async (tx) => {
+    if (hook) await hook(tx, id);
+    const organization = await personalOrganizationGuard(tx, actor, "Offer", id);
+    ensure(!organization || (!input.professionalContribution && input.kind === "Offer"), 403, "Organization contributions remain non-regulated practical offers.");
     const row = await listingById(tx, id);
     ensure(row.ownerId === actor.id, 404, "Listing not found.");
     ensure(!row.communityTable, 409, "Manage gatherings in Community Table.");
@@ -48,8 +53,10 @@ export async function updateListing(actor: Member, id: number, input: SupportInp
     return listingView(saved, actor.id);
   });
 }
-export async function withdrawListing(actor: Member, id: number) {
+export async function withdrawListing(actor: Member, id: number, hook?: ResourceHook) {
   return supportWrite(async (tx) => {
+    if (hook) await hook(tx, id);
+    await personalOrganizationGuard(tx, actor, "Offer", id, true);
     const listing = await listingById(tx, id);
     ensure(listing.ownerId === actor.id, 404, "Listing not found.");
     ensure(!listing.communityTable, 409, "Cancel gatherings in Community Table so participants are notified.");

@@ -5,6 +5,7 @@ import { accountEvent, cleanListing, ensure, isAvailable, listingView, publicTex
 import { currentStart, nextStart, periodEnd } from "./schedule";
 import { generatePeriod, refreshPledgePeriods } from "./periods";
 import { contributionAuthorization, snapshot } from "../professionals/eligibility";
+import { personalOrganizationGuard, type ResourceHook } from "../organizations/guards";
 
 async function ownPledge(store: Store, id: number, actor: Member) {
   const [pledge] = await store.select().from(pledgesTable).where(and(eq(pledgesTable.id, id), eq(pledgesTable.ownerId, actor.id)));
@@ -50,7 +51,7 @@ export async function pledgeView(store: Store, pledge: PledgeRow, actor: Member)
     })),
   };
 }
-export async function createPledge(actor: Member, input: PledgeInput) {
+export async function createPledge(actor: Member, input: PledgeInput, hook?: ResourceHook) {
   return supportWrite(async (tx) => {
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
     ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");
@@ -62,6 +63,7 @@ export async function createPledge(actor: Member, input: PledgeInput) {
       })(),
     }).returning();
     await generatePeriod(tx, pledge, pledge.startsOn);
+    if (hook) await hook(tx, pledge.id);
     await accountEvent(tx, [actor.id], "Created a Khayr Pledge with separate period capacity");
     return pledgeView(tx, pledge, actor);
   });
@@ -76,10 +78,13 @@ export async function getMyPledges(actor: Member) {
   const pledges = await db.select().from(pledgesTable).where(eq(pledgesTable.ownerId, actor.id)).orderBy(desc(pledgesTable.createdAt));
   return Promise.all(pledges.map((p) => pledgeView(db, p, actor)));
 }
-export async function updatePledge(actor: Member, id: number, input: PledgeInput) {
+export async function updatePledge(actor: Member, id: number, input: PledgeInput, hook?: ResourceHook) {
   await ownPledge(db, id, actor);
   await refreshPledgePeriods(today(), id);
   return supportWrite(async (tx) => {
+    if (hook) await hook(tx, id);
+    const organization = await personalOrganizationGuard(tx, actor, "Pledge", id);
+    ensure(!organization || !input.professionalContribution, 403, "Organization pledges do not confer professional credentials.");
     const pledge = await ownPledge(tx, id, actor);
     ensure(!pledge.professionalProfileId || input.professionalContribution === true, 400, "Professional pledges cannot discard verification safeguards.");
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
@@ -118,11 +123,14 @@ export async function updatePledge(actor: Member, id: number, input: PledgeInput
     return pledgeView(tx, saved, actor);
   });
 }
-export async function actOnPledge(actor: Member, id: number, input: PledgeAction, at = today()) {
+export async function actOnPledge(actor: Member, id: number, input: PledgeAction, at = today(), hook?: ResourceHook) {
   ensure(input.consent === true, 400, "Confirm this change to future commitments.");
   await ownPledge(db, id, actor);
   await refreshPledgePeriods(at, id);
   return supportWrite(async (tx) => {
+    if (hook) await hook(tx, id);
+    const organization = await personalOrganizationGuard(tx, actor, "Pledge", id, input.action !== "resume");
+    ensure(input.action !== "resume" || !organization?.paused, 409, "Resume organization-managed capacity explicitly from the organization portal.");
     const pledge = await ownPledge(tx, id, actor);
     ensure(["Active", "Paused"].includes(pledge.status), 409, "This pledge is already closed.");
     if (input.action === "pause") ensure(pledge.status === "Active", 409, "This pledge is already paused.");
