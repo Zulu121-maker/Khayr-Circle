@@ -3,6 +3,7 @@ import type { RequestHandler, Response } from "express";
 import { eq } from "drizzle-orm";
 import { db, membersTable, memberActivityTable, type Member } from "@workspace/db";
 import { getClerkProxyHost } from "./clerkProxyMiddleware";
+import { isPreviewAllowedEmail, PREVIEW_BLOCK_MESSAGE, resolvePreviewConfig } from "./competitionPreview";
 
 export function currentMember(res: Response): Member {
   return res.locals.member as Member;
@@ -24,6 +25,11 @@ export const memberAuth: RequestHandler = async (req, res, next) => {
     const primaryEmail = identity.emailAddresses.find((email) => email.id === identity.primaryEmailAddressId);
     if (!primaryEmail || primaryEmail.verification?.status !== "verified") {
       res.status(403).json({ error: "Verify your account email before continuing.", code: "EMAIL_VERIFICATION_REQUIRED" });
+      return;
+    }
+    const previewCfg = resolvePreviewConfig();
+    if (previewCfg.enabled && !isPreviewAllowedEmail(primaryEmail.emailAddress, previewCfg)) {
+      res.status(403).json({ error: PREVIEW_BLOCK_MESSAGE, code: "COMPETITION_PREVIEW_ACTIVE" });
       return;
     }
     member = await db.transaction(async (tx) => {

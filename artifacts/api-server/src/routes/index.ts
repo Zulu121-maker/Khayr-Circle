@@ -8,10 +8,14 @@ import professionalsRouter from "./professionals";
 import tableRouter from "./table";
 import organizationsRouter from "./organizations";
 import adminRouter from "./admin";
+import { createCompetitionPreviewGuard } from "../middlewares/competitionPreview";
+import { scopedApiRateLimit } from "../middlewares/rateLimit";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(scopedApiRateLimit);
+router.use(createCompetitionPreviewGuard());
 router.use(memberRouter);
 router.use(supportRouter);
 router.use(pledgesRouter);

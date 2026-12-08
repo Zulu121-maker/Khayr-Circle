@@ -52,6 +52,7 @@ import ImpactPage from '@/pages/impact';
 import AdminCentrePage from '@/pages/admin/centre';
 import AdminDemoPage from '@/pages/admin/demo';
 import JudgeDemoPage from '@/pages/judge-demo';
+import { AboutContactPage, PrivacyPolicyPage, TermsOfUsePage } from '@/pages/legal-pages';
 import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
@@ -269,6 +270,16 @@ function Home() {
       </header>
 
       <main>
+        <div style={{ background: '#07241d', borderBottom: '1px solid rgba(212,183,125,0.22)', color: '#f8f5ed', padding: '10px 16px', fontSize: 13 }} data-testid="banner-competition-preview">
+          <div className="wrap" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <span>
+              <strong style={{ color: '#d4b77d' }}>Buildathon Competition Preview</strong> — Explore all six stories without signing in. Real Barrie pilot onboarding opens at a later date.
+            </span>
+            <a href={`${basePath}/demo`} onClick={(e) => { e.preventDefault(); goDemo(); }} style={{ color: '#d4b77d', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              Open Judge Guided Tour →
+            </a>
+          </div>
+        </div>
         <section className="hero-section" aria-labelledby="hero-title">
           <Watermark />
           <div className="wrap hero-copy">
@@ -444,7 +455,13 @@ function Home() {
           <div className="footer-brand"><Mark light /><p>Practical care, carried<br />by community.</p><span>GREATER TORONTO AREA · BARRIE</span></div>
           <div className="footer-column"><h2>Explore</h2><a href="#about">About</a><a href="#how-it-works">How It Works</a><a href="#community">Our Community</a></div>
           <div className="footer-column"><h2>Be part of it</h2><button onClick={goSignIn}>Sign In</button><button onClick={goSignUp}>Join the Circle</button></div>
-          <div className="footer-column footer-coming" id="coming-soon"><h2>Coming soon</h2><button onClick={showSoon}>Privacy · Coming soon</button><button onClick={showSoon}>Terms · Coming soon</button><button onClick={showSoon}>Contact · Coming soon</button><small>These destinations are not available yet.</small></div>
+          <div className="footer-column">
+            <h2>Trust &amp; info</h2>
+            <button onClick={() => navigate('/privacy')} data-testid="link-footer-privacy">Privacy Policy</button>
+            <button onClick={() => navigate('/terms')} data-testid="link-footer-terms">Terms of Use</button>
+            <button onClick={() => navigate('/about')} data-testid="link-footer-about">About &amp; Contact</button>
+            <small>Preliminary competition-preview notices.</small>
+          </div>
         </div>
         <div className="wrap footer-bottom"><span>© KHAYRCIRCLE · GOODNESS GROWS TOGETHER</span><span>MADE FOR THE GOOD WE DO TOGETHER</span></div>
       </footer>
@@ -472,6 +489,10 @@ function Router() {
       <Switch>
         <Route path="/" component={HomeRedirect} />
         <Route path="/demo" component={JudgeDemoPage} />
+        <Route path="/privacy" component={PrivacyPolicyPage} />
+        <Route path="/terms" component={TermsOfUsePage} />
+        <Route path="/about" component={AboutContactPage} />
+        <Route path="/contact" component={AboutContactPage} />
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
         <Route path="/onboarding" component={OnboardingPage} />
