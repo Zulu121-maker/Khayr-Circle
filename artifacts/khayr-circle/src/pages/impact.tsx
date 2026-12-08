@@ -120,7 +120,7 @@ function ImpactContent() {
             <p className="kc-label">Volunteer hours &amp; small-count privacy safeguards</p>
             <p style={{ margin: '6px 0 6px' }}>{data.volunteerHoursNote}</p>
             <p className="kc-help" style={{ margin: 0 }}>
-              <ShieldCheck size={13} style={{ verticalAlign: 'middle' }} /> Other communities with fewer than 3 recorded actions are suppressed to prevent re-identification. {data.pilotCity} is always shown as our pilot community at city-wide aggregate level only—never with personal names, addresses or timestamps.
+              <ShieldCheck size={13} style={{ verticalAlign: 'middle' }} /> {data.privacyNote}
             </p>
           </section>
 

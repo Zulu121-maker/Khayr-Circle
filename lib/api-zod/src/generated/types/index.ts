@@ -57,6 +57,7 @@ export * from './getCommunityImpactParams';
 export * from './getTableGatheringsParams';
 export * from './healthStatus';
 export * from './impactCityBreakdown';
+export * from './impactCount';
 export * from './impactMetric';
 export * from './member';
 export * from './memberAccountStatus';

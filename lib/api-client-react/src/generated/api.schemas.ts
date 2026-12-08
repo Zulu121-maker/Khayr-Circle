@@ -1705,10 +1705,12 @@ export interface MemberDeletionRequestInput {
   acknowledgeAuditRetention: true;
 }
 
+export type ImpactCount = number | string;
+
 export interface ImpactMetric {
   key: string;
   label: string;
-  value: number;
+  value: ImpactCount;
   unit: string;
   basis: string;
   description: string;
@@ -1717,14 +1719,14 @@ export interface ImpactMetric {
 export interface ImpactCityBreakdown {
   city: string;
   isPilot: boolean;
-  mealsProvided: number;
-  groceriesAndEssentials: number;
-  completedPracticalSupport: number;
-  professionalContributions: number;
-  completedCareCircleTasks: number;
-  communityTableAttendance: number;
-  activePledges: number;
-  approvedOrganizations: number;
+  mealsProvided: ImpactCount;
+  groceriesAndEssentials: ImpactCount;
+  completedPracticalSupport: ImpactCount;
+  professionalContributions: ImpactCount;
+  completedCareCircleTasks: ImpactCount;
+  communityTableAttendance: ImpactCount;
+  activePledges: ImpactCount;
+  approvedOrganizations: ImpactCount;
 }
 
 export interface CommunityImpact {

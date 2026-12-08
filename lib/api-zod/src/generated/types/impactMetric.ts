@@ -5,11 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ImpactCount } from './impactCount';
 
 export interface ImpactMetric {
   key: string;
   label: string;
-  value: number;
+  value: ImpactCount;
   unit: string;
   basis: string;
   description: string;

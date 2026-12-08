@@ -51,15 +51,55 @@ const emptyCity = (city: string): CityCounts => ({
   approvedOrganizations: 0,
 });
 
+type ImpactCount = number | string;
+
+const suppressCount = (n: number): ImpactCount => {
+  if (n <= 0) return 0;
+  if (n < PRIVACY_THRESHOLD) return "fewer than 3";
+  return n;
+};
+
+type MetricField = keyof Omit<CityCounts, "city" | "isPilot">;
+
+const METRIC_FIELDS: MetricField[] = [
+  "mealsProvided",
+  "groceriesAndEssentials",
+  "completedPracticalSupport",
+  "professionalContributions",
+  "completedCareCircleTasks",
+  "communityTableAttendance",
+  "activePledges",
+  "approvedOrganizations",
+];
+
+// Complementary suppression prevents reconstructing a suppressed 1–2 count by
+// subtracting visible city rows from the platform-wide total.
+function suppressPlatformTotal(field: MetricField, platformTotal: number, visibleCities: CityCounts[]): ImpactCount {
+  if (platformTotal <= 0) return 0;
+  if (platformTotal < PRIVACY_THRESHOLD) return "fewer than 3";
+  const visibleSum = visibleCities.reduce((sum, c) => sum + c[field], 0);
+  const suppressedRemainder = platformTotal - visibleSum;
+  if (suppressedRemainder > 0 && suppressedRemainder < PRIVACY_THRESHOLD) {
+    return "3 or more";
+  }
+  return platformTotal;
+}
+
+const sanitizeCityRow = (c: CityCounts) => ({
+  city: c.city,
+  isPilot: c.isPilot,
+  mealsProvided: suppressCount(c.mealsProvided),
+  groceriesAndEssentials: suppressCount(c.groceriesAndEssentials),
+  completedPracticalSupport: suppressCount(c.completedPracticalSupport),
+  professionalContributions: suppressCount(c.professionalContributions),
+  completedCareCircleTasks: suppressCount(c.completedCareCircleTasks),
+  communityTableAttendance: suppressCount(c.communityTableAttendance),
+  activePledges: suppressCount(c.activePledges),
+  approvedOrganizations: suppressCount(c.approvedOrganizations),
+});
+
 const cityActivityTotal = (c: CityCounts) =>
-  c.mealsProvided +
-  c.groceriesAndEssentials +
-  c.completedPracticalSupport +
-  c.professionalContributions +
-  c.completedCareCircleTasks +
-  c.communityTableAttendance +
-  c.activePledges +
-  c.approvedOrganizations;
+  METRIC_FIELDS.reduce((sum, key) => sum + c[key], 0);
 
 export async function getCommunityImpact(actor: Member, filterCity?: string) {
   const [
@@ -178,11 +218,16 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
         emptyCity("All"),
       );
 
+  const displayTotal = (field: MetricField): ImpactCount =>
+    selectedBucket
+      ? suppressCount(selectedBucket[field])
+      : suppressPlatformTotal(field, totals[field], visibleCities);
+
   const metrics = [
     {
       key: "mealsProvided",
       label: "Meals provided",
-      value: totals.mealsProvided,
+      value: displayTotal("mealsProvided"),
       unit: "meal units",
       basis: "Two-party confirmed support fulfilment",
       description: "Confirmed meal-unit offers and pledges completed between neighbours.",
@@ -190,7 +235,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "groceriesAndEssentials",
       label: "Groceries & essentials",
-      value: totals.groceriesAndEssentials,
+      value: displayTotal("groceriesAndEssentials"),
       unit: "item units",
       basis: "Two-party confirmed support fulfilment",
       description: "Confirmed food, grocery, clothing and household item units fulfilled.",
@@ -198,7 +243,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "completedPracticalSupport",
       label: "Completed practical support",
-      value: totals.completedPracticalSupport,
+      value: displayTotal("completedPracticalSupport"),
       unit: "completed matches",
       basis: "Two-party confirmed matches",
       description: "Non-regulated practical support matches confirmed complete by both parties.",
@@ -206,7 +251,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "professionalContributions",
       label: "Professional contributions",
-      value: totals.professionalContributions,
+      value: displayTotal("professionalContributions"),
       unit: "external sessions",
       basis: "External professional fulfilment confirmed",
       description: "Complimentary external professional sessions confirmed complete.",
@@ -214,7 +259,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "completedCareCircleTasks",
       label: "Completed Care Circle tasks",
-      value: totals.completedCareCircleTasks,
+      value: displayTotal("completedCareCircleTasks"),
       unit: "care tasks",
       basis: "Beneficiary & contributor confirmed",
       description: "Consented private Care Circle tasks marked complete.",
@@ -222,7 +267,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "communityTableAttendance",
       label: "Community Table attendance",
-      value: totals.communityTableAttendance,
+      value: displayTotal("communityTableAttendance"),
       unit: "adult seats attended",
       basis: "Host-recorded attendance (separate from two-party fulfilment)",
       description: "Adult seats recorded as attended by approved Community Table hosts.",
@@ -230,7 +275,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "activePledges",
       label: "Active Khayr Pledges",
-      value: totals.activePledges,
+      value: displayTotal("activePledges"),
       unit: "active pledges",
       basis: "Current active commitments",
       description: "Ongoing or active recurring and one-time pledges currently open.",
@@ -238,7 +283,7 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     {
       key: "approvedOrganizations",
       label: "Approved organizations",
-      value: totals.approvedOrganizations,
+      value: displayTotal("approvedOrganizations"),
       unit: "partner organizations",
       basis: "Manually reviewed & approved",
       description: "Mosques, charities, nonprofits, community organizations and businesses approved through manual review.",
@@ -251,10 +296,10 @@ export async function getCommunityImpact(actor: Member, filterCity?: string) {
     metrics,
     volunteerHoursNote:
       "Volunteer hours are only reported when actual duration is explicitly recorded. No duration-tracked volunteer hours have been logged yet, so zero hours are claimed.",
-    cities: visibleCities,
+    cities: visibleCities.map(sanitizeCityRow),
     suppressedCitiesCount,
     privacyNote:
-      "All figures reflect real platform records with units and fulfilment methods kept separate. Communities with fewer than 3 combined records (other than the Barrie pilot) are omitted from city-level breakdowns to protect privacy. No individual donor rankings, leaderboards or public beneficiary identities exist.",
+      "All figures reflect real platform records with units and fulfilment methods kept separate. Counts of 1 or 2 are suppressed server-side as 'fewer than 3' (including for the Barrie pilot), and platform totals apply complementary suppression where needed to prevent re-identification. No individual donor rankings, leaderboards or public beneficiary identities exist.",
     isReviewer: reviewer,
   };
 }

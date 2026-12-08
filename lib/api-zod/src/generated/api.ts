@@ -211,13 +211,33 @@ export const GetCommunityImpactQueryParams = zod.object({
   "city": zod.coerce.string().max(getCommunityImpactQueryCityMax).optional()
 })
 
+export const getCommunityImpactResponseMetricsItemValueOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemMealsProvidedOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemGroceriesAndEssentialsOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemCompletedPracticalSupportOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemProfessionalContributionsOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemCompletedCareCircleTasksOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemCommunityTableAttendanceOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemActivePledgesOneMin = 0;
+
+export const getCommunityImpactResponseCitiesItemApprovedOrganizationsOneMin = 0;
+
+
+
 export const GetCommunityImpactResponse = zod.object({
   "pilotCity": zod.string(),
   "selectedCity": zod.string().nullable(),
   "metrics": zod.array(zod.object({
   "key": zod.string(),
   "label": zod.string(),
-  "value": zod.int(),
+  "value": zod.union([zod.int().min(getCommunityImpactResponseMetricsItemValueOneMin),zod.string()]),
   "unit": zod.string(),
   "basis": zod.string(),
   "description": zod.string()
@@ -226,14 +246,14 @@ export const GetCommunityImpactResponse = zod.object({
   "cities": zod.array(zod.object({
   "city": zod.string(),
   "isPilot": zod.boolean(),
-  "mealsProvided": zod.int(),
-  "groceriesAndEssentials": zod.int(),
-  "completedPracticalSupport": zod.int(),
-  "professionalContributions": zod.int(),
-  "completedCareCircleTasks": zod.int(),
-  "communityTableAttendance": zod.int(),
-  "activePledges": zod.int(),
-  "approvedOrganizations": zod.int()
+  "mealsProvided": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemMealsProvidedOneMin),zod.string()]),
+  "groceriesAndEssentials": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemGroceriesAndEssentialsOneMin),zod.string()]),
+  "completedPracticalSupport": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemCompletedPracticalSupportOneMin),zod.string()]),
+  "professionalContributions": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemProfessionalContributionsOneMin),zod.string()]),
+  "completedCareCircleTasks": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemCompletedCareCircleTasksOneMin),zod.string()]),
+  "communityTableAttendance": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemCommunityTableAttendanceOneMin),zod.string()]),
+  "activePledges": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemActivePledgesOneMin),zod.string()]),
+  "approvedOrganizations": zod.union([zod.int().min(getCommunityImpactResponseCitiesItemApprovedOrganizationsOneMin),zod.string()])
 })),
   "suppressedCitiesCount": zod.int(),
   "privacyNote": zod.string(),

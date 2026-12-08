@@ -5,16 +5,17 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ImpactCount } from './impactCount';
 
 export interface ImpactCityBreakdown {
   city: string;
   isPilot: boolean;
-  mealsProvided: number;
-  groceriesAndEssentials: number;
-  completedPracticalSupport: number;
-  professionalContributions: number;
-  completedCareCircleTasks: number;
-  communityTableAttendance: number;
-  activePledges: number;
-  approvedOrganizations: number;
+  mealsProvided: ImpactCount;
+  groceriesAndEssentials: ImpactCount;
+  completedPracticalSupport: ImpactCount;
+  professionalContributions: ImpactCount;
+  completedCareCircleTasks: ImpactCount;
+  communityTableAttendance: ImpactCount;
+  activePledges: ImpactCount;
+  approvedOrganizations: ImpactCount;
 }

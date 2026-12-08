@@ -21,8 +21,9 @@ type Tab = 'overview' | 'safeguarding' | 'signals' | 'audit';
 function ReportCard({ report, onUpdated }: { report: AdminReportItem; onUpdated: () => Promise<void> }) {
   const decide = useDecideAdminReport();
   const { toast } = useToast();
+  const isFinalized = report.status === 'Resolved' || report.status === 'Dismissed';
   const [status, setStatus] = useState<'Under review' | 'Resolved' | 'Dismissed'>(
-    report.status === 'Pending' ? 'Under review' : report.status,
+    report.status === 'Pending' ? 'Under review' : 'Resolved',
   );
   const [accountAction, setAccountAction] = useState<'none' | 'restrict' | 'suspend' | 'reinstate'>('none');
   const [notes, setNotes] = useState(report.resolutionNotes || '');
@@ -78,13 +79,18 @@ function ReportCard({ report, onUpdated }: { report: AdminReportItem; onUpdated:
         <div className="kc-alert" role="status">
           <Lock size={15} /> Self-review lock: administrators cannot decide reports they filed or are involved in.
         </div>
+      ) : isFinalized ? (
+        <div className="kc-panel kc-panel-soft" style={{ padding: '10px 14px' }} data-testid={`admin-report-finalized-${report.id}`}>
+          <strong>Report #{report.id} finalized ({report.status}).</strong>
+          {report.resolutionNotes && <p className="kc-help" style={{ margin: '4px 0 0' }}>Decision notes: {report.resolutionNotes}</p>}
+        </div>
       ) : (
         <div style={{ display: 'grid', gap: 10, borderTop: '1px solid #ebe4d5', paddingTop: 12 }}>
           <div className="kca-split">
             <label className="kc-field">
               <span>Decision status</span>
               <select value={status} onChange={(e) => setStatus(e.target.value as 'Under review' | 'Resolved' | 'Dismissed')}>
-                <option value="Under review">Under review</option>
+                {report.status === 'Pending' && <option value="Under review">Under review</option>}
                 <option value="Resolved">Resolved</option>
                 <option value="Dismissed">Dismissed</option>
               </select>

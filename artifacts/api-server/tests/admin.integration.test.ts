@@ -356,17 +356,38 @@ test("community impact calculates real separated metrics, preserves city privacy
   await createListing(giver, offerInput({ title: "Open pantry box three" }));
 
   const afterImpact = await getCommunityImpact(giver);
-  assert.equal(metricVal(afterImpact, "mealsProvided"), metricVal(before, "mealsProvided") + 2);
-  assert.equal(metricVal(afterImpact, "completedPracticalSupport"), metricVal(before, "completedPracticalSupport") + 1);
-  assert.equal(metricVal(afterImpact, "completedCareCircleTasks"), metricVal(before, "completedCareCircleTasks") + 1);
-  assert.equal(metricVal(afterImpact, "activePledges"), metricVal(before, "activePledges") + 2);
-  assert.equal(metricVal(afterImpact, "approvedOrganizations"), metricVal(before, "approvedOrganizations") + 1);
+  // Server-side small-count privacy suppression: 1 or 2 is returned as "fewer than 3", never raw 1 or 2!
+  const assertNotRawSmallCount = (v: number | string) => {
+    assert.notEqual(v, 1);
+    assert.notEqual(v, 2);
+  };
+  for (const m of afterImpact.metrics) assertNotRawSmallCount(m.value);
+  for (const c of afterImpact.cities) {
+    assertNotRawSmallCount(c.mealsProvided);
+    assertNotRawSmallCount(c.groceriesAndEssentials);
+    assertNotRawSmallCount(c.completedPracticalSupport);
+    assertNotRawSmallCount(c.professionalContributions);
+    assertNotRawSmallCount(c.completedCareCircleTasks);
+    assertNotRawSmallCount(c.communityTableAttendance);
+    assertNotRawSmallCount(c.activePledges);
+    assertNotRawSmallCount(c.approvedOrganizations);
+  }
+  assert.equal(metricVal(afterImpact, "mealsProvided"), "fewer than 3");
+  assert.equal(metricVal(afterImpact, "completedPracticalSupport"), "fewer than 3");
+  assert.equal(metricVal(afterImpact, "completedCareCircleTasks"), "fewer than 3");
+  assert.equal(metricVal(afterImpact, "activePledges"), "fewer than 3");
+  assert.equal(metricVal(afterImpact, "approvedOrganizations"), "fewer than 3");
+  assert.equal(metricVal(afterImpact, "communityTableAttendance"), 0);
   assert.match(afterImpact.volunteerHoursNote, /zero hours are claimed/i);
 
   // Privacy threshold: TinyPrivacyHamlet99 has only 1 record -> suppressed from city breakdown
   assert.equal(afterImpact.cities.some((c) => c.city === "TinyPrivacyHamlet99"), false);
   assert.ok(afterImpact.suppressedCitiesCount >= 1);
-  assert.equal(afterImpact.cities.some((c) => c.city === "Barrie" && c.isPilot), true);
+  const barrieRow = afterImpact.cities.find((c) => c.city === "Barrie" && c.isPilot);
+  assert.ok(barrieRow);
+  assert.equal(barrieRow.mealsProvided, "fewer than 3");
+  assert.equal(barrieRow.approvedOrganizations, "fewer than 3");
+  assert.equal(barrieRow.communityTableAttendance, 0);
 
   // Admin overview surfaces neutral duplicate flag and consolidated circle report without leaking circle tasks
   const overview = await getAdminOverview(admin);
@@ -381,4 +402,105 @@ test("community impact calculates real separated metrics, preserves city privacy
   assert.ok(commitments.openListings >= 3);
   assert.ok(commitments.activePledges >= 1);
   assert.ok(commitments.activeOrganizations >= 1);
+});
+
+test("invalid safeguarding report transitions, duplicate administrative actions and complementary impact suppression are enforced server-side", async () => {
+  const owner = await member("TransitionOwner", "Barrie");
+  const reporter = await member("TransitionReporter", "Barrie");
+  const admin = await reviewer();
+
+  const listing = await createListing(owner, offerInput({ title: "Transition guard test listing" }));
+  await reportListing(reporter, listing.id, {
+    reason: "Other concern",
+    details: "Testing forward-only safeguarding report transition enforcement.",
+  });
+
+  const queue = await getAdminReports(admin);
+  const rep = queue.reports.find((r) => r.source === "support" && r.targetLabel.includes(`#${listing.id}`));
+  assert.ok(rep);
+
+  // Pending -> Under review succeeds
+  await decideAdminReport(admin, "support", rep.id, {
+    status: "Under review",
+    resolutionNotes: "Opening review to inspect listing metadata.",
+    accountAction: "none",
+    consent: true,
+  });
+
+  // Duplicate Under review -> Under review rejected (409)
+  await rejected(
+    decideAdminReport(admin, "support", rep.id, {
+      status: "Under review",
+      resolutionNotes: "Duplicate review transition must be blocked.",
+      accountAction: "none",
+      consent: true,
+    }),
+    409,
+  );
+
+  // Under review -> Resolved succeeds
+  await decideAdminReport(admin, "support", rep.id, {
+    status: "Resolved",
+    resolutionNotes: "Finalized safeguarding report after review.",
+    accountAction: "restrict",
+    consent: true,
+  });
+
+  // Backward transition Resolved -> Under review rejected (409)
+  await rejected(
+    decideAdminReport(admin, "support", rep.id, {
+      status: "Under review",
+      resolutionNotes: "Backward transition after resolution must fail.",
+      accountAction: "none",
+      consent: true,
+    }),
+    409,
+  );
+
+  // Duplicate finalization Resolved -> Resolved or Resolved -> Dismissed rejected (409)
+  await rejected(
+    decideAdminReport(admin, "support", rep.id, {
+      status: "Resolved",
+      resolutionNotes: "Duplicate resolution must not write another audit entry.",
+      accountAction: "none",
+      consent: true,
+    }),
+    409,
+  );
+  await rejected(
+    decideAdminReport(admin, "support", rep.id, {
+      status: "Dismissed",
+      resolutionNotes: "Changing finalized resolution to Dismissed must fail.",
+      accountAction: "none",
+      consent: true,
+    }),
+    409,
+  );
+
+  // Duplicate member status update (already Restricted -> Restricted) rejected (409)
+  await rejected(
+    updateAdminMemberStatus(admin, owner.id, {
+      accountStatus: "Restricted",
+      reason: "Duplicate restriction should be rejected with 409.",
+      consent: true,
+    }),
+    409,
+  );
+
+  // Anti-reconstruction check: 3 Barrie pledges + 1 suppressed-town pledge -> Barrie exact (>=3), platform total masked as "3 or more"
+  const pledgeMaker = await member("AntiReconBarrie", "Barrie");
+  const tinyMaker = await member("AntiReconTiny", "TinyHamletAntiRecon");
+  await createPledge(pledgeMaker, pledgeInput({ title: "Barrie meal pledge A", city: "Barrie" }));
+  await createPledge(pledgeMaker, pledgeInput({ title: "Barrie meal pledge B", city: "Barrie" }));
+  await createPledge(pledgeMaker, pledgeInput({ title: "Barrie meal pledge C", city: "Barrie" }));
+  await createPledge(tinyMaker, pledgeInput({ title: "Tiny hamlet meal pledge", city: "TinyHamletAntiRecon" }));
+
+  const impact = await getCommunityImpact(pledgeMaker);
+  const barrie = impact.cities.find((c) => c.city === "Barrie");
+  assert.ok(barrie);
+  assert.equal(typeof barrie.activePledges, "number");
+  assert.ok((barrie.activePledges as number) >= 3);
+  // Platform total has 1 suppressed-city pledge on top of visible exact Barrie count -> masked as "3 or more"
+  const platformPledges = impact.metrics.find((m) => m.key === "activePledges")?.value;
+  assert.equal(platformPledges, "3 or more");
 });

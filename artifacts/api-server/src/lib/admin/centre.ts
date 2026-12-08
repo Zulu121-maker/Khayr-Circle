@@ -373,6 +373,7 @@ export async function decideAdminReport(
     let reporterId: number;
     let subjectMemberId: number | null = null;
     let targetLabel: string;
+    let currentStatus: string;
 
     if (source === "support") {
       const [row] = await tx
@@ -388,6 +389,7 @@ export async function decideAdminReport(
       ensure(row, 404, "Safeguarding report not found.");
       reporterId = row.r.reporterId;
       subjectMemberId = row.ownerId;
+      currentStatus = row.r.status;
       targetLabel = `Support listing #${row.r.listingId} (${row.kind} · ${row.city})`;
     } else {
       const [row] = await tx
@@ -403,6 +405,7 @@ export async function decideAdminReport(
       ensure(row, 404, "Safeguarding report not found.");
       reporterId = row.r.reporterId;
       subjectMemberId = row.participantMemberId ?? null;
+      currentStatus = row.r.status;
       targetLabel = `Care Circle #${row.r.circleId} (${row.city})`;
     }
 
@@ -410,6 +413,17 @@ export async function decideAdminReport(
       reporterId !== actor.id && subjectMemberId !== actor.id,
       403,
       "Administrators cannot review safeguarding reports they filed or are named in.",
+    );
+
+    ensure(
+      currentStatus !== "Resolved" && currentStatus !== "Dismissed",
+      409,
+      "This safeguarding report has already been finalized and cannot be re-decided or reverted.",
+    );
+    ensure(
+      currentStatus !== input.status,
+      409,
+      `This safeguarding report is already ${currentStatus}.`,
     );
 
     const now = new Date();
@@ -480,6 +494,7 @@ export async function updateAdminMemberStatus(actor: Member, memberId: number, i
     await requireReviewer(tx, actor);
     const [target] = await tx.select().from(membersTable).where(eq(membersTable.id, memberId));
     ensure(target, 404, "Member not found.");
+    ensure(target.accountStatus !== input.accountStatus, 409, `Member account is already ${input.accountStatus}.`);
 
     await tx
       .update(membersTable)

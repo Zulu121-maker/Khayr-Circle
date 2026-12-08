@@ -277,9 +277,11 @@ export default function JudgeDemoPage() {
 
         {tab === 'professional' && (
           <section className="kc-panel kcg-story" data-testid="judge-panel-professional">
-            <div className="kcg-crest">
+            <div className="kcg-crest" data-testid="judge-pro-crest">
               <Briefcase size={42} strokeWidth={1.3} color="#d4b77d" />
-              <span className="serif">Verified External Practice</span>
+              <span className="serif">
+                {proStatus === 'Verified' ? 'Verified External Practice' : 'Professional Practice — Pending Review'}
+              </span>
               <small>Barrie · Ontario Registry Check</small>
             </div>
             <div className="kcg-story-body">
@@ -293,26 +295,34 @@ export default function JudgeDemoPage() {
                 <span className={`kca-badge ${proStatus === 'Verified' ? 'kca-badge-resolved' : 'kca-badge-pending'}`} data-testid="judge-pro-status">
                   Credential status: {proStatus}
                 </span>
-                {proBooked && <span className="kca-badge kca-badge-review">1 external clinic slot coordinated</span>}
+                {proBooked && <span className="kca-badge kca-badge-review" data-testid="judge-pro-booked">1 external clinic slot coordinated</span>}
               </div>
               <div className="kcg-actions">
                 <button
                   type="button"
                   className="kc-btn kc-btn-primary"
                   disabled={proStatus === 'Verified'}
-                  onClick={() => { setProStatus('Verified'); log('demo_pro_approve', 'Simulated independent manual registry verification for fictional physiotherapist.'); }}
+                  onClick={() => {
+                    if (proStatus === 'Verified') return;
+                    setProStatus('Verified');
+                    log('demo_pro_approve', 'Simulated independent manual registry verification for fictional physiotherapist.');
+                  }}
                   data-testid="button-judge-pro-approve"
                 >
-                  <CheckCircle2 size={15} /> Simulate manual verification
+                  <CheckCircle2 size={15} /> {proStatus === 'Verified' ? 'Verification completed' : 'Simulate manual verification'}
                 </button>
                 <button
                   type="button"
                   className="kc-btn kc-btn-quiet"
                   disabled={proStatus !== 'Verified' || proBooked}
-                  onClick={() => { setProBooked(true); log('demo_pro_book', 'Simulated booking 1 complimentary external clinic session (no on-platform medical records).'); }}
+                  onClick={() => {
+                    if (proStatus !== 'Verified' || proBooked) return;
+                    setProBooked(true);
+                    log('demo_pro_book', 'Simulated booking 1 complimentary external clinic session (no on-platform medical records).');
+                  }}
                   data-testid="button-judge-pro-book"
                 >
-                  Simulate external session booking
+                  {proBooked ? 'External session coordinated' : 'Simulate external session booking'}
                 </button>
               </div>
               <p className="kc-help"><ShieldCheck size={14} style={{ verticalAlign: 'middle' }} /> KhayrCircle connects members to external professional practices; it never provides medical, legal or financial advice directly.</p>
@@ -334,29 +344,90 @@ export default function JudgeDemoPage() {
                 Community Table gatherings in reviewed public venues—with venue addresses revealed only to confirmed guests.
               </p>
               <div className="kcg-steps">
-                <span className={`kca-badge ${orgApproved ? 'kca-badge-resolved' : 'kca-badge-warn'}`}>
+                <span className={`kca-badge ${orgApproved ? 'kca-badge-resolved' : 'kca-badge-warn'}`} data-testid="judge-org-status">
                   Mosque Partner: {orgApproved ? 'Approved' : 'Suspended'}
                 </span>
-                <span className="kca-badge kca-badge-review">
+                <span className="kca-badge kca-badge-review" data-testid="judge-table-seats">
                   <Utensils size={12} /> Iftar Table (2027-02-19): {tableOpenSeats} seats open
                 </span>
-                {tableSeatState !== 'None' && <span className="kca-badge kca-badge-resolved">Seat: {tableSeatState}</span>}
+                {tableSeatState !== 'None' && (
+                  <span className={`kca-badge ${tableSeatState === 'Confirmed' ? 'kca-badge-resolved' : 'kca-badge-pending'}`} data-testid="judge-table-seat-state">
+                    Seat: {tableSeatState}
+                  </span>
+                )}
               </div>
+              {!orgApproved && (
+                <p className="kc-help" style={{ color: '#8c2821', margin: 0 }} data-testid="judge-org-suspended-note">
+                  Suspended organizations cannot accept new seat requests or confirm pending requests. Any seat already confirmed prior to suspension remains preserved for safe resolution or cancellation.
+                </p>
+              )}
               <div className="kcg-actions">
                 {tableSeatState === 'None' && (
-                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setTableOpenSeats(11); setTableSeatState('Requested'); log('demo_table_request', 'Simulated adult guest requesting 1 Community Table seat.'); }} data-testid="button-judge-table-request">
-                    Simulate seat request
+                  <button
+                    type="button"
+                    className="kc-btn kc-btn-primary"
+                    disabled={!orgApproved || tableOpenSeats < 1}
+                    onClick={() => {
+                      if (!orgApproved || tableSeatState !== 'None' || tableOpenSeats < 1) return;
+                      setTableOpenSeats((s) => s - 1);
+                      setTableSeatState('Requested');
+                      log('demo_table_request', 'Simulated adult guest requesting 1 Community Table seat.');
+                    }}
+                    data-testid="button-judge-table-request"
+                  >
+                    {orgApproved ? 'Simulate seat request' : 'Requests paused (suspended)'}
                   </button>
                 )}
                 {tableSeatState === 'Requested' && (
-                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setTableSeatState('Confirmed'); log('demo_table_confirm', 'Simulated host confirming seat and revealing private venue logistics.'); }} data-testid="button-judge-table-confirm">
-                    <CheckCircle2 size={15} /> Simulate host confirmation
+                  <button
+                    type="button"
+                    className="kc-btn kc-btn-primary"
+                    disabled={!orgApproved}
+                    onClick={() => {
+                      if (!orgApproved || tableSeatState !== 'Requested') return;
+                      setTableSeatState('Confirmed');
+                      log('demo_table_confirm', 'Simulated host confirming seat and revealing private venue logistics.');
+                    }}
+                    data-testid="button-judge-table-confirm"
+                  >
+                    <CheckCircle2 size={15} /> {orgApproved ? 'Simulate host confirmation' : 'Confirmation blocked (suspended)'}
+                  </button>
+                )}
+                {tableSeatState === 'Confirmed' && (
+                  <button
+                    type="button"
+                    className="kc-btn kc-btn-quiet"
+                    onClick={() => {
+                      setTableSeatState('None');
+                      setTableOpenSeats((s) => Math.min(12, s + 1));
+                      log('demo_table_cancel', 'Safely cancelled previously confirmed seat and restored capacity (permitted even during suspension).');
+                    }}
+                    data-testid="button-judge-table-cancel"
+                  >
+                    Safely cancel confirmed seat
                   </button>
                 )}
                 <button
                   type="button"
                   className="kc-btn kc-btn-quiet"
-                  onClick={() => { setOrgApproved((v) => !v); log('demo_org_toggle', orgApproved ? 'Simulated suspending organization (future availability paused).' : 'Simulated re-approving organization.'); }}
+                  onClick={() => {
+                    if (orgApproved) {
+                      setOrgApproved(false);
+                      if (tableSeatState === 'Requested') {
+                        setTableSeatState('None');
+                        setTableOpenSeats((s) => Math.min(12, s + 1));
+                        log('demo_org_suspend', 'Suspended organization: pending seat request released (cannot become a confirmed commitment during suspension).');
+                      } else if (tableSeatState === 'Confirmed') {
+                        log('demo_org_suspend', 'Suspended organization: new bookings blocked; previously confirmed seat preserved for safe resolution or cancellation.');
+                      } else {
+                        log('demo_org_suspend', 'Suspended organization: new reservations and host confirmations blocked.');
+                      }
+                    } else {
+                      setOrgApproved(true);
+                      log('demo_org_restore', 'Restored organization approval for new actions only (no duplicate reservations or capacity created).');
+                    }
+                  }}
+                  data-testid="button-judge-org-toggle"
                 >
                   {orgApproved ? 'Simulate org suspension' : 'Restore org approval'}
                 </button>
@@ -378,7 +449,7 @@ export default function JudgeDemoPage() {
                   <span className={`kca-badge ${reportStatus === 'Resolved' ? 'kca-badge-resolved' : reportStatus === 'Under review' ? 'kca-badge-review' : 'kca-badge-pending'}`} data-testid="judge-report-status">
                     {reportStatus}
                   </span>
-                  <span className={`kca-badge ${subjectStatus === 'Active' ? 'kca-badge-resolved' : 'kca-badge-warn'}`}>
+                  <span className={`kca-badge ${subjectStatus === 'Active' ? 'kca-badge-resolved' : 'kca-badge-warn'}`} data-testid="judge-subject-status">
                     Account: {subjectStatus}
                   </span>
                 </div>
@@ -387,12 +458,38 @@ export default function JudgeDemoPage() {
                 Administrators see report metadata only—never private member messages or Care Circle records. Restricting an account blocks new commitments while preserving existing agreed commitments for safe completion or cancellation.
               </p>
               <div className="kcg-actions">
-                <button type="button" className="kc-btn kc-btn-quiet" onClick={() => { setReportStatus('Under review'); log('demo_report_review', 'Moved fictional safeguarding report #904 to Under review.'); }}>
-                  Mark Under review
+                <button
+                  type="button"
+                  className="kc-btn kc-btn-quiet"
+                  disabled={reportStatus !== 'Pending'}
+                  onClick={() => {
+                    if (reportStatus !== 'Pending') return;
+                    setReportStatus('Under review');
+                    log('demo_report_review', 'Moved fictional safeguarding report #904 to Under review.');
+                  }}
+                  data-testid="button-judge-review"
+                >
+                  {reportStatus === 'Pending' ? 'Mark Under review' : 'Review recorded'}
                 </button>
-                <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setReportStatus('Resolved'); setSubjectStatus('Restricted'); log('demo_report_resolve', 'Resolved report #904 and restricted new commitments while preserving existing ones.'); }} data-testid="button-judge-resolve">
-                  <CheckCircle2 size={15} /> Resolve &amp; restrict new commitments
+                <button
+                  type="button"
+                  className="kc-btn kc-btn-primary"
+                  disabled={reportStatus === 'Resolved'}
+                  onClick={() => {
+                    if (reportStatus === 'Resolved') return;
+                    setReportStatus('Resolved');
+                    setSubjectStatus('Restricted');
+                    log('demo_report_resolve', 'Resolved report #904 and restricted new commitments while preserving existing ones.');
+                  }}
+                  data-testid="button-judge-resolve"
+                >
+                  <CheckCircle2 size={15} /> {reportStatus === 'Resolved' ? 'Resolved (finalized)' : 'Resolve & restrict new commitments'}
                 </button>
+                {reportStatus === 'Resolved' && (
+                  <span className="kca-badge kca-badge-resolved" data-testid="judge-report-finalized">
+                    Finalized · no backward or duplicate transitions permitted
+                  </span>
+                )}
               </div>
             </div>
 

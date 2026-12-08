@@ -2088,13 +2088,18 @@ components:
         note: { type: string, maxLength: 400 }
         acknowledgeCommitments: { type: boolean, enum: [true] }
         acknowledgeAuditRetention: { type: boolean, enum: [true] }
+    ImpactCount:
+      oneOf:
+        - type: integer
+          minimum: 0
+        - type: string
     ImpactMetric:
       type: object
       required: [key, label, value, unit, basis, description]
       properties:
         key: { type: string }
         label: { type: string }
-        value: { type: integer }
+        value: { $ref: "#/components/schemas/ImpactCount" }
         unit: { type: string }
         basis: { type: string }
         description: { type: string }
@@ -2104,14 +2109,14 @@ components:
       properties:
         city: { type: string }
         isPilot: { type: boolean }
-        mealsProvided: { type: integer }
-        groceriesAndEssentials: { type: integer }
-        completedPracticalSupport: { type: integer }
-        professionalContributions: { type: integer }
-        completedCareCircleTasks: { type: integer }
-        communityTableAttendance: { type: integer }
-        activePledges: { type: integer }
-        approvedOrganizations: { type: integer }
+        mealsProvided: { $ref: "#/components/schemas/ImpactCount" }
+        groceriesAndEssentials: { $ref: "#/components/schemas/ImpactCount" }
+        completedPracticalSupport: { $ref: "#/components/schemas/ImpactCount" }
+        professionalContributions: { $ref: "#/components/schemas/ImpactCount" }
+        completedCareCircleTasks: { $ref: "#/components/schemas/ImpactCount" }
+        communityTableAttendance: { $ref: "#/components/schemas/ImpactCount" }
+        activePledges: { $ref: "#/components/schemas/ImpactCount" }
+        approvedOrganizations: { $ref: "#/components/schemas/ImpactCount" }
     CommunityImpact:
       type: object
       required: [pilotCity, selectedCity, metrics, volunteerHoursNote, cities, suppressedCitiesCount, privacyNote, isReviewer]
