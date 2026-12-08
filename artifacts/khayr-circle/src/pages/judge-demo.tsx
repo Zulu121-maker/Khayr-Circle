@@ -22,7 +22,7 @@ import logoDark from '@/assets/logo-dark.svg';
 import heroIftar from '@/assets/hero-iftar.jpg';
 import studentPhoto from '@/assets/student.jpg';
 import elderlyPhoto from '@/assets/elderly.jpg';
-import familyPhoto from '@/assets/family.jpg';
+import familyPhoto from '@/assets/family-hardship.jpg';
 
 type StoryTab = 'student' | 'elder' | 'family' | 'professional' | 'organization' | 'governance';
 

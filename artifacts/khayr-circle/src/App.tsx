@@ -58,7 +58,7 @@ import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Comp
 import heroIftar from './assets/hero-iftar.jpg';
 import studentPhoto from './assets/student.jpg';
 import elderlyPhoto from './assets/elderly.jpg';
-import familyPhoto from './assets/family.jpg';
+import familyPhoto from './assets/family-hardship.jpg';
 import welcomePhoto from './assets/new-beginnings-welcome.jpg';
 import logoDark from './assets/logo-dark.svg';
 
