@@ -152,22 +152,49 @@ function AdminCentreContent() {
     return (
       <div className="kc-page">
         <header className="kc-page-head">
-          <p className="kc-kicker">Administration &amp; Safeguarding · Protected</p>
-          <h1 className="serif">Founder &amp; administrator access is <em>denied by default.</em></h1>
+          <p className="kc-kicker">Governance &amp; Safeguarding · Protected Stewardship</p>
+          <h1 className="serif">How KhayrCircle protects <em>trust and dignity.</em></h1>
           <p>
-            Real administrator privileges are unconfigured by default and can only be granted server-side to explicitly
-            trusted accounts. Ordinary membership, host status, Care Circle roles and organization ownership never grant platform admin rights.
+            Real platform administration is denied by default and granted only server-side to designated reviewers. Ordinary
+            membership, host status, Care Circle roles and organization ownership never grant platform admin rights.
           </p>
         </header>
+
+        <section className="kca-grid" style={{ marginBottom: 18 }} aria-label="Governance pillars">
+          <article className="kca-metric">
+            <span className="kca-metric-unit">Denied by default</span>
+            <strong>Protected administration</strong>
+            <p className="kc-help" style={{ margin: 0 }}>Real admin queues remain unconfigured by default and never expose private messages or Care Circle records.</p>
+          </article>
+          <article className="kca-metric">
+            <span className="kca-metric-unit">Manual registry check</span>
+            <strong>Professional review</strong>
+            <p className="kc-help" style={{ margin: 0 }}>Regulated professionals undergo independent verification before connecting members to external practices.</p>
+          </article>
+          <article className="kca-metric">
+            <span className="kca-metric-unit">Scoped approval</span>
+            <strong>Organization review</strong>
+            <p className="kc-help" style={{ margin: 0 }}>Mosques, charities and local businesses are reviewed separately without granting admin or Care Circle access.</p>
+          </article>
+          <article className="kca-metric">
+            <span className="kca-metric-unit">Commitment-preserving</span>
+            <strong>Safeguarding reports</strong>
+            <p className="kc-help" style={{ margin: 0 }}>Reports are triaged with self-review locks and an immutable audit trail; restrictions preserve agreed commitments.</p>
+          </article>
+        </section>
+
         <div className="kc-panel" data-testid="admin-denied-card">
-          <p className="kc-label">Exploring for the Buildathon?</p>
+          <p className="kc-label">Fictional Buildathon Demonstration (Isolated Sandbox)</p>
           <p>
-            Judges and community reviewers can explore the full professional review, organization approval, safeguarding
-            resolution and community impact experience safely in our isolated fictional demonstration—without real administrator credentials.
+            Explore professional credential review, partner organization approval, safeguarding resolution and community impact
+            safely in isolated local state—without real administrator credentials or database writes.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
             <Link href="/admin/demo" className="kc-btn kc-btn-primary" data-testid="link-open-buildathon-demo">
-              <Sparkles size={15} /> Open Buildathon Demonstration <ArrowRight size={15} />
+              <Sparkles size={15} /> Open Admin &amp; Impact Demo <ArrowRight size={15} />
+            </Link>
+            <Link href="/demo" className="kc-btn kc-btn-gold" data-testid="link-open-guided-tour">
+              Open 6-Story Judge Tour
             </Link>
             <Link href="/impact" className="kc-btn kc-btn-quiet">
               View Community Impact

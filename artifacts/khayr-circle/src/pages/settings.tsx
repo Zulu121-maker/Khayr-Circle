@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ShieldAlert, Trash2 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ShieldAlert, Trash2 } from 'lucide-react';
 import {
   getGetMemberDashboardQueryKey,
   getGetMemberPrivacySummaryQueryKey,
@@ -67,6 +68,7 @@ function SettingsForm({ member }: { member: Member }) {
         <form className="kc-panel" onSubmit={submit} noValidate>
           <ProfileFields draft={draft} onChange={setDraft} errors={errors} email={member.email} disabled={update.isPending} />
           {serverError && <div className="kc-alert" role="alert" data-testid="text-settings-error">{serverError}</div>}
+          {dirty && !update.isPending && <div className="kca-badge kca-badge-pending" style={{ marginBottom: 10 }}>Unsaved changes</div>}
           {saved && !dirty && <div className="kc-success" role="status" data-testid="text-settings-saved"><CheckCircle2 size={16} /> Saved. Your profile is up to date.</div>}
           <div className="kc-form-actions">
             <button type="button" className="kc-btn kc-btn-quiet" disabled={!dirty || update.isPending} onClick={() => { setDraft(toDraft(member)); setErrors({}); setServerError(''); }} data-testid="button-reset">Discard changes</button>
@@ -111,12 +113,12 @@ function PrivacyAccountabilityPanel() {
   };
 
   return (
-    <section className="kc-panel" style={{ marginTop: 20 }} data-testid="section-privacy-accountability">
+    <section className="kc-panel kca-danger-zone" style={{ marginTop: 24 }} data-testid="section-privacy-accountability">
       <div className="kca-item-head">
         <div>
-          <p className="kc-label" style={{ margin: 0 }}>Privacy, accountability &amp; account deletion</p>
+          <p className="kc-label" style={{ margin: 0 }}>Account standing, commitments &amp; deletion</p>
           <p className="kc-help" style={{ margin: '4px 0 0' }}>
-            Review your account standing, active commitments and how data is handled before deletion.
+            Separated from ordinary profile settings. Select any commitment below to manage or hand it over safely before requesting deletion.
           </p>
         </div>
         {data && (
@@ -135,15 +137,17 @@ function PrivacyAccountabilityPanel() {
       {data && (
         <>
           <div className="kca-commit-grid">
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.openListings}</strong><span>Open listings</span></div>
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeMatches}</strong><span>Active matches</span></div>
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.activePledges}</strong><span>Active / paused pledges</span></div>
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeCircles}</strong><span>Active Care Circles</span></div>
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeTableReservations}</strong><span>Table reservations</span></div>
-            <div className="kca-commit-cell"><strong>{data.activeCommitments.activeOrganizations}</strong><span>Organization roles</span></div>
+            <Link href="/activity" className="kca-commit-cell"><strong>{data.activeCommitments.openListings}</strong><span>Open listings <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
+            <Link href="/activity" className="kca-commit-cell"><strong>{data.activeCommitments.activeMatches}</strong><span>Active matches <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
+            <Link href="/pledges" className="kca-commit-cell"><strong>{data.activeCommitments.activePledges}</strong><span>Active / paused pledges <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
+            <Link href="/circles" className="kca-commit-cell"><strong>{data.activeCommitments.activeCircles}</strong><span>Active Care Circles <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
+            <Link href="/table/mine" className="kca-commit-cell"><strong>{data.activeCommitments.activeTableReservations}</strong><span>Table reservations <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
+            <Link href="/organizations" className="kca-commit-cell"><strong>{data.activeCommitments.activeOrganizations}</strong><span>Organization roles <ArrowUpRight size={11} style={{ display: 'inline' }} /></span></Link>
           </div>
 
-          <p className="kc-help" style={{ marginBottom: 14 }}>{data.auditRetentionNote}</p>
+          <p className="kc-help" style={{ marginBottom: 14 }}>
+            {data.auditRetentionNote} You can submit a deletion request even if commitments are open—our review workflow ensures any active matches, pledges, circles or seats are safely handed over or cancelled without leaving neighbours stranded.
+          </p>
 
           {err && <div className="kc-alert" role="alert" style={{ marginBottom: 12 }}>{err}</div>}
 

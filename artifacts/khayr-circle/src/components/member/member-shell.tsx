@@ -6,18 +6,33 @@ import type { Member } from '@workspace/api-client-react';
 import logoDark from '@/assets/logo-dark.svg';
 import { basePath, initials } from '@/lib/member';
 
-const NAV = [
-  { href: '/dashboard', label: 'Overview', Icon: LayoutGrid },
-  { href: '/explore', label: 'Explore', Icon: Compass },
-  { href: '/activity', label: 'My activity', Icon: History },
-  { href: '/pledges', label: 'Khayr Pledges', Icon: CalendarHeart },
-  { href: '/circles', label: 'Care Circles', Icon: UsersRound },
-  { href: '/professionals', label: 'Professional Giving', Icon: Briefcase },
-  { href: '/table', label: 'Community Table', Icon: Utensils },
-  { href: '/organizations', label: 'Organizations', Icon: Building2 },
-  { href: '/impact', label: 'Community Impact', Icon: BarChart3 },
-  { href: '/admin', label: 'Governance & Demo', Icon: ShieldCheck },
-  { href: '/settings', label: 'Profile & settings', Icon: Settings },
+const NAV_GROUPS = [
+  {
+    label: 'Community Care',
+    items: [
+      { href: '/dashboard', label: 'Overview', Icon: LayoutGrid },
+      { href: '/explore', label: 'Explore', Icon: Compass },
+      { href: '/activity', label: 'My activity', Icon: History },
+      { href: '/pledges', label: 'Khayr Pledges', Icon: CalendarHeart },
+      { href: '/circles', label: 'Care Circles', Icon: UsersRound },
+    ],
+  },
+  {
+    label: 'Special Pathways',
+    items: [
+      { href: '/professionals', label: 'Professional Giving', Icon: Briefcase },
+      { href: '/table', label: 'Community Table', Icon: Utensils },
+      { href: '/organizations', label: 'Organizations', Icon: Building2 },
+    ],
+  },
+  {
+    label: 'Impact & Stewardship',
+    items: [
+      { href: '/impact', label: 'Community Impact', Icon: BarChart3 },
+      { href: '/admin', label: 'Governance & Demo', Icon: ShieldCheck },
+      { href: '/settings', label: 'Profile & settings', Icon: Settings },
+    ],
+  },
 ];
 
 export function SignOutButton({ className = 'kc-signout' }: { className?: string }) {
@@ -41,10 +56,15 @@ export function MemberShell({ member, children }: { member: Member; children: Re
           <button className="kc-menu" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
         <nav className="kc-nav" aria-label="Member navigation">
-          {NAV.map(({ href, label, Icon }) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${(location === href || (href === '/activity' && location.startsWith('/matches')) || (href === '/pledges' && location.startsWith('/pledges')) || (href === '/circles' && location.startsWith('/circles')) || (href === '/professionals' && location.startsWith('/professionals')) || (href === '/table' && location.startsWith('/table')) || (href === '/organizations' && location.startsWith('/organizations')) || (href === '/admin' && location.startsWith('/admin'))) ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
-              <Icon size={16} strokeWidth={1.6} /> {label}
-            </Link>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="kc-nav-group">
+              <p className="kc-nav-group-label">{group.label}</p>
+              {group.items.map(({ href, label, Icon }) => (
+                <Link key={href} href={href} onClick={() => setOpen(false)} className={`kc-nav-link${(location === href || (href === '/activity' && location.startsWith('/matches')) || (href === '/pledges' && location.startsWith('/pledges')) || (href === '/circles' && location.startsWith('/circles')) || (href === '/professionals' && location.startsWith('/professionals')) || (href === '/table' && location.startsWith('/table')) || (href === '/organizations' && location.startsWith('/organizations')) || (href === '/admin' && location.startsWith('/admin'))) ? ' is-active' : ''}`} data-testid={`link-nav-${label.split(' ')[0].toLowerCase()}`}>
+                  <Icon size={16} strokeWidth={1.6} /> {label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="kc-side-foot">

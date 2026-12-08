@@ -1,10 +1,21 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { Link } from 'wouter';
-import { ArrowRight, BarChart3, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BarChart3, Briefcase, Building2, CalendarHeart, HandHeart, Package, ShieldCheck, Sparkles, UsersRound, Utensils } from 'lucide-react';
 import { useGetCommunityImpact } from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { InlineError } from '@/components/support/support-ui';
+
+const METRIC_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  mealsProvided: Utensils,
+  groceriesAndItemsFulfilled: Package,
+  practicalSupportCompleted: HandHeart,
+  professionalSessionsFulfilled: Briefcase,
+  careCircleTasksCompleted: UsersRound,
+  communityTableAttendance: Utensils,
+  activeRecurringPledges: CalendarHeart,
+  approvedOrganizations: Building2,
+};
 
 function ImpactContent() {
   const [selectedCity, setSelectedCity] = useState<string>('');
@@ -76,21 +87,41 @@ function ImpactContent() {
             </span>
           </div>
 
+          {data.metrics.every((m) => m.value === 0) && (
+            <section className="kc-panel kc-panel-soft" style={{ marginBottom: 16 }} data-testid="impact-empty-journey">
+              <p className="kc-label">Beginning our community journey</p>
+              <p style={{ margin: '6px 0 0' }}>
+                KhayrCircle is at the beginning of its journey in {data.pilotCity}. Genuine zero values remain visible—we never
+                substitute fictional numbers for real community care. As neighbours fulfil offers, pledges, Care Circle tasks and
+                Community Tables, verified totals will grow here honestly.
+              </p>
+            </section>
+          )}
+
           <section className="kca-grid" aria-label="Community impact metrics">
-            {data.metrics.map((m) => (
-              <article key={m.key} className="kca-metric" data-testid={`metric-${m.key}`}>
-                <span className="kca-metric-unit">{m.unit}</span>
-                <span className="kca-metric-val">{m.value}</span>
-                <strong>{m.label}</strong>
-                <span className="kca-metric-basis">{m.basis}</span>
-                <p className="kc-help" style={{ margin: '4px 0 0' }}>{m.description}</p>
-              </article>
-            ))}
+            {data.metrics.map((m) => {
+              const Icon = METRIC_ICONS[m.key] ?? BarChart3;
+              return (
+                <article key={m.key} className="kca-metric" data-testid={`metric-${m.key}`}>
+                  <div className="kca-metric-head">
+                    <span className="kca-metric-unit">{m.unit}</span>
+                    <span className="kca-metric-icon" aria-hidden="true"><Icon size={15} strokeWidth={1.6} /></span>
+                  </div>
+                  <span className="kca-metric-val">{m.value}</span>
+                  <strong>{m.label}</strong>
+                  <span className="kca-metric-basis">{m.basis}</span>
+                  <p className="kc-help" style={{ margin: '4px 0 0' }}>{m.description}</p>
+                </article>
+              );
+            })}
           </section>
 
           <section className="kc-panel kc-panel-soft" style={{ marginTop: 18 }}>
-            <p className="kc-label">Volunteer hours &amp; measurement discipline</p>
-            <p style={{ margin: '6px 0 0' }}>{data.volunteerHoursNote}</p>
+            <p className="kc-label">Volunteer hours &amp; small-count privacy safeguards</p>
+            <p style={{ margin: '6px 0 6px' }}>{data.volunteerHoursNote}</p>
+            <p className="kc-help" style={{ margin: 0 }}>
+              <ShieldCheck size={13} style={{ verticalAlign: 'middle' }} /> Other communities with fewer than 3 recorded actions are suppressed to prevent re-identification. {data.pilotCity} is always shown as our pilot community at city-wide aggregate level only—never with personal names, addresses or timestamps.
+            </p>
           </section>
 
           <section className="kc-panel" style={{ marginTop: 18 }}>

@@ -1,5 +1,5 @@
 import { Link, Redirect } from 'wouter';
-import { ArrowUpRight, Briefcase, Building2, Bell, CalendarHeart, HandHeart, HeartHandshake, History, RefreshCw, Settings, UsersRound, Utensils } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Briefcase, Building2, CalendarHeart, Compass, HandHeart, HeartHandshake, History, RefreshCw, Settings, UsersRound, Utensils } from 'lucide-react';
 import { getGetMemberDashboardQueryKey, getGetSupportActivityQueryKey, useGetMemberDashboard, useGetSupportActivity, type Member } from '@workspace/api-client-react';
 import { PledgeOverview } from '@/components/pledges/pledge-ui';
 import { CirclesOverview } from '@/components/circles/circle-ui';
@@ -8,13 +8,14 @@ import { MemberShell } from '@/components/member/member-shell';
 import { errorCode, errorMessage, errorStatus, firstName, formatDate } from '@/lib/member';
 
 const MODULES = [
-  { key: 'give', href: '/support/new/offer', title: 'Give support', Icon: HandHeart, copy: 'Offer food, time, expertise, resources, rides or know-how, quietly and on your terms.', wide: true },
-  { key: 'request', href: '/support/new/request', title: 'Request support', Icon: HeartHandshake, copy: 'Describe practical support in your own words, privately and with dignity.', wide: true },
-  { key: 'pledges', href: '/pledges', title: 'Khayr Pledges', Icon: CalendarHeart, copy: 'Commit meals, time or know-how weekly, monthly or once, with capacity that resets each period.' },
-  { key: 'circles', href: '/circles', title: 'Care Circles', Icon: UsersRound, copy: 'Small, consent-based private groups that look after someone together.' },
-  { key: 'professionals', href: '/professionals', title: 'Professional Giving', Icon: Briefcase, copy: 'Contribute expertise privately: mentorship, workshops, or verified appointment connections through external practices.' },
-  { key: 'table', href: '/table', title: 'Community Table', Icon: Utensils, copy: 'Shared meals and gatherings where there is always room for one more.' },
-  { key: 'partners', href: '/organizations', title: 'Partner organizations', Icon: Building2, copy: 'Mosques, restaurants and community teams coordinating practical generosity privately, without exposing who receives it.' },
+  { key: 'explore', href: '/explore', title: 'Find support', Icon: Compass, copy: 'Browse anonymous practical offers and recurring pledges in your city, and request or reserve with dignity.', wide: true },
+  { key: 'give', href: '/support/new/offer', title: 'Offer support', Icon: HandHeart, copy: 'Share food, groceries, rides, time or practical help quietly and on your own terms.', wide: true },
+  { key: 'pledges', href: '/pledges', title: 'Make a Khayr Pledge', Icon: CalendarHeart, copy: 'Commit meals, groceries or know-how weekly, monthly or once, with capacity that resets each period.' },
+  { key: 'table', href: '/table', title: 'Community Table', Icon: Utensils, copy: 'Shared meals and welcoming gatherings at reviewed public venues where there is always room for one more.' },
+  { key: 'circles', href: '/circles', title: 'Coordinate ongoing care', Icon: UsersRound, copy: 'Private, consent-based Care Circles where trusted neighbours look after someone together.' },
+  { key: 'professionals', href: '/professionals', title: 'Professional Giving', Icon: Briefcase, copy: 'Complimentary mentorship, workshops or verified appointments arranged through external practices.' },
+  { key: 'partners', href: '/organizations', title: 'Partner organizations', Icon: Building2, copy: 'Mosques, restaurants and community teams coordinating practical generosity without exposing beneficiaries.' },
+  { key: 'request', href: '/support/new/request', title: 'Request support', Icon: HeartHandshake, copy: 'Name the practical help that would make a difference—kept anonymous to the public.' },
 ];
 
 function Soon() { return <span className="kc-soon">Coming soon</span>; }
@@ -86,7 +87,7 @@ function DashboardBody({ member }: { member: Member }) {
       </header>
 
       <section aria-labelledby="modules-title">
-        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">Give, request, Khayr Pledges, Care Circles, Professional Giving, Community Table and Partner organizations are open. Other pathways are still being built carefully.</p></div>
+        <div className="kc-section-head"><h2 id="modules-title" className="kc-label">Ways to take part</h2><p className="kc-help">Give quietly. Receive with dignity. Care collectively. Every pathway is available from your single private account.</p></div>
         <div className="kc-modules">
           {MODULES.map(({ key, href, title, Icon, copy, wide }) => href ? (
             <Link key={key} href={href} className={`kc-module kcs-module-link${wide ? ' is-wide' : ''}`} data-testid={`card-module-${key}`}>
@@ -110,9 +111,10 @@ function DashboardBody({ member }: { member: Member }) {
           <SupportSummary />
           <PledgeOverview />
           <CirclesOverview />
-          <section className="kc-panel" aria-labelledby="notif-title">
-            <div className="kc-panel-head"><h2 id="notif-title" className="serif"><Bell size={18} /> Notifications</h2><Soon /></div>
-            <p className="kc-empty">Notifications are coming soon. Check My activity for updates on your offers, requests and matches.</p>
+          <section className="kc-panel kc-panel-soft" aria-labelledby="impact-card-title">
+            <div className="kc-panel-head"><h2 id="impact-card-title" className="serif"><BarChart3 size={18} /> Community-wide impact</h2><span className="kc-private">Shared totals</span></div>
+            <p className="kc-empty" style={{ marginBottom: 12 }}>Your activity above is private to you. Explore honest, anonymized community-wide totals across our Barrie pilot and Ontario without donor rankings.</p>
+            <Link href="/impact" className="kc-text-link" data-testid="link-dash-impact">View Community Impact <ArrowUpRight size={14} /></Link>
           </section>
           <section className="kc-panel kc-profile-card" aria-labelledby="profile-title">
             <div className="kc-panel-head"><h2 id="profile-title" className="serif"><Settings size={18} /> Profile and settings</h2></div>

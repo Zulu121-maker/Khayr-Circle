@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, Check, Clock, MapPin, RotateCcw, ShieldCheck, UsersRound, X } from 'lucide-react';
 import { PilotNotes, TableFrame, TableSubnav, Tag, DateBlock } from '@/components/table/table-ui';
-import { timeLabel } from '@/lib/table';
+import { dayLabel, timeLabel } from '@/lib/table';
 import heroIftar from '@/assets/hero-iftar.jpg';
 import studentPhoto from '@/assets/student.jpg';
 import elderlyPhoto from '@/assets/elderly.jpg';
@@ -15,8 +15,8 @@ type Demo = { id: string; type: string; title: string; host: string; trust: stri
 const DEMOS: Demo[] = [
   { id: 'barrie-iftar', type: 'Ramadan iftar', title: 'Iftar for international students', host: 'Community organization', trust: 'Fictional verified organization', city: 'Barrie', venue: 'Public community venue', day: '2027-02-19', start: '17:30', end: '20:00', capacity: 40, held: 27, img: studentPhoto, copy: 'Dates, soup and a long table for students spending Ramadan far from family. Arrive whenever classes allow.', dietary: ['Halal', 'Vegetarian'] },
   { id: 'restaurant-ten', type: 'Ramadan iftar', title: 'Ten complimentary seats at the grill', host: 'Restaurant', trust: 'Fictional approved pilot host · self-declared restaurant', city: 'Mississauga', venue: 'Restaurant', day: '2027-02-24', start: '18:05', end: '19:45', capacity: 10, held: 9, img: heroIftar, copy: 'A neighbourhood restaurant sets aside ten seats each evening of one week. Same menu as every other table.', dietary: ['Halal', 'Gluten-free options'] },
-  { id: 'mosque-newcomer', type: 'Newcomer welcome meal', title: 'Newcomer welcome dinner', host: 'Mosque', trust: 'Fictional verified mosque', city: 'Toronto', venue: 'Mosque', day: '2026-10-17', start: '19:00', end: '21:00', capacity: 60, held: 18, img: welcomePhoto, copy: 'An evening to meet neighbours, find your way around the city and share a meal, whatever brought you here.', dietary: ['Halal', 'Vegan', 'Nut-aware options'] },
-  { id: 'elder-breakfast', type: 'Shared breakfast', title: 'Saturday breakfast and conversation', host: 'Individual', trust: 'Fictional approved pilot host · self-declared individual', city: 'Vaughan', venue: 'Public community venue', day: '2026-11-07', start: '09:30', end: '11:00', capacity: 14, held: 6, img: elderlyPhoto, copy: 'Tea, eggs and unhurried conversation for older neighbours who would like a little company to start the weekend.', dietary: ['Vegetarian'] },
+  { id: 'mosque-newcomer', type: 'Newcomer welcome meal', title: 'Newcomer welcome dinner', host: 'Mosque', trust: 'Fictional verified mosque', city: 'Toronto', venue: 'Mosque', day: '2027-03-06', start: '19:00', end: '21:00', capacity: 60, held: 18, img: welcomePhoto, copy: 'An evening to meet neighbours, find your way around the city and share a meal, whatever brought you here.', dietary: ['Halal', 'Vegan', 'Nut-aware options'] },
+  { id: 'elder-breakfast', type: 'Shared breakfast', title: 'Saturday breakfast and conversation', host: 'Individual', trust: 'Fictional approved pilot host · self-declared individual', city: 'Vaughan', venue: 'Public community venue', day: '2027-03-20', start: '09:30', end: '11:00', capacity: 14, held: 6, img: elderlyPhoto, copy: 'Tea, eggs and unhurried conversation for older neighbours who would like a little company to start the weekend.', dietary: ['Vegetarian'] },
   { id: 'eid-away', type: 'Eid gathering', title: 'Eid lunch for those away from family', host: 'Community organization', trust: 'Fictional approved pilot host · self-declared community organization', city: 'Barrie', venue: 'Organizational venue', day: '2027-03-10', start: '12:30', end: '15:00', capacity: 25, held: 25, img: familyPhoto, copy: 'For anyone celebrating Eid without family nearby. Food, sweets and people glad you came.', dietary: ['Halal', 'Not specified'] },
 ];
 
@@ -34,10 +34,11 @@ function DemoCard({ d }: { d: Demo }) {
       <div className="kct-demo-body">
         <div className="kct-demo-top"><DateBlock day={d.day} /><div><p className="kct-card-type">{d.type} · {d.host}</p><h3 className="serif">{d.title}</h3></div></div>
         <p>{d.copy}</p>
-        <p className="kct-card-meta"><span><MapPin size={13} /> {d.city} · {d.venue}</span><span><Clock size={13} /> {timeLabel(d.start)} to {timeLabel(d.end)} ET</span></p>
+        <p className="kct-card-meta"><span><MapPin size={13} /> {d.city} · {d.venue}</span><span><Clock size={13} /> {dayLabel(d.day)} · {timeLabel(d.start)} to {timeLabel(d.end)} ET</span></p>
         <div className="kct-card-foot"><span className="kct-trust is-approved"><ShieldCheck size={13} /> {d.trust}</span>{d.dietary.map((x) => <span key={x} className="kct-chip">{x}</span>)}</div>
         <div className="kct-demo-state">
           <span className="kct-seats"><UsersRound size={14} /> <strong>{open}</strong> of {d.capacity} open</span>
+          {open < 1 && seat === 'None' && <span className="kca-badge kca-badge-dismissed">Full</span>}
           {seat !== 'None' && <Tag status={seat} />}
         </div>
         <div className="kcs-actions">

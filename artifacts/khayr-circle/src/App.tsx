@@ -51,6 +51,7 @@ import './admin.css';
 import ImpactPage from '@/pages/impact';
 import AdminCentrePage from '@/pages/admin/centre';
 import AdminDemoPage from '@/pages/admin/demo';
+import JudgeDemoPage from '@/pages/judge-demo';
 import { ProfessionalsPage, ProfessionalProfilePage, ProfessionalContributePage, ProfessionalReviewsPage, ProfessionalDemosPage } from '@/pages/professionals';
 import { ArrowDownRight, ArrowRight, BookOpen, BusFront, Check, CircleHelp, Compass, HandHeart, HeartHandshake, Menu, Package, ShieldCheck, Sparkles, Utensils, UsersRound, X } from 'lucide-react';
 import heroIftar from './assets/hero-iftar.jpg';
@@ -235,6 +236,7 @@ function Home() {
   const showSoon = () => { setDialogOpen(true); setMenuOpen(false); };
   const goSignIn = () => { setMenuOpen(false); navigate('/sign-in'); };
   const goSignUp = () => { setMenuOpen(false); navigate('/sign-up'); };
+  const goDemo = () => { setMenuOpen(false); navigate('/demo'); };
   const navLinks = [
     { href: '#about', label: 'About' },
     { href: '#how-it-works', label: 'How It Works' },
@@ -248,6 +250,7 @@ function Home() {
           <Mark />
           <nav className="desktop-nav" aria-label="Main navigation">
             {navLinks.map((item) => <a className="nav-link" href={item.href} key={item.href}>{item.label}</a>)}
+            <a className="nav-link" href={`${basePath}/demo`} onClick={(e) => { e.preventDefault(); goDemo(); }} data-testid="button-nav-demo">Judge Demo</a>
           </nav>
           <div className="header-actions desktop-nav">
             <button className="sign-in" onClick={goSignIn} data-testid="button-sign-in">Sign In</button>
@@ -259,6 +262,7 @@ function Home() {
         </div>
         {menuOpen && <nav className="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
           {navLinks.map((item) => <a href={item.href} key={item.href} onClick={closeMenu}>{item.label}</a>)}
+          <button onClick={goDemo}>Judge Demo</button>
           <button onClick={goSignIn}>Sign In</button>
           <button className="mobile-nav-join" onClick={goSignUp}>Join the Circle <ArrowRight size={15} /></button>
         </nav>}
@@ -270,9 +274,10 @@ function Home() {
           <div className="wrap hero-copy">
             <p className="hero-eyebrow fade-up">A MOVEMENT OF COLLECTIVE GOODNESS</p>
             <h1 id="hero-title" className="serif fade-up delay-1">Different lives.<br />Different struggles.<br /><em>One shared community.</em></h1>
-            <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another.</p>
+            <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another. Anonymous to the public. Accountable to the platform.</p>
             <div className="hero-actions fade-up delay-2">
               <button className="btn-gold hero-cta" onClick={goSignUp} data-testid="button-hero-join">Be part of the circle <ArrowRight size={16} /></button>
+              <button className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={goDemo} data-testid="button-hero-demo"><Sparkles size={15} /> Explore Judge Demo</button>
               <a className="btn-ghost" href="#community" data-testid="link-our-story">Our story</a>
             </div>
           </div>
@@ -414,8 +419,8 @@ function Home() {
         <section className="place-section">
           <div className="wrap place-inner">
             <span className="place-orbit" aria-hidden="true"><Compass size={44} strokeWidth={1} /></span>
-            <div><p className="eyebrow">ROOTED HERE, OPEN TO ALL</p><h2 className="serif">Goodness, close to home.</h2><p>Our focus is the Greater Toronto Area and Barrie, Ontario — communities where neighbours, newcomers, and generations meet.</p></div>
-            <div className="place-label"><span className="place-dot"></span><span>ONTARIO, CANADA<br /><strong>GTA · BARRIE</strong></span></div>
+            <div><p className="eyebrow">INITIAL PILOT · BARRIE, ONTARIO</p><h2 className="serif">Goodness, close to home.</h2><p>Barrie is our initial pilot community—close-knit enough to test real neighbourly care, recurring Khayr Pledges, Care Circles and public Community Tables with real safeguarding before expanding across the Greater Toronto Area.</p></div>
+            <div className="place-label"><span className="place-dot"></span><span>PILOT COMMUNITY<br /><strong>BARRIE · GTA</strong></span></div>
           </div>
         </section>
 
@@ -425,8 +430,11 @@ function Home() {
             <img className="closing-logo" src={logoDark} alt="" aria-hidden="true" />
             <p className="eyebrow">GOODNESS GROWS TOGETHER</p>
             <h2 className="serif">One community at a time.<br /><em>One act of Khayr at a time.</em></h2>
-            <button className="btn-gold" onClick={goSignUp} data-testid="button-closing-join">Join the Circle <ArrowRight size={16} /></button>
-            <p className="closing-note">Create a private member account to give, receive and volunteer, all from one place.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+              <button className="btn-gold" onClick={goSignUp} data-testid="button-closing-join">Join the Circle <ArrowRight size={16} /></button>
+              <button className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={goDemo} data-testid="button-closing-demo"><Sparkles size={15} /> Try the Buildathon Demo</button>
+            </div>
+            <p className="closing-note">Create a private member account to give, receive and volunteer—or explore our fictional guided tour without signing in.</p>
           </div>
         </section>
       </main>
@@ -463,6 +471,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={HomeRedirect} />
+        <Route path="/demo" component={JudgeDemoPage} />
         <Route path="/sign-in/*?" component={SignInPage} />
         <Route path="/sign-up/*?" component={SignUpPage} />
         <Route path="/onboarding" component={OnboardingPage} />
