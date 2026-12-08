@@ -175,7 +175,7 @@ const stories = [
   },
   {
     image: familyPhoto,
-    alt: 'A father sits on a sofa holding his young daughter and son close',
+    alt: 'A mother sits on a sofa embracing her young daughter and son close',
     category: 'THROUGH DIFFICULT TIMES',
     title: <>A family facing an<br />unexpected loss.</>,
     body: 'Having recently lost their breadwinner, a family faces financial uncertainty while grieving someone they love.',

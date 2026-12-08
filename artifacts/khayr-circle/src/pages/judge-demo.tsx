@@ -112,8 +112,8 @@ export default function JudgeDemoPage() {
           <p className="kc-kicker" style={{ color: '#d4b77d' }}>BuildGood Ramadan Global Buildathon · Guided Demonstration</p>
           <h1 className="serif">Experience KhayrCircle <em>without an account.</em></h1>
           <p>
-            Walk through five real-world community stories and our safeguarding governance workflow using isolated fictional
-            examples. No registration, administrator credentials or live database records are touched.
+            Walk through five fictional community stories and one governance, safeguarding and impact demonstration using
+            isolated examples. No registration, administrator credentials or live database records are touched.
           </p>
         </div>
 
