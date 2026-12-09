@@ -123,19 +123,27 @@ test("paired reservations require mutual consent, release both listings, and blo
   await reject(sendMessage(b, pending.id, "This should not be sent."), 409);
 });
 
-test("a match is fulfilled only after a dated plan and both completion confirmations", async () => {
+test("a match is fulfilled after mutual acceptance and both completion confirmations, with coordination plans optional", async () => {
   const a = await member(), b = await member();
+  const direct = await createListing(a, input({ quantity: 1 }));
+  const directPending = await expressInterest(b, direct.id, { quantity: 1, sourceListingId: null, consent: true });
+  await reject(actOnMatch(a, directPending.id, action("fulfil")), 409);
+  await actOnMatch(a, directPending.id, action("accept"));
+  await sendMessage(a, directPending.id, "Coordinating directly without a structured plan.");
+  const directFirst = await actOnMatch(a, directPending.id, action("fulfil"));
+  assert.equal(directFirst.status, "Matched"); assert.equal(directFirst.fulfilledByYou, true);
+  await reject(actOnMatch(a, directPending.id, action("fulfil")), 409);
+  const directComplete = await actOnMatch(b, directPending.id, action("fulfil"));
+  assert.equal(directComplete.status, "Fulfilled");
+
   const listing = await createListing(a, input({ quantity: 1 }));
   const pending = await expressInterest(b, listing.id, { quantity: 1, sourceListingId: null, consent: true });
   await actOnMatch(a, pending.id, action("accept"));
-  await reject(actOnMatch(a, pending.id, action("fulfil")), 409);
   const planned = await savePlan(a, pending.id, { method: "Pickup", scheduledFor: new Date(Date.now() + 86400000), notes: "Agree a public pickup point in this private area." });
   assert.equal(planned.planAgreedByYou, true); assert.equal(planned.planAgreedByOther, false);
-  await reject(actOnMatch(a, pending.id, action("fulfil")), 409);
   await actOnMatch(b, pending.id, action("agree_plan"));
   const changed = await savePlan(a, pending.id, { method: "Pickup", scheduledFor: new Date(Date.now() + 86400000), notes: "A changed public pickup point needs renewed agreement." });
   assert.equal(changed.planAgreedByOther, false);
-  await reject(actOnMatch(a, pending.id, action("fulfil")), 409);
   await actOnMatch(b, pending.id, action("agree_plan"));
   const first = await actOnMatch(a, pending.id, action("fulfil"));
   assert.equal(first.status, "Matched"); assert.equal(first.fulfilledByYou, true);
@@ -143,7 +151,7 @@ test("a match is fulfilled only after a dated plan and both completion confirmat
   const complete = await actOnMatch(b, pending.id, action("fulfil"));
   assert.equal(complete.status, "Fulfilled");
   const own = await supportActivity(a);
-  assert.equal(own.fulfilledCount, 1);
+  assert.equal(own.fulfilledCount, 2);
   assert.equal(own.offers.find((l) => l.id === listing.id)!.remainingQuantity, 0);
   await reject(actOnMatch(a, pending.id, action("cancel")), 409);
   await reject(withdrawListing(a, listing.id), 409);

@@ -5,7 +5,8 @@ import { PledgeInputContributorType, PledgeInputFrequency, type Pledge, type Ple
 import { CATEGORIES, sensitiveIssue, todayISO } from '@/lib/support';
 
 const TYPES = Object.values(PledgeInputContributorType);
-const FREQS = Object.values(PledgeInputFrequency);
+const RECURRING_FREQS: PledgeInputFrequency[] = ['Weekly', 'Monthly'];
+const ALL_FREQS = Object.values(PledgeInputFrequency);
 const MONEY = /\$\s?\d|\bdollars?\b|\bcash\b|donation|waqf|endowment/i;
 const CREDENTIAL = /\b(licensed|licence|license|registered|certified|doctor|dr\.|physician|nurse|lawyer|pharmacist|therapist|psychologist|dentist|consultation|diagnos|prescri|legal advice|medical)\b/i;
 
@@ -28,6 +29,7 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? 1));
   const [unit, setUnit] = useState(initial?.unit ?? '');
   const [frequency, setFrequency] = useState<PledgeInputFrequency>(initial?.frequency ?? 'Weekly');
+  const freqOptions = lockSchedule && initial?.frequency === 'One-time' ? ALL_FREQS : RECURRING_FREQS;
   const [startsOn, setStartsOn] = useState(initial?.startsOn.slice(0, 10) ?? todayISO());
   const [endsOn, setEndsOn] = useState(initial?.endsOn?.slice(0, 10) ?? '');
   const [availability, setAvailability] = useState(initial?.availability ?? '');
@@ -102,8 +104,8 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
             <input id="pl-unit" className="kc-input" maxLength={40} value={unit} disabled={lockSchedule} onChange={(e) => setUnit(e.target.value)} placeholder="meals, hours, CV reviews" aria-invalid={!!errors.unit} data-testid="input-pledge-unit" />{lockSchedule && <p className="kc-help">The unit stays fixed so historical capacity remains comparable. Create another pledge to change units.</p>}{err('unit')}</div>
         </div>
         <div className="kc-field"><span className="kc-label">Frequency {lockSchedule && <em className="kc-lock"><Lock size={11} /> fixed after creation</em>}</span>
-          <div className="kc-chips" role="radiogroup">{FREQS.map((f) => <button type="button" key={f} role="radio" aria-checked={frequency === f} disabled={lockSchedule} className={`kc-chip${frequency === f ? ' is-on' : ''}`} onClick={() => setFrequency(f)} data-testid={`chip-frequency-${f.toLowerCase()}`}>{f}</button>)}</div>
-          <p className="kc-help">{frequency === 'One-time' ? 'One period that stays open until fulfilled, the end date, or you discontinue it.' : `A fresh ${frequency.toLowerCase()} period with full capacity. Unused capacity does not carry forward.`}</p></div>
+          <div className="kc-chips" role="radiogroup">{freqOptions.map((f) => <button type="button" key={f} role="radio" aria-checked={frequency === f} disabled={lockSchedule} className={`kc-chip${frequency === f ? ' is-on' : ''}`} onClick={() => setFrequency(f)} data-testid={`chip-frequency-${f.toLowerCase()}`}>{f}</button>)}</div>
+          <p className="kc-help">{frequency === 'One-time' ? 'Historical one-time pledge record. New pledges are weekly or monthly; use Offer Support for one-time contributions.' : <>A fresh {frequency.toLowerCase()} period with full capacity. Unused capacity does not carry forward.{!lockSchedule && !proMode && <> For a one-time contribution, use <Link href="/support/new/offer" className="kc-text-link">Offer Support</Link>.</>}</>}</p></div>
         <div className="kc-field-row">
           <div className="kc-field"><label className="kc-label" htmlFor="pl-start">Start date {lockSchedule && <em className="kc-lock"><Lock size={11} /> fixed</em>}</label>
             <input id="pl-start" type="date" className={`kc-input${lockSchedule ? ' kc-readonly' : ''}`} value={startsOn} disabled={lockSchedule} onChange={(e) => setStartsOn(e.target.value)} aria-invalid={!!errors.startsOn} data-testid="input-pledge-start" />{err('startsOn')}</div>

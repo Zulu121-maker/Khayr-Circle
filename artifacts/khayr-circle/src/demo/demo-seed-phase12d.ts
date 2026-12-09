@@ -476,7 +476,7 @@ export function makePhase12DSeedData(): DemoPhase12DData {
       name: 'Bereaved Family Sustained Support Circle (Illustrative)',
       city: 'Barrie, Ontario',
       description:
-        'A private, consent-based circle supporting a Barrie mother and her two children after the unexpected loss of their breadwinner with weekly groceries, school-run backup, and practical errands.',
+        'A private, consent-based circle supporting a Barrie household after the unexpected loss of their breadwinner with weekly groceries, adult errand rides, and practical household help.',
       categories: [SupportCategory.Food_and_groceries, SupportCategory.Other_practical_support],
       duration: 'Ongoing',
       endsOn: null,
@@ -515,8 +515,8 @@ export function makePhase12DSeedData(): DemoPhase12DData {
         },
         {
           id: 8305,
-          title: 'Wednesday After-School Pickup Backup',
-          description: 'Practical school-run backup while the family handles estate appointments.',
+          title: 'Wednesday Adult Errand & Appointment Ride',
+          description: 'Practical adult transportation to estate and community appointments in Barrie.',
           category: SupportCategory.Transportation,
           dueOn: dayOffset(5),
           timeframe: '3:15 PM – 4:00 PM',

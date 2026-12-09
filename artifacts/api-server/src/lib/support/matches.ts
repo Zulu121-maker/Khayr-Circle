@@ -104,7 +104,7 @@ export async function actOnMatchInStore(tx: Store, actor: Member, id: number, in
       }).where(eq(supportMatchesTable.id, id));
       await accountEvent(tx, [actor.id], "Agreed to a private fulfilment plan");
     } else if (input.action === "fulfil") {
-      ensure(match.status === "Matched" && match.scheduledFor && match.method && match.ownerPlanAgreed && match.initiatorPlanAgreed, 409, "Both members must agree to a dated fulfilment plan before confirming completion.");
+      ensure(match.status === "Matched" && Boolean(match.ownerConsentedAt), 409, "Both members must agree to the match before confirming completion.");
       ensure(!(isOwner ? match.ownerFulfilled : match.initiatorFulfilled), 409, "You have already confirmed completion.");
       const complete = isOwner ? match.initiatorFulfilled : match.ownerFulfilled;
       await tx.update(supportMatchesTable).set({

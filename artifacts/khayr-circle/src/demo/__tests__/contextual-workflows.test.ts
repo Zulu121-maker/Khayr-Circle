@@ -206,6 +206,19 @@ test('unconfirmed guests cannot see venues or other guests, and private records 
   await assert.rejects(post(`/api/support/matches/${m.id}/messages`, { body: 'Here are my legal documents.' }));
 });
 
+test('new pledges require weekly or monthly frequency and Care Circles avoid child transportation scenarios', async () => {
+  setup();
+  await assert.rejects(post('/api/pledges', {
+    title: 'One-time meal test', description: 'Should be rejected because one-time offers belong in Offer Support.',
+    category: 'Food and groceries', contributorType: 'Individual', city: 'Barrie, Ontario', quantity: 2, unit: 'meals',
+    frequency: 'One-time', startsOn: '2026-12-10', endsOn: null, availability: 'Fridays', eligibility: '',
+    anonymousContribution: true, communityConsent: true,
+  }));
+  const state = loadDemoState();
+  const circleText = JSON.stringify({ circles: state.circles, pledges: state.pledges });
+  assert.equal(/school-run|after-school pickup/i.test(circleText), false);
+});
+
 test('all demo journeys stay local and do not invoke auth or network', async () => {
   setup();
   const original = globalThis.fetch;

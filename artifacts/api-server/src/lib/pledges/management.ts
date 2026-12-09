@@ -53,6 +53,7 @@ export async function pledgeView(store: Store, pledge: PledgeRow, actor: Member)
 }
 export async function createPledge(actor: Member, input: PledgeInput, hook?: ResourceHook) {
   ensureActiveAccount(actor);
+  ensure(input.frequency !== "One-time", 400, "Khayr Pledges are for weekly or monthly recurring support. Use Offer Support for one-time contributions.");
   return supportWrite(async (tx) => {
     const p = await contributionAuthorization(tx, actor.id, input.professionalContribution === true, `${input.title}\n${input.description}\n${input.availability}\n${input.eligibility}\n${input.unit}`, input.city);
     ensure(!p?.regulated || input.category === "Professional services", 400, "Regulated contributions belong in Professional services.");

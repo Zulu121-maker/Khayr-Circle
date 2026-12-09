@@ -150,6 +150,13 @@ test("professional reservations reuse atomic quantity, mutual acceptance and ext
   await act(consumer, m.id, "agree_plan"); await act(a, m.id, "fulfil"); await act(consumer, m.id, "fulfil");
   const final = await getPledge(a, gift.id);
   assert.equal(final.fulfilledQuantity, 1); assert.equal(final.reservedQuantity, 0);
+  // Direct completion without a structured plan also works for regulated professional consultations.
+  const gift2 = await createPledge(a, pledgeInput({ quantity: 1 }));
+  const m2 = await interest(consumer, gift2.periods[0].listing.id);
+  await act(a, m2.id, "accept");
+  await sendMessage(consumer, m2.id, "Confirming our external appointment directly.");
+  await act(a, m2.id, "fulfil");
+  assert.equal((await act(consumer, m2.id, "fulfil")).status, "Fulfilled");
   const current = (await professionalAccount(a)).profile!;
   await reviewProfessional(reviewer, current.id, decision(current.version, { status: "Suspended", expiresOn: null }));
   assert.equal((await matchView(db, m.id, a.id)).status, "Fulfilled");

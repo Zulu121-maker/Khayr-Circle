@@ -682,6 +682,9 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
 
   if (method === 'POST' && path === '/api/pledges') {
     const payload = parseJsonBody<PledgeInput>(request.body, request);
+    if (payload.frequency === 'One-time') {
+      throw makeApiError(400, 'Bad Request', { error: 'Khayr Pledges are for weekly or monthly recurring support. Use Offer Support for one-time contributions.', code: 'ONE_TIME_PLEDGE_DISALLOWED' }, request);
+    }
     const professional = requireProfessionalProfile(payload.category, request);
     assertNoFinancialContent(`${payload.title} ${payload.description}`, request);
     let created!: Pledge;

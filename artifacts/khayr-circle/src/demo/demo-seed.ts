@@ -484,7 +484,7 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     category: SupportCategory.Other_practical_support,
     title: 'Recurring Practical Assistance for a Family Facing Hardship',
     description:
-      'Two weekly practical help blocks (school-run backup, grocery pickup, winter shovelling, or household errands) for a Barrie family navigating bereavement.',
+      'Two weekly practical help blocks (adult errand rides, grocery pickup, winter shovelling, or household errands) for a Barrie family navigating bereavement.',
     city: 'Barrie, Ontario',
     quantity: 2,
     remainingQuantity: 2,

@@ -1,12 +1,15 @@
-# Phase 12D contextual workflow audit
+# Phase 12D Consolidated Audit & Alignment Report
 
 ## Scope and release status
 
-This audit addresses the mandatory platform-wide correction, not merely the quoted legal-consultation message. Changes are confined to the web application and isolated browser-session demonstration. No backend source, database schema, authentication configuration, secrets, artifact configuration or published deployment was changed.
+This report consolidates the platform-wide contextual audit and the authorized Phase 12D refinements across both the production application (backend + frontend) and the isolated browser-session demonstration:
 
-**The contextual audit and its available local verification are complete. Phase 12D as a whole is not being submitted for approval.** The production workflow dependency and verification limits below remain explicit.
+1. **Production workflow alignment (authorized backend refinement):** Removed the mandatory dated coordination plan as a prerequisite for fulfilment of ordinary support and professional contributions. Structured coordination details remain optional where useful. Mutual acceptance, atomic capacity controls, authorization, safeguarding, professional eligibility/external-channel rules, Community Table gathering schedules, Care Circle task schedules, and independent two-party completion remain fully enforced.
+2. **Platform-wide functional overlap:** Offer Support represents one-time contributions. Khayr Pledges represent weekly or monthly recurring contributions. One-time frequency is removed from new pledge creation in both backend and frontend (including demo), while historical one-time pledge records remain preserved, readable, and manageable. Professional Giving, Partner Organizations, Explore, My Activity, and Dashboard share the same underlying contribution records without duplicate creation or management workflows.
+3. **Care Circle permissions and usability:** Verified beneficiary consent, ordinary coordinators without admin approval, coordinator-only assignment proposals, independent volunteer acceptance, contributor isolation from coordinator controls, non-member exclusion, consistent recurring task weekdays/dates, and replaced all fictional child-transportation / school-run backup scenarios with adult transportation examples.
+4. **Real authenticated testing:** Completed an actual signed-in professional-provider and recipient walkthrough using two isolated Clerk development test accounts in separate browser contexts (no auth bypass, no demo mode), and fixed a frontend/backend timezone mismatch (`todayISO()` now uses `America/Toronto` to match the server's `today()`).
 
-The existing production backend still requires a dated structured plan and both plan agreements before completion. The isolated demonstration now supports direct private coordination and independent completion without a mandatory structured plan. Removing the production requirement needs separate authorization; the frontend has not been made to falsely promise that an unsupported production action will work.
+No new features, payment functionality, or external integrations were added. **No publishing or deployment was performed.**
 
 ## Actor model
 
@@ -94,6 +97,10 @@ One typed configuration supplies the contribution noun, relevant coordination me
 | Contributor could access general circle messages/invites | Local detail returned full coordinator view | Hide invitations and non-assigned task messages; contributor messages require own assigned task | Private Care Circle views |
 | Normal and simulated recurring completion differed | Separate completion branches duplicated behavior | Shared completion helper schedules a fresh unassigned occurrence and deduplicates impact | Care Circle contributor/coordinator paths |
 | Professional impact wording excluded learning/mentoring | Metric described every professional contribution as an external clinic appointment | Label consultations, learning and mentoring accurately, including professional source-side pairings | Community Impact |
+| Production fulfilment still required a mandatory dated plan | Backend `actOnMatchInStore` required `scheduledFor`, `method`, and both plan agreements before `fulfil` | Authorized backend refinement: `fulfil` now requires mutual acceptance (`status === "Matched"` and `ownerConsentedAt`) and independent completion by both parties; optional plans remain supported with full validation | Backend support/professional matches, shared `match.tsx`, `activity.tsx`, `support-new.tsx`, `professionals.tsx`; 68 backend tests + real authenticated walkthrough |
+| New Khayr Pledges allowed one-time frequency, overlapping Offer Support | Pledge creation accepted `One-time` alongside `Weekly` and `Monthly` | Backend `createPledge`, demo router, and `PledgeForm` reject/omit `One-time` for new pledges while preserving historical one-time records; Dashboard, Offer Support, and Pledge headers clarify one-time vs recurring | Backend pledges, `pledge-form.tsx`, `pledge-form-pages.tsx`, `support-new.tsx`, `dashboard.tsx`, `professionals.tsx`; backend & demo tests |
+| Care Circle / demo fixtures included fictional child-transportation scenarios | Seeded circle description, task, and pledge referenced school-run / after-school pickup | Replaced all fictional child-transportation / school-run references with adult transportation examples (`Wednesday Adult Errand & Appointment Ride`) | `demo-seed-phase12d.ts`, `demo-seed.ts`; regression test asserts absence |
+| Default pledge start date failed for users in western timezones | Frontend `todayISO()` used browser-local date while backend `today()` used `America/Toronto` | Aligned frontend `todayISO()` to `America/Toronto` (`en-CA`) so default dates match server validation across timezones | `artifacts/khayr-circle/src/lib/support.ts`; caught during real authenticated walkthrough |
 
 ## Module coverage
 
@@ -110,42 +117,27 @@ One typed configuration supplies the contribution noun, relevant coordination me
 
 ## Verification ledger
 
-- Typechecks: libraries, API, sandbox and scripts passed the workspace check; the final frontend typecheck passed after fixture contract corrections.
-- Frontend production build: **passed** on the final source. Existing tooltip sourcemap-reporting and large-bundle warnings remain non-blocking. No publishing occurred.
-- Existing backend regressions: **68 passed** (member 4, support 8, pledges 10, circles 12, professionals 10, Community Table 13, organizations 5, governance 4, release readiness 2).
-- Contextual regression suite: **15 passed** on the final source, including every seeded professional subtype, pending venue privacy, current suggestion capacity and no automatic seat-confirmation message.
-- Existing local isolation regressions: **4 passed** on the final source.
-- Existing local Support Exchange / pledge / impact regressions: **3 passed** on the final source.
-- Total automated tests: **90 passed** across the existing backend and local demo suites.
-- Browser legal-consultation walkthrough: **passed** from request through owner acceptance, private message, explicit simulated legal reply and independent completion without a saved structured plan. No goods methods or pickup/drop-off instructions appeared. Desktop 1280×800; mobile 390×844 rendered without horizontal overflow.
-- Browser network observation: completed-resource timing showed zero `/api/` requests. This is not a full packet capture. Automated transport tests separately assert zero fetch calls and zero auth-token reads.
-- Browser observation about remaining reserved capacity: expected, not a bug. The lawyer starts with another fictional reserved commitment; completing the new reservation leaves that existing reservation intact.
-- Browser contributor walkthrough: **passed** for incoming meal-offer response, contributor final acceptance, correct goods methods, private message and both completion confirmations without saving a plan.
-- Browser care walkthrough: **passed** for assigned contributor mark-done, no self-confirmation, explicit fictional independent coordinator confirmation, fresh unassigned recurring occurrence, and actual coordinator confirmation of a different contributor's task.
-- Browser Table walkthrough: **passed** for adult guest request, hidden venue before confirmation, no guest self-confirmation, explicit fictional host confirmation, private message, explicit simulated attendance, owner-only host confirmation of a different guest, and no host self-seat.
-- Browser reviewer walkthrough: **passed** for ordinary member exclusion from queues, explicit simulated-reviewer view, professional verification, independent organization approval without fabricated membership, safeguarding Under review → Resolved with restriction and audit, and renewed denial after returning to Member.
-- Browser organization walkthrough: **passed** for owner-created Transportation offer appearing with its real title and capacity in `/explore`, open team task claim/completion without falsely fulfilling member support, and Volunteer role lacking resource/team/review controls.
-- Browser dashboard, impact, professionals and Judge Guided Tour: **passed** for changed-state rendering and relevant copy. Grocery language in the tour's grocery story and general impact metric remains appropriate.
-- Mobile: **passed** at 390×844 for tested legal, care, Table, reviewer and organization pages. Wide tables remain within their own scroll containers.
-- Browser-reported stale references and transient blank captures occurred during development hot reloads. A final capture showed the DOM still mounted and then rendering without reload; no corresponding application stack trace was logged. This is an observation, not a claim that every possible render issue was eliminated.
-- Browser-observed stale suggestion count and ambiguous confirmation toast were corrected afterward and checked through the relevant regression/source/type checks. They were not subjected to another full browser pass.
-- Final managed frontend restart and unauthenticated demo-entry screenshot: **passed**; running server logs showed no frontend startup errors.
+- **Full workspace typecheck (`pnpm run typecheck`):** passed across all 9 workspace packages (libraries, API server, web app, mockup sandbox, scripts).
+- **Frontend production build:** passed cleanly (`vite build`). Existing tooltip sourcemap and chunk-size warnings remain non-blocking. No publishing occurred.
+- **Backend integration suites:** **68 passed, 0 failed** (`test:member-validation` 4, `test:support` 8, `test:pledges` 10, `test:circles` 12, `test:professionals` 10, `test:table` 13, `test:organizations` 5, `test:admin` 4, `test:release` 2). Includes new assertions for optional-plan fulfilment (ordinary support and regulated professional), rejection of new one-time pledges, and preservation of historical one-time pledge records.
+- **Local demo regression suites:** **23 passed, 0 failed** (`contextual-workflows` 16, `demo-isolation` 4, `demo-phase12c` 3). Includes assertions for recurring-only new pledges and zero child-transportation scenarios.
+- **Total automated tests:** **91 passed, 0 failed**.
+- **Real authenticated Clerk walkthrough (desktop 1280×800 + mobile 390×844):** **passed end-to-end** using two isolated development test accounts in separate browser contexts (provider `Nadia Mentor` and recipient `Samir Learner`, programmatic Clerk sign-in, no demo mode, no auth bypass):
+  - Provider completed onboarding, saved a non-regulated Career mentor profile (`Community session`), verified `/professionals/contribute` shows only Weekly and Monthly frequencies (no One-time chip), and published a Monthly mentoring pledge.
+  - Verified the same underlying contribution record appeared in both `/professionals` ("My contributions") and `/explore`.
+  - Recipient completed onboarding, found the listing, requested 1 session, saw Pending state with locked messaging and no reviewer involvement.
+  - Provider accepted (`Accept mentoring session`), saw contextual system acceptance banner, zero automatic participant messages, 3-step progress tracker, and optional coordination methods limited to `Mentoring session` and `Virtual session` (no pickup/delivery/courier).
+  - Both exchanged private messages and independently confirmed completion **without saving a structured plan**; status became `Fulfilled` with read-only thread.
+  - Mobile 390×844 verified zero horizontal overflow on `/matches/<id>` and `/pledges/new`, and recurring-only frequency chips on `/pledges/new`.
+  - Caught and fixed the `todayISO()` timezone bug discovered when the browser's Pacific clock defaulted to `2026-12-08` against the server's Eastern `2026-12-09`.
+- **Demo browser walkthroughs (desktop 1280×800 + mobile 390×844):** passed across legal consultation, Care Circle contributor/coordinator confirmation, Community Table guest/host roles, independent reviewer triage, Partner Organizations owner/volunteer roles, Dashboard, Impact, and Judge Guided Tour.
+- **Managed workflows:** restarted both `artifacts/api-server: API Server` and `artifacts/khayr-circle: web` cleanly after edits.
 
-## Production workflow change requiring separate approval
+## Remaining discrepancies between demo and actual platform & outstanding limitations
 
-The production support completion action explicitly requires saved method, date and both plan agreements. Removing this requirement would change the backend behavior for Support Exchange, professional consultations, pledge-backed matches and Care Circle linked resources.
-
-Proposed separately approved change: allow both mutually accepted participants to coordinate directly, keep structured plans optional, preserve external-channel safeguards for regulated services, and retain independent completion, capacity accounting and actor permission checks. The existing backend tests that assert mandatory dated plans must change alongside the implementation. This has **not** been implemented.
-
-## Remaining limitations
-
-- The application has not been published or deployed. The live published version does not include these changes.
-- This is not a complete authenticated production browser walkthrough. Production behavior was reviewed in source and existing backend tests, without creating real members or production data.
-- Local demo-only simulated host check-in can advance an upcoming fictional event for demonstration. It must not be interpreted as real attendance or production permission to record future attendance.
-- The local recurrence demonstration is not a replacement for the backend's anchored, rolling-horizon recurring schedule implementation.
-- The current demo account has participant, coordinator, host and organization roles in different seeded contexts. It is not a complete switchable multi-account professional identity environment; professional provider-side authentication has not been verified in a real signed-in browser.
-- Professional counterpart acceptance/reply/completion were exercised through explicit local simulation, not through a second real authenticated account.
-- Calendar fixes, explicit backing guest records, removal of the simulated host welcome and final privacy/capacity guards landed after the relevant browser steps. Their final automated/type/build checks passed; the whole browser pass was not repeated.
-- A newly reset demo loads the corrected scenario dates and backing records. Existing local sessions are preserved rather than silently discarded. Reset affects only fictional local state.
-- Other Phase 12D feature-parity gaps remain: local organization invitation delivery is illustrative rather than real email; the demo is not a multi-account authorization certification; backend recurring schedules and professional-profile invalidation remain governed by their unchanged production implementation.
-- No separate professional-provider authenticated walkthrough was possible within the single fictional demo account. This verification limitation prevents claiming that every requested production actor path has been browser-certified.
+- **Not published or deployed:** All changes exist only in the workspace; the live published deployment has not been updated.
+- **Multi-user real-time updates:** In the real platform, private match messages and completion state refresh on page reload or manual Refresh button (as stated in the UI: "Messages are not live. Use Refresh to check for replies"). The demo uses local session storage with explicit simulated-counterpart buttons to model a second actor within one browser tab.
+- **Reviewer authority:** In production, reviewer access is database-owned and denied by default; ordinary members cannot toggle into reviewer mode. In the local demo, a clearly labelled simulated-reviewer toggle demonstrates review queues without granting any real backend/admin authority.
+- **Regulated vs non-regulated real browser walkthrough:** The real authenticated browser walkthrough exercised a non-regulated Career mentor end-to-end (requiring no admin approval). Regulated professional verification, external-channel enforcement, and direct optional-plan fulfilment for regulated consultations are verified by the 10 passing backend `test:professionals` integration tests and the local demo legal-consultation browser walkthrough.
+- **Demo recurrence & invite delivery:** Local demo Care Circle recurrence generates the next unassigned occurrence on confirmed completion rather than the backend's 4-week rolling horizon; local demo invitation links are illustrative rather than sent over email.
+- **Mobile coverage note:** The real authenticated mobile 390×844 check verified overflow and frequency chips on `/matches/<id>` and `/pledges/new` in the recipient context; the optional coordination disclosure was expanded on desktop and in earlier demo mobile passes.

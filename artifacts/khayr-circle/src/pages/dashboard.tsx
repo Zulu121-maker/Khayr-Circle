@@ -9,8 +9,8 @@ import { errorCode, errorMessage, errorStatus, firstName, formatDate } from '@/l
 
 const MODULES = [
   { key: 'explore', href: '/explore', title: 'Find support', Icon: Compass, copy: 'Browse anonymous practical offers and recurring pledges in your city, and request or reserve with dignity.', wide: true },
-  { key: 'give', href: '/support/new/offer', title: 'Offer support', Icon: HandHeart, copy: 'Share food, groceries, rides, time or practical help quietly and on your own terms.', wide: true },
-  { key: 'pledges', href: '/pledges', title: 'Make a Khayr Pledge', Icon: CalendarHeart, copy: 'Commit meals, groceries or know-how weekly, monthly or once, with capacity that resets each period.' },
+  { key: 'give', href: '/support/new/offer', title: 'Offer support', Icon: HandHeart, copy: 'Share a one-time practical contribution—food, groceries, rides, time or practical help—quietly and on your own terms.', wide: true },
+  { key: 'pledges', href: '/pledges', title: 'Make a Khayr Pledge', Icon: CalendarHeart, copy: 'Commit recurring practical support weekly or monthly, with fresh capacity that resets each period.' },
   { key: 'table', href: '/table', title: 'Community Table', Icon: Utensils, copy: 'Shared meals and welcoming gatherings at reviewed public venues where there is always room for one more.' },
   { key: 'circles', href: '/circles', title: 'Coordinate ongoing care', Icon: UsersRound, copy: 'Private, consent-based Care Circles where trusted neighbours look after someone together.' },
   { key: 'professionals', href: '/professionals', title: 'Professional Giving', Icon: Briefcase, copy: 'Complimentary mentorship, workshops or verified appointments arranged through external practices.' },

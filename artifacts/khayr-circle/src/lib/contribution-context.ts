@@ -72,12 +72,12 @@ export function matchContext(m: Pick<SupportMatch, 'listing' | 'sourceListing'>)
 }
 
 /** Member permissions never derive from reviewer privileges. */
-export function matchPermissions(m: SupportMatch, optionalPlan = false) {
+export function matchPermissions(m: SupportMatch) {
   const active = m.status === 'Matched';
   return {
     accept: m.status === 'Pending' && m.canAccept,
     communicate: active,
     cancel: active || m.status === 'Pending',
-    complete: active && !m.fulfilledByYou && (optionalPlan || (m.planAgreedByYou && m.planAgreedByOther)),
+    complete: active && !m.fulfilledByYou,
   };
 }

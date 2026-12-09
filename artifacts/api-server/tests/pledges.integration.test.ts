@@ -40,9 +40,10 @@ after(async () => {
   finally { await pool.end(); }
 });
 
-test("creates one-time, weekly and monthly pledges with private metadata and isolated capacity", async () => {
+test("creates weekly and monthly pledges with private metadata and isolated capacity, and rejects new one-time pledges", async () => {
   const a = await member(), b = await member();
-  for (const frequency of ["One-time", "Weekly", "Monthly"] as const) {
+  await reject(createPledge(a, input({ frequency: "One-time" })), 400);
+  for (const frequency of ["Weekly", "Monthly"] as const) {
     const p = await createPledge(a, input({ frequency }));
     assert.equal(p.periods.length, 1); assert.equal(p.availableQuantity, 2);
     assert.equal(p.periods[0].listing.pledgeId, p.id);
@@ -51,10 +52,6 @@ test("creates one-time, weekly and monthly pledges with private metadata and iso
       assert.equal(key in p, false); assert.equal(key in p.periods[0].listing, false);
     }
     await reject(getPledge(b, p.id), 404);
-    if (frequency === "One-time") {
-      await refreshPledgePeriods(addDays(today(), 60), p.id);
-      assert.equal((await rows(p.id)).length, 1);
-    }
   }
   const future = await createPledge(a, input({ startsOn: addDays(today(), 7) }));
   assert.equal(future.periods[0].listing.acceptingInterest, false);
@@ -153,16 +150,28 @@ test("edits apply to future recurring periods, cannot rewrite commitments or byp
     kind: "Offer", category: "Food and groceries", title: "Bypassed pledge edit", description: "An attempted direct period edit.",
     city: "Barrie", quantity: 100, availability: "Flexible days", availableFrom: today(), availableUntil: null, expiresOn: null, communityConsent: true,
   }), 409);
-  const once = await createPledge(a, input({ frequency: "One-time" }));
-  const editedOnce = await updatePledge(a, once.id, input({ frequency: "One-time", quantity: 3 }));
+  // Historical one-time pledges remain readable, editable while unreserved, and locked once reserved.
+  const [legacy] = await db.insert(pledgesTable).values({
+    ownerId: a.id, title: "Historical one-time pledge", description: "Preserved historical record for testing.",
+    category: "Food and groceries", contributorType: "Individual", city: "Barrie", quantity: 2, unit: "meals",
+    frequency: "One-time", startsOn: today(), endsOn: null, nextPeriodStart: null,
+    availability: "Flexible daytime", eligibility: "", anonymousContribution: true,
+  }).returning();
+  const [legacyListing] = await db.insert(supportListingsTable).values({
+    ownerId: a.id, pledgeId: legacy.id, kind: "Offer", category: legacy.category, contributorType: legacy.contributorType,
+    title: legacy.title, description: legacy.description, city: legacy.city, quantity: legacy.quantity, unit: legacy.unit,
+    availability: legacy.availability, eligibility: legacy.eligibility, availableFrom: legacy.startsOn,
+  }).returning();
+  await db.insert(pledgePeriodsTable).values({ pledgeId: legacy.id, listingId: legacyListing.id, startsOn: legacy.startsOn, endsOn: null });
+  const editedOnce = await updatePledge(a, legacy.id, input({ frequency: "One-time", quantity: 3 }));
   assert.equal(editedOnce.periods[0].listing.quantity, 3);
-  await expressInterest(b, once.periods[0].listing.id, { quantity: 1, sourceListingId: null, consent: true });
-  await reject(updatePledge(a, once.id, input({ frequency: "One-time" })), 409);
+  await expressInterest(b, editedOnce.periods[0].listing.id, { quantity: 1, sourceListingId: null, consent: true });
+  await reject(updatePledge(a, legacy.id, input({ frequency: "One-time" })), 409);
 });
 
-test("request matching requires eligibility confirmation and retains mutual plan and fulfilment controls", async () => {
+test("request matching requires eligibility confirmation and retains mutual fulfilment controls", async () => {
   const a = await member(), b = await member(), stranger = await member();
-  const p = await createPledge(a, input({ frequency: "One-time", eligibility: "Able to collect locally in the agreed window." }));
+  const p = await createPledge(a, input({ frequency: "Weekly", endsOn: today(), eligibility: "Able to collect locally in the agreed window." }));
   const id = p.periods[0].listing.id;
   const request = await createListing(b, {
     kind: "Request", category: "Food and groceries", title: "Test fixture meal request", description: "Fictional test request for two practical meal portions.",
@@ -174,12 +183,10 @@ test("request matching requires eligibility confirmation and retains mutual plan
   const pending = await expressInterest(b, id, { quantity: 2, sourceListingId: request.id, consent: true, eligibilityConfirmed: true });
   await reject(matchView(db, pending.id, stranger.id), 404);
   await actOnMatch(a, pending.id, matchAction("accept"));
-  await savePlan(a, pending.id, { method: "Pickup", scheduledFor: new Date(Date.now() + 86400000), notes: "A fictional safe public pickup point." });
-  await actOnMatch(b, pending.id, matchAction("agree_plan"));
   assert.equal((await actOnMatch(a, pending.id, matchAction("fulfil"))).status, "Matched");
   assert.equal((await actOnMatch(b, pending.id, matchAction("fulfil"))).status, "Fulfilled");
-  const completed = await getPledge(a, p.id);
-  assert.equal(completed.status, "Completed"); assert.equal(completed.fulfilledQuantity, 2);
+  const after = await getPledge(a, p.id);
+  assert.equal(after.fulfilledQuantity, 2);
 });
 
 test("bounded end dates complete after catch-up, with uniqueness enforced across long outages", async () => {

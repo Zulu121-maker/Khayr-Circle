@@ -18,9 +18,9 @@ function Body({ member, kind }: { member: Member; kind: SupportInputKind }) {
     <div className="kc-page">
       <Link href="/dashboard" className="kcs-back" data-testid="link-back"><ArrowLeft size={14} /> Overview</Link>
       <header className="kc-page-head">
-        <p className="kc-kicker">{isOffer ? 'Give support' : 'Request support'}</p>
+        <p className="kc-kicker">{isOffer ? 'Offer support · One-time' : 'Request support'}</p>
         <h1 className="serif">{isOffer ? <>Offer what you can, <em>quietly.</em></> : <>Ask for what helps, <em>with dignity.</em></>}</h1>
-        <p>{isOffer ? 'Describe a practical offer. Members see only the listing, never who you are.' : 'Describe the practical help you need. You never have to explain your circumstances.'}</p>
+        <p>{isOffer ? <>Describe a one-time practical offer. Members see only the listing, never who you are. Looking to commit weekly or monthly? <Link href="/pledges/new" className="kc-text-link">Make a Khayr Pledge</Link>.</> : 'Describe the practical help you need. You never have to explain your circumstances.'}</p>
       </header>
       <div className="kcs-grid">
         <SupportForm kind={kind} defaultCity={member.city} pending={create.isPending} error={create.error} submitLabel={isOffer ? 'Share offer' : 'Share request'}
@@ -30,7 +30,7 @@ function Body({ member, kind }: { member: Member; kind: SupportInputKind }) {
           <section className="kc-panel kc-panel-soft">
             <p className="kc-kicker">What happens next</p>
             <ol className="kcs-steps" style={{ marginTop: 10 }}>
-              {['Your listing appears anonymously in Explore.', isOffer ? 'A member asks to receive it.' : 'A member offers to help.', 'You accept, and a private coordination space opens.', 'You both agree a plan, then each confirm completion.'].map((s, i) => <li key={s}><span className="kcs-step-dot">{i + 1}</span>{s}</li>)}
+              {['Your listing appears anonymously in Explore.', isOffer ? 'A member asks to receive it.' : 'A member offers to help.', 'You accept, and a private coordination space opens.', 'Coordinate privately, then each confirm completion independently.'].map((s, i) => <li key={s}><span className="kcs-step-dot">{i + 1}</span>{s}</li>)}
             </ol>
           </section>
         </aside>

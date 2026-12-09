@@ -109,7 +109,7 @@ function BrowseBody() {
             {act.isLoading ? <span className="kc-skel" style={{ height: 60, display: 'block' }} /> : act.error ? <p className="kc-empty">Commitments could not load.</p> : (
               <>
                 <p className="kc-label" style={{ marginBottom: 4 }}>Upcoming</p>
-                {commitments.upcoming.length ? <ul className="kcpr-list">{commitments.upcoming.map((m) => <li key={m.id}><div><Link href={`/matches/${m.id}`} data-testid={`link-commit-${m.id}`}>{m.listing.title}</Link><small>{m.status}{m.plan ? ` · ${formatDate(m.plan.scheduledFor, true)}` : ' · plan not set'}{m.canAccept ? ' · your acceptance needed' : ''}</small></div></li>)}</ul> : <p className="kc-empty">None right now.</p>}
+                {commitments.upcoming.length ? <ul className="kcpr-list">{commitments.upcoming.map((m) => <li key={m.id}><div><Link href={`/matches/${m.id}`} data-testid={`link-commit-${m.id}`}>{m.listing.title}</Link><small>{m.status}{m.plan ? ` · ${formatDate(m.plan.scheduledFor, true)}` : ''}{m.canAccept ? ' · your acceptance needed' : ''}</small></div></li>)}</ul> : <p className="kc-empty">None right now.</p>}
                 <p className="kc-label" style={{ margin: '14px 0 4px' }}><CalendarCheck size={13} /> Completed</p>
                 {commitments.completed.length ? <ul className="kcpr-list">{commitments.completed.slice(0, 6).map((m) => <li key={m.id}><div><Link href={`/matches/${m.id}`} data-testid={`link-done-${m.id}`}>{m.listing.title}</Link><small>Fulfilled · quantity {m.quantity}</small></div></li>)}</ul> : <p className="kc-empty">Completed commitments will gather here.</p>}
               </>)}
@@ -311,7 +311,7 @@ function ContributeBody({ member }: { member: Member }) {
   const p = acct.data?.profile;
   return (
     <div className="kc-page">
-      <header className="kc-page-head"><p className="kc-kicker">New professional contribution</p><h1 className="serif">Appointments, sessions, <em>on a rhythm you can keep.</em></h1><p>Offer a set number once, weekly or monthly. It becomes a Khayr Pledge, so members request a connection, you accept, and fulfilment is confirmed by both sides.</p></header>
+      <header className="kc-page-head"><p className="kc-kicker">New professional contribution</p><h1 className="serif">Appointments, sessions, <em>on a rhythm you can keep.</em></h1><p>Offer a set number weekly or monthly. It becomes a Khayr Pledge, so members request a connection, you accept, and completion is confirmed independently by both sides.</p></header>
       <ProSubnav reviewer={!!acct.data?.isReviewer} />
       {acct.isLoading ? <CardSkeletons n={2} /> : acct.error ? <InlineError error={acct.error} fallback="Your profile could not load." onRetry={() => acct.refetch()} /> : !p || !p.eligible ? (
         <section className="kc-panel kcpr-gate" data-testid="panel-contribute-gate">
@@ -456,7 +456,7 @@ type Demo = { id: string; field: string; title: string; offer: string; city: str
 const DEMOS: Demo[] = [
   { id: 'health', field: 'Healthcare', title: 'Fictional family physician', offer: 'Waived consultation fees at their own clinic for students without provincial coverage.', city: 'Barrie', capacity: 2, unit: 'appointments', frequency: 'Monthly', regulated: true, criteria: 'Students without current health coverage' },
   { id: 'law', field: 'Legal assistance', title: 'Fictional tenancy lawyer', offer: 'Initial consultations booked through their firm, for neighbours facing housing questions.', city: 'Toronto', capacity: 2, unit: 'consultations', frequency: 'Monthly', regulated: true, criteria: 'GTA residents' },
-  { id: 'tax', field: 'Accounting', title: 'Fictional accountant', offer: 'Tax preparation appointments at their practice for families with modest incomes.', city: 'Mississauga', capacity: 3, unit: 'families', frequency: 'One-time', regulated: true, criteria: 'Families filing a simple return' },
+  { id: 'tax', field: 'Accounting', title: 'Fictional accountant', offer: 'Tax preparation appointments at their practice for families with modest incomes.', city: 'Mississauga', capacity: 3, unit: 'families', frequency: 'Monthly', regulated: true, criteria: 'Families filing a simple return' },
   { id: 'career', field: 'Career mentorship', title: 'Fictional career mentor', offer: 'Weekly CV reviews and interview practice over a video call arranged together.', city: 'Barrie', capacity: 4, unit: 'CV reviews', frequency: 'Weekly', regulated: false, criteria: 'Newcomers and graduates' },
   { id: 'tech', field: 'Technology support', title: 'Fictional software developer', offer: 'A monthly community session helping elderly neighbours use phones, video calls and online forms safely.', city: 'Vaughan', capacity: 8, unit: 'seats', frequency: 'Monthly', regulated: false, criteria: 'Seniors and their companions' },
 ];

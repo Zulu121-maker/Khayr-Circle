@@ -17,7 +17,7 @@ function NewBody({ member }: { member: Member }) {
   return (
     <div className="kc-page">
       <Link href="/pledges" className="kcs-back" data-testid="link-back"><ArrowLeft size={14} /> Khayr Pledges</Link>
-      <header className="kc-page-head"><p className="kc-kicker">New Khayr Pledge</p><h1 className="serif">A steady hand, <em>on a rhythm you can keep.</em></h1><p>Pledge practical support once, weekly or monthly. Each period becomes a normal listing that members can ask to reserve, with the same mutual acceptance and private coordination.</p></header>
+      <header className="kc-page-head"><p className="kc-kicker">New Khayr Pledge · Recurring</p><h1 className="serif">A steady hand, <em>on a rhythm you can keep.</em></h1><p>Pledge recurring practical support weekly or monthly. Each period becomes a normal listing that members can ask to reserve, with mutual acceptance and private coordination. For a one-time contribution, use <Link href="/support/new/offer" className="kc-text-link">Offer Support</Link>.</p></header>
       <PledgeForm defaultCity={member.city} lockSchedule={false} pending={create.isPending} submitLabel="Create pledge" cancelHref="/pledges"
         serverError={create.error ? errorMessage(create.error, 'We could not create this pledge.') : null}
         onSubmit={(data) => create.mutate({ data }, { onSuccess: async (p) => { await invalidate(); navigate(`/pledges/${p.id}`); } })} />

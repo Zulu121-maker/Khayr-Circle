@@ -17,10 +17,8 @@ import { nextStep } from '@/pages/activity';
 import { matchContext, matchPermissions } from '@/lib/contribution-context';
 
 function Steps({ m }: { m: SupportMatch }) {
-  const { isDemo } = useDemoMode();
   const steps = [
     { label: 'Both agreed to match', done: m.status === 'Matched' || m.status === 'Fulfilled' },
-    ...(!isDemo ? [{ label: 'Plan saved', done: !!m.plan }, { label: 'Plan agreed by both', done: m.planAgreedByYou && m.planAgreedByOther }] : []),
     { label: 'You confirmed completion', done: m.fulfilledByYou },
     { label: 'Other member confirmed', done: m.fulfilledByOther },
   ];
@@ -202,7 +200,6 @@ function DemoCounterpartPanel({ m, onDone }: { m: SupportMatch; onDone: () => Pr
 }
 
 function Body() {
-  const { isDemo } = useDemoMode();
   const id = Number(useParams<{ id: string }>().id);
   const q = useGetSupportMatch(id, { query: { enabled: Number.isFinite(id), queryKey: getGetSupportMatchQueryKey(id), retry: false } });
   const act = useActOnSupportMatch();
@@ -235,20 +232,20 @@ function Body() {
               {m.status === 'Pending' ? (
                 <section className="kc-panel"><div className="kcs-notice"><Lock size={16} /><p style={{ margin: 0 }}><strong>Awaiting confirmation.</strong> {m.canAccept ? 'This member has agreed to match with your listing. Accept to confirm and open private coordination.' : 'You have agreed. The listing owner must accept before coordination opens.'}</p></div></section>
               ) : <>
-                {m.status === 'Matched' && <section className="kc-panel" role="status" data-testid="system-acceptance"><p>{matchContext(m).acceptance}</p>{isDemo && <p className="kc-help">Coordinate directly in private messages. A structured plan is optional in this demo.</p>}</section>}
-                {isDemo ? <details className="kc-panel"><summary>Optional coordination details</summary><PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} /></details> : <PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} />}
+                {m.status === 'Matched' && <section className="kc-panel" role="status" data-testid="system-acceptance"><p>{matchContext(m).acceptance}</p><p className="kc-help">Coordinate directly in private messages. Structured coordination details below are optional.</p></section>}
+                <details className="kc-panel"><summary>Optional coordination details</summary><PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} /></details>
               </>}
               <Messages m={m} onDone={invalidate} refetch={() => q.refetch()} fetching={q.isFetching} />
             </div>
             <aside className="kcs-aside">
               <section className="kc-panel">
                 <div className="kc-panel-head"><h2 className="serif">Next step</h2></div>
-                <p className="kcs-kind" style={{ marginBottom: 12 }} data-testid="text-next-step">{nextStep(m, isDemo)}</p>
+                <p className="kcs-kind" style={{ marginBottom: 12 }} data-testid="text-next-step">{nextStep(m)}</p>
                 <Steps m={m} />
                 <div className="kcs-actions" style={{ marginTop: 16 }}>
                   {m.status === 'Pending' && m.canAccept && <button className="kc-btn kc-btn-primary" onClick={() => setConfirm('accept')} data-testid="button-accept">{matchContext(m).acceptLabel}</button>}
                   {m.status === 'Matched' && m.plan && !m.planAgreedByYou && !m.fulfilledByYou && !m.fulfilledByOther && <button className="kc-btn kc-btn-primary" onClick={() => setConfirm('agree_plan')} data-testid="button-agree-plan">Agree to plan</button>}
-                  {matchPermissions(m, isDemo).complete && <button className="kc-btn kc-btn-gold" onClick={() => setConfirm('fulfil')} data-testid="button-fulfil">Confirm completion</button>}
+                  {matchPermissions(m).complete && <button className="kc-btn kc-btn-gold" onClick={() => setConfirm('fulfil')} data-testid="button-fulfil">Confirm completion</button>}
                   {(m.status === 'Pending' || m.status === 'Matched') && <button className="kc-btn kc-btn-quiet kcs-danger" onClick={() => setConfirm('cancel')} data-testid="button-cancel-match">Cancel match</button>}
                 </div>
                 {confirm && <ConfirmBox testid={confirm} text={confirmText[confirm]} confirmLabel="Confirm" pending={act.isPending} onConfirm={() => run(confirm)} onCancel={() => setConfirm(null)} />}
