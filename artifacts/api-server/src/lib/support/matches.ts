@@ -53,6 +53,8 @@ export async function expressInterestInStore(tx: Store, actor: Member, listingId
       eq(supportMatchesTable.pairKey, pairKey),
     ));
     ensure(!possible.some(activeMatch), 409, "You already have an active reservation for this listing or pair. Manage it in My Activity.");
+    const singleSlot = Boolean(target.professionalProfileId) || ["Professional services", "Transportation", "Time and companionship", "Education and mentorship"].includes(target.category);
+    ensure(!singleSlot || input.quantity === 1, 400, "Individual appointments, rides, visits and sessions are limited to 1 per request so more neighbours can be helped.");
     ensure(isAvailable(target) && remaining(target) >= input.quantity, 409, "That quantity is no longer available or the listing has expired.");
     if (source) {
       await validateProfessionalListing(tx, source);

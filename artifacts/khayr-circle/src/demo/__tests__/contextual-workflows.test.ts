@@ -15,12 +15,12 @@ const noGoods = (text: string) => assert.doesNotMatch(text, /pickup|drop-off|del
 
 test('every professional subtype and broad contribution category has safe typed coordination', () => {
   const categories = [
-    ['Physician or healthcare provider', 'external clinic appointment'],
-    ['Lawyer', 'external legal consultation'], ['Dentist', 'dental appointment'],
-    ['Physiotherapist', 'external treatment appointment'], ['Accountant', 'financial or tax guidance consultation'],
+    ['Physician or healthcare provider', 'medical consultation'],
+    ['Lawyer', 'legal consultation'], ['Dentist', 'dental appointment'],
+    ['Physiotherapist', 'physiotherapy appointment'], ['Accountant', 'financial consultation'],
     ['Teacher or tutor', 'learning session'], ['Career mentor', 'mentoring session'],
-    ['Other professional', 'contribution'], ['Technology professional', 'contribution'],
-    ['Pharmacist', 'external clinic appointment'], ['Business owner or consultant', 'contribution'],
+    ['Other professional', 'professional session'], ['Technology professional', 'professional session'],
+    ['Pharmacist', 'medical consultation'], ['Business owner or consultant', 'professional session'],
   ] as const;
   for (const [category, noun] of categories) {
     const ctx = contributionContext({ category: 'Professional services', professional: { category: category as ProfessionalCategory, regulated: false, status: 'Verified', expiresOn: null, externalOnly: false } });
@@ -30,9 +30,8 @@ test('every professional subtype and broad contribution category has safe typed 
   for (const category of ['Transportation', 'Time and companionship', 'Education and mentorship', 'Other practical support', 'Professional services', 'unknown']) {
     noGoods(JSON.stringify(contributionContext({ category: category as SupportListing['category'] })));
   }
-  for (const category of ['Food and groceries', 'Clothing and household essentials']) {
-    assert.equal(contributionContext({ category: category as SupportListing['category'] }).kind, 'goods');
-  }
+  assert.equal(contributionContext({ category: 'Food and groceries' }).kind, 'food');
+  assert.equal(contributionContext({ category: 'Clothing and household essentials' }).kind, 'essentials');
   assert.equal(CONTRIBUTION_CONTEXTS.care.noun, 'coordinated care task');
   assert.equal(CONTRIBUTION_CONTEXTS.gathering.noun, 'gathering attendance');
   assert.equal(CONTRIBUTION_CONTEXTS.organization.noun, 'community initiative');
@@ -217,6 +216,27 @@ test('new pledges require weekly or monthly frequency and Care Circles avoid chi
   const state = loadDemoState();
   const circleText = JSON.stringify({ circles: state.circles, pledges: state.pledges });
   assert.equal(/school-run|after-school pickup/i.test(circleText), false);
+});
+
+test('contextual request labels and intelligent single-slot vs multi-quantity limits are enforced', async () => {
+  setup();
+  assert.equal(contributionContext({ category: 'Professional services', professional: { category: 'Dentist', regulated: true, status: 'Verified', externalOnly: true, expiresOn: null } }).requestLabel, 'Request dental appointment');
+  assert.equal(contributionContext({ category: 'Professional services', professional: { category: 'Physician or healthcare provider', regulated: true, status: 'Verified', externalOnly: true, expiresOn: null } }).requestLabel, 'Request medical consultation');
+  assert.equal(contributionContext({ category: 'Professional services', professional: { category: 'Lawyer', regulated: true, status: 'Verified', externalOnly: true, expiresOn: null } }).requestLabel, 'Request legal consultation');
+  assert.equal(contributionContext({ category: 'Professional services', professional: { category: 'Career mentor', regulated: false, status: 'Not submitted', externalOnly: false, expiresOn: null } }).requestLabel, 'Request mentoring session');
+  assert.equal(contributionContext({ category: 'Food and groceries' }).requestLabel, 'Request grocery support');
+  assert.equal(contributionContext({ category: 'Transportation' }).requestLabel, 'Request a ride');
+  assert.equal(contributionContext({ category: 'Time and companionship' }).requestLabel, 'Request a visit');
+  // Professional appointments are limited to 1 per request, while grocery support permits multiple units.
+  const physician = loadDemoState().listings.find(l => l.id === 220)!;
+  await assert.rejects(post(`/api/support/listings/${physician.id}/interest`, { quantity: 2, consent: true, eligibilityConfirmed: true }));
+  const state = loadDemoState();
+  const activeIds = new Set(state.matches.filter(m => m.isInitiator && (m.status === 'Pending' || m.status === 'Matched')).map(m => m.listing.id));
+  const grocery = state.listings.find(l => l.category === 'Food and groceries' && !l.isMine && l.remainingQuantity >= 2 && !activeIds.has(l.id));
+  if (grocery) {
+    const m = await post<SupportMatch>(`/api/support/listings/${grocery.id}/interest`, { quantity: 2, consent: true, eligibilityConfirmed: Boolean(grocery.eligibility) });
+    assert.equal(m.quantity, 2);
+  }
 });
 
 test('all demo journeys stay local and do not invoke auth or network', async () => {

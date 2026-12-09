@@ -150,8 +150,10 @@ test("professional reservations reuse atomic quantity, mutual acceptance and ext
   await act(consumer, m.id, "agree_plan"); await act(a, m.id, "fulfil"); await act(consumer, m.id, "fulfil");
   const final = await getPledge(a, gift.id);
   assert.equal(final.fulfilledQuantity, 1); assert.equal(final.reservedQuantity, 0);
-  // Direct completion without a structured plan also works for regulated professional consultations.
-  const gift2 = await createPledge(a, pledgeInput({ quantity: 1 }));
+  // Direct completion without a structured plan also works for regulated professional consultations,
+  // while requesting more than 1 appointment per recipient is rejected.
+  const gift2 = await createPledge(a, pledgeInput({ quantity: 2 }));
+  await rejected(interest(consumer, gift2.periods[0].listing.id, 2), 400);
   const m2 = await interest(consumer, gift2.periods[0].listing.id);
   await act(a, m2.id, "accept");
   await sendMessage(consumer, m2.id, "Confirming our external appointment directly.");

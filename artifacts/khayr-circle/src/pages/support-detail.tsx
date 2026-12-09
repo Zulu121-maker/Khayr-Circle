@@ -89,6 +89,8 @@ function InterestPanel({ l }: { l: SupportListing }) {
   const interest = useExpressSupportInterest();
   const invalidate = useInvalidateSupport();
   const activity = useGetSupportActivity({ query: { queryKey: getGetSupportActivityQueryKey(), retry: false } });
+  const maxQty = ctx.maxPerReservation != null ? Math.min(ctx.maxPerReservation, l.remainingQuantity) : l.remainingQuantity;
+  const allowMultiQty = maxQty > 1;
   const [qty, setQty] = useState('1');
   const [source, setSource] = useState('');
   const [consent, setConsent] = useState(false);
@@ -99,41 +101,48 @@ function InterestPanel({ l }: { l: SupportListing }) {
     return (mine ?? []).filter((s) => s.category === l.category && s.remainingQuantity > 0 && s.acceptingInterest && (s.status === 'Open' || s.status === 'Pending' || s.status === 'Matched') && !isExpired(s));
   }, [activity.data, l]);
   const sourceRow = options.find((o) => String(o.id) === source);
-  const criteria = [l.eligibility && { t: 'This listing', c: l.eligibility }, sourceRow?.eligibility && { t: 'Your paired listing', c: sourceRow.eligibility }].filter(Boolean) as { t: string; c: string }[];
+  const criteria = [l.eligibility && { t: 'This listing', c: l.eligibility }, sourceRow?.eligibility && { t: 'Your linked listing', c: sourceRow.eligibility }].filter(Boolean) as { t: string; c: string }[];
   const unavailable = !!proBlocked(l.professional) || !l.acceptingInterest || l.remainingQuantity < 1 || isExpired(l) || l.status === 'Cancelled' || l.status === 'Fulfilled';
+  const actionLabel = l.kind === 'Offer' ? ctx.requestLabel : ctx.offerHelpLabel;
   const submit = () => {
-    const n = Number(qty);
-    if (!Number.isInteger(n) || n < 1 || n > l.remainingQuantity) return setErr(`Choose a whole number from 1 to ${l.remainingQuantity}.`);
+    const n = allowMultiQty ? Number(qty) : 1;
+    if (!Number.isInteger(n) || n < 1 || n > maxQty) return setErr(`Choose a whole number from 1 to ${maxQty}.`);
     if (criteria.length && !fits) return setErr('Please confirm this request fits the stated criteria.');
-    if (!consent) return setErr('Please confirm your agreement first.');
+    if (!consent) return setErr('Please confirm before sending.');
     setErr(null);
     interest.mutate({ listingId: l.id, data: { quantity: n, sourceListingId: source ? Number(source) : null, consent: true, ...(criteria.length && fits ? { eligibilityConfirmed: true } : {}) } }, { onSuccess: async (m) => { await invalidate(); navigate(`/matches/${m.id}`); } });
   };
   return (
     <section className="kc-panel">
-      <div className="kc-panel-head"><h2 className="serif">{l.kind === 'Offer' ? `Request ${ctx.noun}` : 'Offer to help'}</h2></div>
-      <p className="kc-help">{ctx.coordination} Private communication opens only after the listing owner accepts your response.</p>
-      {unavailable ? <p className="kc-empty">This listing is not available to reserve right now.</p> : (
+      <div className="kc-panel-head"><h2 className="serif">{actionLabel}</h2></div>
+      <p className="kc-help">{ctx.coordination} Private messages open once the other member accepts.</p>
+      {unavailable ? <p className="kc-empty">This listing is not available right now.</p> : (
         <div className="kc-fields" style={{ gap: 16 }}>
-          <div className="kc-field">
-            <label className="kc-label" htmlFor="int-qty">Quantity <em>up to {l.remainingQuantity}</em></label>
-            <input id="int-qty" className="kc-input" type="number" min={1} max={l.remainingQuantity} value={qty} onChange={(e) => setQty(e.target.value)} data-testid="input-interest-quantity" />
-          </div>
-          <div className="kc-field">
-            <label className="kc-label" htmlFor="int-src">Pair with your {l.kind === 'Offer' ? 'request' : 'offer'} <em>optional</em></label>
-            <select id="int-src" className="kc-input kcs-select" value={source} onChange={(e) => { setSource(e.target.value); setFits(false); }} disabled={activity.isLoading} data-testid="select-source-listing">
-              <option value="">{activity.isLoading ? 'Loading your listings' : 'No pairing'}</option>
-              {options.map((o) => <option key={o.id} value={o.id}>{o.title} ({o.remainingQuantity} left)</option>)}
-            </select>
-            <p className="kc-help">Pairing reserves quantity on both listings. Only compatible {l.category.toLowerCase()} listings are shown.</p>
-          </div>
+          {allowMultiQty ? (
+            <div className="kc-field">
+              <label className="kc-label" htmlFor="int-qty">How many do you need? <em>up to {maxQty} available</em></label>
+              <input id="int-qty" className="kc-input" type="number" min={1} max={maxQty} value={qty} onChange={(e) => setQty(e.target.value)} data-testid="input-interest-quantity" />
+            </div>
+          ) : ctx.singleSlotNote ? (
+            <p className="kc-help" style={{ margin: 0 }} data-testid="text-single-slot-note">{ctx.singleSlotNote}</p>
+          ) : null}
+          {options.length > 0 && (
+            <div className="kc-field">
+              <label className="kc-label" htmlFor="int-src">Link to your open {l.kind === 'Offer' ? 'request' : 'offer'} <em>optional</em></label>
+              <select id="int-src" className="kc-input kcs-select" value={source} onChange={(e) => { setSource(e.target.value); setFits(false); }} data-testid="select-source-listing">
+                <option value="">Do not link an existing listing</option>
+                {options.map((o) => <option key={o.id} value={o.id}>{o.title} ({o.remainingQuantity} left)</option>)}
+              </select>
+              <p className="kc-help">Connect this with your existing listing so both stay up to date automatically.</p>
+            </div>
+          )}
           {criteria.length > 0 && <div className="kc-ack" data-testid="panel-eligibility">
             {criteria.map((x) => <p key={x.t} className="kcp-criteria" style={{ margin: '0 0 10px' }}><strong>{x.t}</strong> {x.c}</p>)}
-            <label><input type="checkbox" checked={fits} onChange={(e) => setFits(e.target.checked)} data-testid="checkbox-eligibility" /><span>I confirm this request fits the stated criteria. I understand no proof is asked and the listing owner still decides.</span></label>
+            <label><input type="checkbox" checked={fits} onChange={(e) => setFits(e.target.checked)} data-testid="checkbox-eligibility" /><span>I confirm this fits the stated criteria. No proof is asked and the other member still decides.</span></label>
           </div>}
-          <div className="kc-ack"><label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-interest-consent" /><span>I agree to this match. The other member must also accept before it is confirmed and private coordination opens.</span></label></div>
-          {(err || interest.error) && <div className="kc-alert" role="alert">{err ?? (errorStatus(interest.error) === 409 ? errorMessage(interest.error, 'You already have a reservation here, or the quantity is no longer available.') : errorMessage(interest.error, 'We could not send your interest.'))}</div>}
-          <button className="kc-btn kc-btn-primary kc-btn-wide" disabled={interest.isPending} onClick={submit} data-testid="button-express-interest"><Check size={15} /> {interest.isPending ? 'Sending' : 'Agree and send'}</button>
+          <div className="kc-ack"><label><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-interest-consent" /><span>I would like to proceed. Private coordination opens once the other member accepts.</span></label></div>
+          {(err || interest.error) && <div className="kc-alert" role="alert">{err ?? (errorStatus(interest.error) === 409 ? errorMessage(interest.error, 'You already have an active request here, or availability has changed.') : errorMessage(interest.error, 'We could not send your request.'))}</div>}
+          <button className="kc-btn kc-btn-primary kc-btn-wide" disabled={interest.isPending} onClick={submit} data-testid="button-express-interest"><Check size={15} /> {interest.isPending ? 'Sending' : actionLabel}</button>
         </div>
       )}
     </section>

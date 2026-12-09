@@ -24,6 +24,7 @@ import {
   DEMO_PLEDGE_DEMONSTRATIONS,
   DEMO_SUPPORT_DEMONSTRATIONS,
 } from './demo-seed';
+import { contributionContext } from '../lib/contribution-context';
 import {
   appendDemoActivity,
   buildDemoCommunityImpact,
@@ -382,6 +383,15 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         throw makeApiError(409, 'Conflict', { error: 'This listing is not currently accepting new reservations.', code: 'NOT_ACCEPTING' }, request);
       }
       const qty = Math.max(1, Number(payload.quantity || 1));
+      const maxPer = contributionContext(listing).maxPerReservation;
+      if (maxPer != null && qty > maxPer) {
+        throw makeApiError(
+          400,
+          'Bad Request',
+          { error: 'Individual appointments, rides, visits and sessions are limited to 1 per request so more neighbours can be helped.', code: 'SINGLE_SLOT_LIMIT' },
+          request,
+        );
+      }
       if (qty > listing.remainingQuantity) {
         throw makeApiError(
           409,

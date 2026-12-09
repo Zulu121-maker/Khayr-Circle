@@ -38,9 +38,10 @@ const NAV_GROUPS = [
 export function SignOutButton({ className = 'kc-signout' }: { className?: string }) {
   const { signOut, isDemo } = useDemoSafeAuth();
   const [busy, setBusy] = useState(false);
+  if (isDemo) return null;
   return (
     <button type="button" className={className} disabled={busy} onClick={() => { setBusy(true); signOut().catch(() => setBusy(false)); }} data-testid="button-sign-out">
-      <LogOut size={15} /> {busy ? (isDemo ? 'Exiting demo' : 'Signing out') : (isDemo ? 'Exit demo' : 'Sign out')}
+      <LogOut size={15} /> {busy ? 'Signing out' : 'Sign out'}
     </button>
   );
 }

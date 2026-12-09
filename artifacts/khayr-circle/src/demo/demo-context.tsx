@@ -87,11 +87,15 @@ export function DemoModeProvider({
       } else {
         loadDemoState();
       }
+      // Always open the interactive demo in ordinary member mode.
+      updateDemoState((draft) => {
+        draft.simulatedReviewer = false;
+      });
 
       // Activate fail-closed interceptor synchronously (bumps session epoch).
       setRequestInterceptor(demoApiInterceptor);
       demoClientRef.current = createDemoQueryClient();
-      setSimulatedReviewerState(loadDemoState().simulatedReviewer);
+      setSimulatedReviewerState(false);
       setIsDemo(true);
       setDemoInstanceId((n) => n + 1);
 

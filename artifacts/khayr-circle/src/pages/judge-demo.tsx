@@ -171,8 +171,8 @@ export default function JudgeDemoPage() {
               </div>
               <div className="kcg-actions">
                 {studentStep === 0 && (
-                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setStudentStep(1); log('demo_student_reserve', 'Simulated student reserving 1 grocery box in Barrie (capacity 2 → 1).'); }} data-testid="button-judge-student-step">
-                    <HandHeart size={15} /> Simulate reserving 1 box
+                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setStudentStep(1); log('demo_student_reserve', 'Simulated student requesting 1 grocery box in Barrie (capacity 2 → 1).'); }} data-testid="button-judge-student-step">
+                    <HandHeart size={15} /> Request grocery support (1 box)
                   </button>
                 )}
                 {studentStep === 1 && (
@@ -223,7 +223,7 @@ export default function JudgeDemoPage() {
                   onClick={() => { setElderTaskDone(true); log('demo_circle_complete', 'Simulated two-party Care Circle task completion.'); }}
                   data-testid="button-judge-elder-complete"
                 >
-                  <CheckCircle2 size={15} /> Confirm weekly care task
+                  <CheckCircle2 size={15} /> Volunteer &amp; confirm weekly care task
                 </button>
                 <button
                   type="button"
@@ -323,7 +323,7 @@ export default function JudgeDemoPage() {
                   }}
                   data-testid="button-judge-pro-book"
                 >
-                  {proBooked ? 'External session coordinated' : 'Simulate external session booking'}
+                  {proBooked ? 'Physiotherapy appointment coordinated' : 'Request physiotherapy appointment'}
                 </button>
               </div>
               <p className="kc-help"><ShieldCheck size={14} style={{ verticalAlign: 'middle' }} /> KhayrCircle connects members to external professional practices; it never provides medical, legal or financial advice directly.</p>
@@ -376,7 +376,7 @@ export default function JudgeDemoPage() {
                     }}
                     data-testid="button-judge-table-request"
                   >
-                    {orgApproved ? 'Simulate seat request' : 'Requests paused (suspended)'}
+                    {orgApproved ? 'Request a seat' : 'Requests paused (suspended)'}
                   </button>
                 )}
                 {tableSeatState === 'Requested' && (

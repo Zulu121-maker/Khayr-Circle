@@ -36,7 +36,7 @@ function Resources({ c, t }: { c: CareCircle; t: CircleTask }) {
   const [elig, setElig] = useState<Record<number, boolean>>({});
   return (
     <div className="kcc-note" style={{ display: 'block', background: '#f3f1e8', color: 'inherit' }}>
-      <p className="kc-label" style={{ margin: '0 0 6px' }}>Compatible offers and pledge capacity</p>
+      <p className="kc-label" style={{ margin: '0 0 6px' }}>Available community offers</p>
       <p className="kc-help" style={{ margin: '0 0 8px' }}>Looking is read-only. Reserving requests the same quantity as this task; the provider still has to accept, and no circle details are shared with them.</p>
       {q.isLoading ? <span className="kc-skel" style={{ height: 40, display: 'block' }} /> : q.error ? <InlineError error={q.error} fallback="Resources could not load." onRetry={() => q.refetch()} /> : !q.data?.length ? <p className="kc-empty">No compatible offers or active pledges right now.</p> : (
         <ul className="kcc-mini">{q.data.map((l) => (
@@ -78,7 +78,7 @@ function TaskCard({ c, t }: { c: CareCircle; t: CircleTask }) {
 
       {active && isOpenTask(t) && (
         <div className="kcc-actions">
-          {t.status === 'Unassigned' && !linked && !t.volunteeredByYou && !coord && !c.isBeneficiary && <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'volunteer' }, 'Offered. The coordinator will review.')} data-testid={`button-volunteer-${t.id}`}><HandHeart size={14} /> Volunteer</button>}
+          {t.status === 'Unassigned' && !linked && !t.volunteeredByYou && !coord && !c.isBeneficiary && <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'volunteer' }, 'Offered. The coordinator will review.')} data-testid={`button-volunteer-${t.id}`}><HandHeart size={14} /> Volunteer for this task</button>}
           {t.volunteeredByYou && t.status === 'Unassigned' && <span className="kc-help">You volunteered · awaiting approval</span>}
           {mine && !t.assignmentAccepted && <>
             <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'accept_assignment' }, 'Assignment accepted')} data-testid={`button-accept-${t.id}`}><Check size={14} /> Accept</button>
