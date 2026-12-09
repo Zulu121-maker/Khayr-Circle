@@ -99,6 +99,7 @@ export default function JudgeDemoPage() {
           </Link>
           <div className="kcg-top-actions">
             <Link href="/" className="kcg-link"><ArrowLeft size={14} /> Back to home</Link>
+            <Link href="/demo/sign-in" className="kcg-link" data-testid="link-judge-full-demo">Explore Full Platform</Link>
             <Link href="/sign-in" className="kcg-link">Sign In</Link>
             <Link href="/sign-up" className="kc-btn kc-btn-gold" style={{ minHeight: 38, padding: '0 14px', fontSize: 13 }}>
               Join the Circle <ArrowRight size={14} />
@@ -162,7 +163,7 @@ export default function JudgeDemoPage() {
                 No personal hardship story or identity is ever published publicly—coordination happens privately only after mutual acceptance.
               </p>
               <div className="kcg-steps">
-                {['Open offer (2 boxes)', 'Reserved (1 held)', 'Plan agreed privately', 'Fulfilled & confirmed'].map((label, idx) => (
+                {['Open offer (2 boxes)', 'Reserved (1 held)', 'Accepted & coordinated privately', 'Fulfilled & confirmed'].map((label, idx) => (
                   <span key={label} className={`kca-badge ${studentStep >= idx ? 'kca-badge-resolved' : 'kca-badge-dismissed'}`}>
                     {idx + 1}. {label}
                   </span>
@@ -175,8 +176,8 @@ export default function JudgeDemoPage() {
                   </button>
                 )}
                 {studentStep === 1 && (
-                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setStudentStep(2); log('demo_student_plan', 'Simulated contributor acceptance and private Barrie library pickup plan.'); }} data-testid="button-judge-student-step">
-                    Simulate private plan agreement
+                  <button type="button" className="kc-btn kc-btn-primary" onClick={() => { setStudentStep(2); log('demo_student_plan', 'Simulated contributor acceptance and direct private pickup coordination (structured plan optional).'); }} data-testid="button-judge-student-step">
+                    Simulate mutual acceptance &amp; coordination
                   </button>
                 )}
                 {studentStep === 2 && (

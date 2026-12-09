@@ -14,3 +14,17 @@ mtime_ms = 1796802412105
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/d790fc63-3d6f-49c6-bbd5-801d2f6e6d72/38381f0a-653a-4486-b37b-cba18776b90f"
 storage_version_token = "1796802413698140"
 content_type = "text/html"
+
+[[outputs]]
+id = "OWS3j-EhkK4P3id4x7D3P"
+uri = "file://reports/phase12e-readiness-report.html"
+type = "html"
+title = "Phase 12E — Final Competition Readiness Report"
+description = "Full competition readiness audit across public visitor experience, all 13 demo routes, security/DB isolation, flagship Barrie physician pledge, README/Git audit, and 91 passing tests."
+logical_id = "c9150d69-29ee-4439-bbbe-c2893826d040"
+content_hash = "sha256:8fdd4eba7b22d32b7a6b0ce6a0a9968b7155beb66a09d3da9211f17672c08bb5"
+size = 10266
+mtime_ms = 1796819922656
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/c9150d69-29ee-4439-bbbe-c2893826d040/d7b91aa5-64cf-4d40-acec-657a061c29ec"
+storage_version_token = "1796819923471317"
+content_type = "text/html"

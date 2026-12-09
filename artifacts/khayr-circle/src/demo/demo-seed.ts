@@ -521,7 +521,7 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     fulfilledByYou: false,
     fulfilledByOther: false,
     messages: [],
-    createdAt: '2026-03-08T13:15:00.000Z',
+    createdAt: isoOffset(-1, -3),
   };
 
   const match402: SupportMatch = {
@@ -535,7 +535,7 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     canAccept: false,
     plan: {
       method: SupportPlanInputMethod.Pickup,
-      scheduledFor: '2026-03-13T21:30:00.000Z',
+      scheduledFor: isoOffset(3, 5),
       notes: 'Meet by the Barrie South community parking lot entrance; box is ready for the bereaved family drop-off.',
     },
     planAgreedByYou: true,
@@ -547,16 +547,16 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
         id: 501,
         body: 'Assalamu alaikum — thank you for reserving one of Friday’s grocery boxes. Does 5:30 PM at the public pickup spot work?',
         isMine: false,
-        createdAt: '2026-03-07T17:10:00.000Z',
+        createdAt: isoOffset(-2, -3),
       },
       {
         id: 502,
         body: 'Wa alaikum assalam! Yes, 5:30 PM works smoothly. JazakAllahu khayran.',
         isMine: true,
-        createdAt: '2026-03-07T17:42:00.000Z',
+        createdAt: isoOffset(-2, -2),
       },
     ],
-    createdAt: '2026-03-07T16:50:00.000Z',
+    createdAt: isoOffset(-2, -4),
   };
 
   const match403: SupportMatch = {
@@ -570,7 +570,7 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     canAccept: false,
     plan: {
       method: SupportPlanInputMethod.Provider_delivery,
-      scheduledFor: '2026-03-05T22:00:00.000Z',
+      scheduledFor: isoOffset(-4, 0),
       notes: 'Dropped off warm halal dinner box for an international student before exams.',
     },
     planAgreedByYou: true,
@@ -582,16 +582,16 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
         id: 503,
         body: 'Left the warm meal box by the front lobby desk as agreed. Wishing you a peaceful week with exams!',
         isMine: true,
-        createdAt: '2026-03-05T22:05:00.000Z',
+        createdAt: isoOffset(-4, 1),
       },
       {
         id: 504,
         body: 'Picked it up warm—thank you so much, this genuinely made my week.',
         isMine: false,
-        createdAt: '2026-03-05T22:20:00.000Z',
+        createdAt: isoOffset(-4, 2),
       },
     ],
-    createdAt: '2026-03-04T15:00:00.000Z',
+    createdAt: isoOffset(-5, -2),
   };
 
   // --- 4 Recurring Khayr Pledges ---
@@ -694,22 +694,22 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     {
       id: 105,
       title: 'Received a new reservation request on Home-Cooked Iftar & Weekend Family Meal Portions',
-      occurredAt: '2026-03-08T13:15:00.000Z',
+      occurredAt: isoOffset(-1, -3),
     },
     {
       id: 104,
       title: 'Agreed on a Friday pickup plan for Weekly Halal Grocery Support Box',
-      occurredAt: '2026-03-07T17:42:00.000Z',
+      occurredAt: isoOffset(-2, -2),
     },
     {
       id: 103,
       title: 'Mutually confirmed fulfilment of 1 meal portion for an international student',
-      occurredAt: '2026-03-05T22:20:00.000Z',
+      occurredAt: isoOffset(-4, 2),
     },
     {
       id: 102,
       title: 'Created four recurring Khayr Pledges for the Barrie community',
-      occurredAt: '2026-02-28T16:00:00.000Z',
+      occurredAt: isoOffset(-10, -1),
     },
     {
       id: 101,
