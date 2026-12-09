@@ -4,6 +4,7 @@ export {
   ApiError,
   SessionStaleError,
   bumpSessionEpoch,
+  customFetch,
   getSessionEpoch,
   isRequestInterceptorActive,
   setAuthTokenGetter,

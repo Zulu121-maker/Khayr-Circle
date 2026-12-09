@@ -38,6 +38,7 @@ export function useInvalidateSupport() {
   return () => Promise.all([
     qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/api/support') }),
     qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/api/pledges') }),
+    qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/api/impact') }),
     qc.invalidateQueries({ queryKey: getGetSupportActivityQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetSupportDemonstrationsQueryKey() }),
     qc.invalidateQueries({ queryKey: getGetMemberDashboardQueryKey() }),

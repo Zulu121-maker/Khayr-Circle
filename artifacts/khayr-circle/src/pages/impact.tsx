@@ -5,6 +5,7 @@ import { useGetCommunityImpact } from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { InlineError } from '@/components/support/support-ui';
+import { useDemoMode } from '@/demo/demo-context';
 
 const METRIC_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   mealsProvided: Utensils,
@@ -18,6 +19,7 @@ const METRIC_ICONS: Record<string, ComponentType<{ size?: number; strokeWidth?: 
 };
 
 function ImpactContent() {
+  const { isDemo } = useDemoMode();
   const [selectedCity, setSelectedCity] = useState<string>('');
   const query = useGetCommunityImpact(selectedCity ? { city: selectedCity } : undefined);
   const data = query.data;
@@ -25,11 +27,14 @@ function ImpactContent() {
   return (
     <div className="kc-page">
       <header className="kc-page-head">
-        <p className="kc-kicker">Community Impact · Actual platform records</p>
+        <p className="kc-kicker">
+          {isDemo ? 'Community Impact · Illustrative Fictional Demo Totals' : 'Community Impact · Actual platform records'}
+        </p>
         <h1 className="serif">Goodness measured <em>with honesty.</em></h1>
         <p>
-          Every figure below reflects real completed or active records on KhayrCircle, with different units and fulfilment
-          methods kept strictly separate. There are no donor rankings, leaderboards or public beneficiary identities.
+          {isDemo
+            ? 'All figures below are illustrative fictional Barrie and Ontario totals combined with your live local demo completions, with different units kept strictly separate and no donor rankings or financial metrics.'
+            : 'Every figure below reflects real completed or active records on KhayrCircle, with different units and fulfilment methods kept strictly separate. There are no donor rankings, leaderboards or public beneficiary identities.'}
         </p>
       </header>
 

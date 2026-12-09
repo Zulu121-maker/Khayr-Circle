@@ -1,14 +1,34 @@
 import {
   ApiError,
+  PledgeStatus,
+  SupportListingKind,
+  SupportStatus,
   setRequestInterceptor,
   type InterceptedRequest,
+  type MemberDeletionRequestInput,
   type MemberOnboarding,
   type MemberPreferences,
-  type MemberDeletionRequestInput,
+  type Pledge,
+  type PledgeAction,
+  type PledgeInput,
+  type SupportInput,
+  type SupportInterest,
+  type SupportListing,
+  type SupportMatch,
+  type SupportMatchAction,
+  type SupportMessageInput,
+  type SupportPlanInput,
+  type SupportReport,
 } from '@workspace/api-client-react';
 import {
+  DEMO_PLEDGE_DEMONSTRATIONS,
+  DEMO_SUPPORT_DEMONSTRATIONS,
+} from './demo-seed';
+import {
   appendDemoActivity,
+  buildDemoCommunityImpact,
   buildDemoPrivacySummary,
+  buildDemoSupportActivity,
   loadDemoState,
   readStoredDemoActive,
   updateDemoState,
@@ -28,12 +48,13 @@ function makeApiError(
   return new ApiError(response, body, { method: request.method, url: request.url });
 }
 
-function parsePath(rawUrl: string): string {
+function parseUrl(rawUrl: string): { path: string; searchParams: URLSearchParams } {
   try {
     const u = new URL(rawUrl, 'http://demo.local');
-    return u.pathname;
+    return { path: u.pathname, searchParams: u.searchParams };
   } catch {
-    return rawUrl.split('?')[0] || rawUrl;
+    const [path, qs] = rawUrl.split('?');
+    return { path: path || rawUrl, searchParams: new URLSearchParams(qs || '') };
   }
 }
 
@@ -58,19 +79,50 @@ function parseJsonBody<T>(body: BodyInit | null | undefined, request: Intercepte
   }
 }
 
+const PROHIBITED_FINANCIAL_RE =
+  /\b(e-?transfer|etransfer|venmo|paypal|cashapp|cash\s+app|wire\s+transfer|bank\s+account|donate\s+\$|dollar|cad\s*\d|\$\s*\d+|send\s+money|direct\s+cash)\b/i;
+
+function assertNoFinancialContent(text: string, request: InterceptedRequest): void {
+  if (PROHIBITED_FINANCIAL_RE.test(text)) {
+    throw makeApiError(
+      400,
+      'Bad Request',
+      {
+        error:
+          'KhayrCircle coordinates practical goods, meals, time and verified services—never cash, e-transfers or direct financial payments.',
+        code: 'PROHIBITED_CONTENT',
+      },
+      request,
+    );
+  }
+}
+
+function nextPeriodStartFor(startsOn: string, frequency: string): string | null {
+  if (frequency === 'One-time') return null;
+  const d = new Date(`${startsOn}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  if (frequency === 'Weekly') d.setUTCDate(d.getUTCDate() + 7);
+  else if (frequency === 'Monthly') d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 /**
- * Fail-closed local API router for Phase 12B.
- * Handles core member, onboarding, settings, and dashboard overview fixtures.
- * Any unimplemented route throws a local ApiError(501) and NEVER reaches fetch().
+ * Fail-closed local API router for Phase 12B + Phase 12C.
+ * Handles Member, Onboarding, Settings, Dashboard, Support Exchange,
+ * Khayr Pledges, Community Impact, and Demo-only counterpart simulation.
+ * Unimplemented Phase 12D modules (Care Circles mutations, Professionals,
+ * Community Table, Organizations, Governance) fail closed with ApiError(501)
+ * and NEVER reach fetch().
  */
 export async function demoApiInterceptor(request: InterceptedRequest): Promise<unknown> {
-  const path = parsePath(request.url);
+  const { path, searchParams } = parseUrl(request.url);
   const method = request.method.toUpperCase();
 
   if (method === 'GET' && path === '/api/healthz') {
     return { status: 'ok' };
   }
 
+  // ==================== MEMBER / ONBOARDING / SETTINGS ====================
   if (method === 'GET' && path === '/api/member/me') {
     return loadDemoState().member;
   }
@@ -108,10 +160,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
 
   if (method === 'GET' && path === '/api/member/dashboard') {
     const state = loadDemoState();
-    return {
-      member: state.member,
-      activity: state.activity,
-    };
+    return { member: state.member, activity: state.activity };
   }
 
   if (method === 'GET' && path === '/api/member/privacy-summary') {
@@ -137,25 +186,655 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
     return buildDemoPrivacySummary(next);
   }
 
+  // ==================== SUPPORT EXCHANGE ====================
   if (method === 'GET' && path === '/api/support/activity') {
-    return loadDemoState().supportActivity;
+    return buildDemoSupportActivity(loadDemoState());
   }
 
+  if (method === 'GET' && path === '/api/support/demonstrations') {
+    return DEMO_SUPPORT_DEMONSTRATIONS;
+  }
+
+  if (method === 'GET' && path === '/api/support/listings') {
+    const state = loadDemoState();
+    const kind = searchParams.get('kind');
+    const category = searchParams.get('category');
+    const city = searchParams.get('city')?.trim().toLowerCase();
+    const q = searchParams.get('q')?.trim().toLowerCase();
+
+    return state.listings.filter((l) => {
+      if (l.status === SupportStatus.Cancelled || l.status === SupportStatus.Fulfilled) return false;
+      if (!l.acceptingInterest && !l.isMine) return false;
+      if (kind && l.kind !== kind) return false;
+      if (category && l.category !== category) return false;
+      if (city && !l.city.toLowerCase().includes(city)) return false;
+      if (
+        q &&
+        !`${l.title} ${l.description} ${l.city} ${l.category} ${l.eligibility}`
+          .toLowerCase()
+          .includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  if (method === 'POST' && path === '/api/support/listings') {
+    const payload = parseJsonBody<SupportInput>(request.body, request);
+    assertNoFinancialContent(`${payload.title} ${payload.description}`, request);
+    let created!: SupportListing;
+    updateDemoState((draft) => {
+      const id = draft.nextId++;
+      created = {
+        id,
+        kind: payload.kind as SupportListingKind,
+        category: payload.category,
+        title: payload.title.trim(),
+        description: payload.description.trim(),
+        city: payload.city.trim(),
+        quantity: payload.quantity,
+        remainingQuantity: payload.quantity,
+        reservedQuantity: 0,
+        fulfilledQuantity: 0,
+        availability: payload.availability.trim(),
+        availableFrom: payload.availableFrom,
+        availableUntil: payload.availableUntil ?? null,
+        expiresOn: payload.expiresOn ?? null,
+        status: SupportStatus.Open,
+        isMine: true,
+        createdAt: new Date().toISOString(),
+        matchReason: payload.kind === 'Offer' ? 'Your active community offer' : 'Your active request',
+        pledgeId: null,
+        unit: null,
+        eligibility: '',
+        contributorType: payload.kind === 'Offer' ? 'Individual' : null,
+        acceptingInterest: true,
+      };
+      draft.listings.unshift(created);
+      appendDemoActivity(
+        draft,
+        `Published ${payload.kind === 'Offer' ? 'support offer' : 'support request'}: ${created.title}`,
+      );
+    });
+    return created;
+  }
+
+  const listingMatch = path.match(/^\/api\/support\/listings\/(\d+)$/);
+  if (listingMatch) {
+    const listingId = Number(listingMatch[1]);
+    if (method === 'GET') {
+      const found = loadDemoState().listings.find((l) => l.id === listingId);
+      if (!found) {
+        throw makeApiError(404, 'Not Found', { error: 'Listing not found.', code: 'NOT_FOUND' }, request);
+      }
+      return found;
+    }
+    if (method === 'PATCH') {
+      const payload = parseJsonBody<Partial<SupportInput>>(request.body, request);
+      assertNoFinancialContent(`${payload.title ?? ''} ${payload.description ?? ''}`, request);
+      let updated!: SupportListing;
+      updateDemoState((draft) => {
+        const idx = draft.listings.findIndex((l) => l.id === listingId);
+        if (idx === -1) {
+          throw makeApiError(404, 'Not Found', { error: 'Listing not found.', code: 'NOT_FOUND' }, request);
+        }
+        const current = draft.listings[idx];
+        if (!current.isMine) {
+          throw makeApiError(403, 'Forbidden', { error: 'You can only edit your own listings.', code: 'FORBIDDEN' }, request);
+        }
+        const committed = current.reservedQuantity + current.fulfilledQuantity;
+        const nextQty = payload.quantity ?? current.quantity;
+        if (nextQty < committed) {
+          throw makeApiError(
+            409,
+            'Conflict',
+            { error: `Quantity cannot be lower than the ${committed} already reserved or fulfilled.`, code: 'CAPACITY_CONFLICT' },
+            request,
+          );
+        }
+        updated = {
+          ...current,
+          title: payload.title?.trim() || current.title,
+          description: payload.description?.trim() || current.description,
+          category: payload.category ?? current.category,
+          city: payload.city?.trim() || current.city,
+          quantity: nextQty,
+          remainingQuantity: nextQty - committed,
+          availability: payload.availability?.trim() || current.availability,
+          availableFrom: payload.availableFrom ?? current.availableFrom,
+          availableUntil: payload.availableUntil !== undefined ? payload.availableUntil : current.availableUntil,
+          expiresOn: payload.expiresOn !== undefined ? payload.expiresOn : current.expiresOn,
+        };
+        draft.listings[idx] = updated;
+        appendDemoActivity(draft, `Updated listing: ${updated.title}`);
+      });
+      return updated;
+    }
+  }
+
+  const withdrawMatch = path.match(/^\/api\/support\/listings\/(\d+)\/withdraw$/);
+  if (withdrawMatch && method === 'POST') {
+    const listingId = Number(withdrawMatch[1]);
+    let updated!: SupportListing;
+    updateDemoState((draft) => {
+      const listing = draft.listings.find((l) => l.id === listingId);
+      if (!listing) {
+        throw makeApiError(404, 'Not Found', { error: 'Listing not found.', code: 'NOT_FOUND' }, request);
+      }
+      if (!listing.isMine) {
+        throw makeApiError(403, 'Forbidden', { error: 'You can only withdraw your own listings.', code: 'FORBIDDEN' }, request);
+      }
+      if (listing.reservedQuantity > 0) {
+        throw makeApiError(
+          409,
+          'Conflict',
+          { error: 'Active matches must be completed or cancelled before withdrawing this listing.', code: 'ACTIVE_COMMITMENTS' },
+          request,
+        );
+      }
+      listing.status = SupportStatus.Cancelled;
+      listing.remainingQuantity = 0;
+      listing.acceptingInterest = false;
+      updated = listing;
+      appendDemoActivity(draft, `Withdrew listing: ${listing.title}`);
+    });
+    return updated;
+  }
+
+  const interestMatch = path.match(/^\/api\/support\/listings\/(\d+)\/interest$/);
+  if (interestMatch && method === 'POST') {
+    const listingId = Number(interestMatch[1]);
+    const payload = parseJsonBody<SupportInterest>(request.body, request);
+    let createdMatch!: SupportMatch;
+    updateDemoState((draft) => {
+      const listing = draft.listings.find((l) => l.id === listingId);
+      if (!listing) {
+        throw makeApiError(404, 'Not Found', { error: 'Listing not found.', code: 'NOT_FOUND' }, request);
+      }
+      if (listing.isMine) {
+        throw makeApiError(400, 'Bad Request', { error: 'You cannot reserve your own listing.', code: 'SELF_RESPONSE' }, request);
+      }
+      if (!listing.acceptingInterest || listing.status !== SupportStatus.Open) {
+        throw makeApiError(409, 'Conflict', { error: 'This listing is not currently accepting new reservations.', code: 'NOT_ACCEPTING' }, request);
+      }
+      const qty = Math.max(1, Number(payload.quantity || 1));
+      if (qty > listing.remainingQuantity) {
+        throw makeApiError(
+          409,
+          'Conflict',
+          { error: `Only ${listing.remainingQuantity} remaining on this listing.`, code: 'INSUFFICIENT_CAPACITY' },
+          request,
+        );
+      }
+      const duplicate = draft.matches.find(
+        (m) => m.listing.id === listingId && (m.status === SupportStatus.Pending || m.status === SupportStatus.Matched),
+      );
+      if (duplicate) {
+        throw makeApiError(
+          409,
+          'Conflict',
+          { error: 'You already have an active match on this listing.', code: 'DUPLICATE_INTEREST' },
+          request,
+        );
+      }
+
+      let sourceListing: SupportListing | null = null;
+      if (payload.sourceListingId) {
+        const src = draft.listings.find((l) => l.id === payload.sourceListingId && l.isMine);
+        if (src && src.remainingQuantity >= qty) {
+          src.remainingQuantity -= qty;
+          src.reservedQuantity += qty;
+          sourceListing = src;
+        }
+      }
+
+      listing.remainingQuantity -= qty;
+      listing.reservedQuantity += qty;
+
+      const matchId = draft.nextId++;
+      createdMatch = {
+        id: matchId,
+        status: SupportStatus.Pending,
+        quantity: qty,
+        listing,
+        sourceListing,
+        isInitiator: true,
+        isProvider: listing.kind === SupportListingKind.Request,
+        canAccept: false,
+        plan: null,
+        planAgreedByYou: false,
+        planAgreedByOther: false,
+        fulfilledByYou: false,
+        fulfilledByOther: false,
+        messages: [],
+        createdAt: new Date().toISOString(),
+      };
+      draft.matches.unshift(createdMatch);
+      appendDemoActivity(
+        draft,
+        `Reserved ${qty} on ${listing.title} (awaiting counterpart acceptance)`,
+      );
+    });
+    return createdMatch;
+  }
+
+  const reportMatch = path.match(/^\/api\/support\/listings\/(\d+)\/reports$/);
+  if (reportMatch && method === 'POST') {
+    const listingId = Number(reportMatch[1]);
+    const payload = parseJsonBody<SupportReport>(request.body, request);
+    updateDemoState((draft) => {
+      const existing = draft.reports.find((r) => r.listingId === listingId);
+      if (existing) {
+        throw makeApiError(
+          409,
+          'Conflict',
+          { error: 'You have already submitted a safeguarding report for this listing in this demo session.', code: 'DUPLICATE_REPORT' },
+          request,
+        );
+      }
+      draft.reports.push({
+        id: draft.nextId++,
+        listingId,
+        reason: payload.reason,
+        details: payload.details.trim(),
+        createdAt: new Date().toISOString(),
+      });
+      appendDemoActivity(draft, `Submitted private safeguarding report on listing #${listingId} (local demo only)`);
+    });
+    return { message: 'Thank you. Your private safeguarding report was recorded in this local demo session.' };
+  }
+
+  // ==================== SUPPORT MATCHES ====================
+  const matchGet = path.match(/^\/api\/support\/matches\/(\d+)$/);
+  if (matchGet && method === 'GET') {
+    const matchId = Number(matchGet[1]);
+    const found = loadDemoState().matches.find((m) => m.id === matchId);
+    if (!found) {
+      throw makeApiError(404, 'Not Found', { error: 'Match not found.', code: 'NOT_FOUND' }, request);
+    }
+    return found;
+  }
+
+  const matchPlan = path.match(/^\/api\/support\/matches\/(\d+)\/plan$/);
+  if (matchPlan && method === 'PUT') {
+    const matchId = Number(matchPlan[1]);
+    const payload = parseJsonBody<SupportPlanInput>(request.body, request);
+    assertNoFinancialContent(payload.notes || '', request);
+    let updated!: SupportMatch;
+    updateDemoState((draft) => {
+      const m = draft.matches.find((x) => x.id === matchId);
+      if (!m) {
+        throw makeApiError(404, 'Not Found', { error: 'Match not found.', code: 'NOT_FOUND' }, request);
+      }
+      if (m.status !== SupportStatus.Matched) {
+        throw makeApiError(409, 'Conflict', { error: 'Plans can only be saved for active matches.', code: 'INVALID_STATE' }, request);
+      }
+      m.plan = {
+        method: payload.method,
+        scheduledFor: payload.scheduledFor,
+        notes: (payload.notes || '').trim(),
+      };
+      m.planAgreedByYou = true;
+      m.planAgreedByOther = false;
+      updated = m;
+      appendDemoActivity(draft, `Saved private fulfilment plan for ${m.listing.title}`);
+    });
+    return updated;
+  }
+
+  const matchMessages = path.match(/^\/api\/support\/matches\/(\d+)\/messages$/);
+  if (matchMessages && method === 'POST') {
+    const matchId = Number(matchMessages[1]);
+    const payload = parseJsonBody<SupportMessageInput>(request.body, request);
+    assertNoFinancialContent(payload.body || '', request);
+    let createdMsg!: { id: number; body: string; isMine: boolean; createdAt: string };
+    updateDemoState((draft) => {
+      const m = draft.matches.find((x) => x.id === matchId);
+      if (!m) {
+        throw makeApiError(404, 'Not Found', { error: 'Match not found.', code: 'NOT_FOUND' }, request);
+      }
+      if (m.status !== SupportStatus.Matched) {
+        throw makeApiError(409, 'Conflict', { error: 'Messaging is only open on active matches.', code: 'INVALID_STATE' }, request);
+      }
+      createdMsg = {
+        id: draft.nextId++,
+        body: payload.body.trim(),
+        isMine: true,
+        createdAt: new Date().toISOString(),
+      };
+      m.messages.push(createdMsg);
+    });
+    return createdMsg;
+  }
+
+  const matchActions = path.match(/^\/api\/support\/matches\/(\d+)\/actions$/);
+  if (matchActions && method === 'POST') {
+    const matchId = Number(matchActions[1]);
+    const payload = parseJsonBody<SupportMatchAction>(request.body, request);
+    let updated!: SupportMatch;
+    updateDemoState((draft) => {
+      const m = draft.matches.find((x) => x.id === matchId);
+      if (!m) {
+        throw makeApiError(404, 'Not Found', { error: 'Match not found.', code: 'NOT_FOUND' }, request);
+      }
+      const listing = draft.listings.find((l) => l.id === m.listing.id);
+      const source = m.sourceListing ? draft.listings.find((l) => l.id === m.sourceListing!.id) : undefined;
+
+      if (payload.action === 'accept') {
+        if (m.status !== SupportStatus.Pending || !m.canAccept) {
+          throw makeApiError(409, 'Conflict', { error: 'This match is not awaiting your acceptance.', code: 'INVALID_STATE' }, request);
+        }
+        m.status = SupportStatus.Matched;
+        m.canAccept = false;
+        appendDemoActivity(draft, `Accepted match for ${m.listing.title}`);
+      } else if (payload.action === 'agree_plan') {
+        if (m.status !== SupportStatus.Matched || !m.plan) {
+          throw makeApiError(409, 'Conflict', { error: 'No saved plan to agree to.', code: 'INVALID_STATE' }, request);
+        }
+        m.planAgreedByYou = true;
+        appendDemoActivity(draft, `Agreed to fulfilment plan for ${m.listing.title}`);
+      } else if (payload.action === 'fulfil') {
+        if (m.status !== SupportStatus.Matched || !m.planAgreedByYou || !m.planAgreedByOther) {
+          throw makeApiError(409, 'Conflict', { error: 'Both members must agree to a plan before confirming completion.', code: 'INVALID_STATE' }, request);
+        }
+        m.fulfilledByYou = true;
+        if (m.fulfilledByOther) {
+          m.status = SupportStatus.Fulfilled;
+          if (listing) {
+            listing.reservedQuantity = Math.max(0, listing.reservedQuantity - m.quantity);
+            listing.fulfilledQuantity += m.quantity;
+          }
+          if (source) {
+            source.reservedQuantity = Math.max(0, source.reservedQuantity - m.quantity);
+            source.fulfilledQuantity += m.quantity;
+          }
+          if (!draft.countedFulfilledMatchIds.includes(m.id)) {
+            draft.countedFulfilledMatchIds.push(m.id);
+          }
+          appendDemoActivity(draft, `Mutually completed support for ${m.listing.title}`);
+        } else {
+          appendDemoActivity(draft, `Confirmed your completion for ${m.listing.title} (awaiting other member)`);
+        }
+      } else if (payload.action === 'cancel') {
+        if (m.status !== SupportStatus.Pending && m.status !== SupportStatus.Matched) {
+          throw makeApiError(409, 'Conflict', { error: 'Completed or cancelled matches cannot be cancelled.', code: 'INVALID_STATE' }, request);
+        }
+        m.status = SupportStatus.Cancelled;
+        m.canAccept = false;
+        if (listing) {
+          listing.reservedQuantity = Math.max(0, listing.reservedQuantity - m.quantity);
+          listing.remainingQuantity = Math.min(listing.quantity - listing.fulfilledQuantity, listing.remainingQuantity + m.quantity);
+        }
+        if (source) {
+          source.reservedQuantity = Math.max(0, source.reservedQuantity - m.quantity);
+          source.remainingQuantity = Math.min(source.quantity - source.fulfilledQuantity, source.remainingQuantity + m.quantity);
+        }
+        appendDemoActivity(draft, `Cancelled match for ${m.listing.title} and released reserved quantity`);
+      }
+      updated = m;
+    });
+    return updated;
+  }
+
+  // ==================== DEMO-ONLY COUNTERPART SIMULATION ====================
+  const simOther = path.match(/^\/api\/demo\/matches\/(\d+)\/simulate-other$/);
+  if (simOther && method === 'POST') {
+    const matchId = Number(simOther[1]);
+    const payload = parseJsonBody<{ action: 'accept' | 'agree_plan' | 'fulfil' | 'reply' }>(request.body, request);
+    let updated!: SupportMatch;
+    updateDemoState((draft) => {
+      const m = draft.matches.find((x) => x.id === matchId);
+      if (!m) {
+        throw makeApiError(404, 'Not Found', { error: 'Match not found.', code: 'NOT_FOUND' }, request);
+      }
+      const listing = draft.listings.find((l) => l.id === m.listing.id);
+      const source = m.sourceListing ? draft.listings.find((l) => l.id === m.sourceListing!.id) : undefined;
+
+      if (payload.action === 'accept' && m.status === SupportStatus.Pending && !m.canAccept) {
+        m.status = SupportStatus.Matched;
+        m.messages.push({
+          id: draft.nextId++,
+          body: 'Assalamu alaikum! (Simulated counterpart) I have accepted this match — let us coordinate a convenient public pickup or drop-off time.',
+          isMine: false,
+          createdAt: new Date().toISOString(),
+        });
+        appendDemoActivity(draft, `Simulated counterpart accepted match for ${m.listing.title}`);
+      } else if (payload.action === 'agree_plan' && m.status === SupportStatus.Matched && m.plan) {
+        m.planAgreedByOther = true;
+        m.messages.push({
+          id: draft.nextId++,
+          body: '(Simulated counterpart) That plan and time work well for me. Agreed!',
+          isMine: false,
+          createdAt: new Date().toISOString(),
+        });
+        appendDemoActivity(draft, `Simulated counterpart agreed to fulfilment plan for ${m.listing.title}`);
+      } else if (payload.action === 'fulfil' && m.status === SupportStatus.Matched && m.planAgreedByYou && m.planAgreedByOther) {
+        m.fulfilledByOther = true;
+        if (m.fulfilledByYou) {
+          m.status = SupportStatus.Fulfilled;
+          if (listing) {
+            listing.reservedQuantity = Math.max(0, listing.reservedQuantity - m.quantity);
+            listing.fulfilledQuantity += m.quantity;
+          }
+          if (source) {
+            source.reservedQuantity = Math.max(0, source.reservedQuantity - m.quantity);
+            source.fulfilledQuantity += m.quantity;
+          }
+          if (!draft.countedFulfilledMatchIds.includes(m.id)) {
+            draft.countedFulfilledMatchIds.push(m.id);
+          }
+          appendDemoActivity(draft, `Mutually completed support for ${m.listing.title} (counterpart confirmed)`);
+        } else {
+          appendDemoActivity(draft, `Simulated counterpart confirmed completion for ${m.listing.title}`);
+        }
+      } else if (payload.action === 'reply' && m.status === SupportStatus.Matched) {
+        m.messages.push({
+          id: draft.nextId++,
+          body: '(Simulated counterpart) Thank you for the update! Everything is set on my end—looking forward to completing this smoothly.',
+          isMine: false,
+          createdAt: new Date().toISOString(),
+        });
+      }
+      updated = m;
+    });
+    return updated;
+  }
+
+  // ==================== KHAYR PLEDGES ====================
   if (method === 'GET' && path === '/api/pledges') {
-    return loadDemoState().myPledges;
+    return loadDemoState().pledges;
   }
 
+  if (method === 'GET' && path === '/api/pledges/demonstrations') {
+    return DEMO_PLEDGE_DEMONSTRATIONS;
+  }
+
+  if (method === 'POST' && path === '/api/pledges') {
+    const payload = parseJsonBody<PledgeInput>(request.body, request);
+    assertNoFinancialContent(`${payload.title} ${payload.description}`, request);
+    let created!: Pledge;
+    updateDemoState((draft) => {
+      const pledgeId = draft.nextId++;
+      const listingId = draft.nextId++;
+      const periodId = draft.nextId++;
+      const now = new Date().toISOString();
+      const nextPeriodStart = nextPeriodStartFor(payload.startsOn, payload.frequency);
+
+      const backingListing: SupportListing = {
+        id: listingId,
+        kind: SupportListingKind.Offer,
+        category: payload.category,
+        title: payload.title.trim(),
+        description: payload.description.trim(),
+        city: payload.city.trim(),
+        quantity: payload.quantity,
+        remainingQuantity: payload.quantity,
+        reservedQuantity: 0,
+        fulfilledQuantity: 0,
+        availability: payload.availability.trim(),
+        availableFrom: payload.startsOn,
+        availableUntil: payload.endsOn ?? null,
+        expiresOn: null,
+        status: SupportStatus.Open,
+        isMine: true,
+        createdAt: now,
+        matchReason: `Backed by your ${payload.frequency} Khayr Pledge`,
+        pledgeId,
+        unit: payload.unit.trim(),
+        eligibility: (payload.eligibility || '').trim(),
+        contributorType: payload.contributorType,
+        acceptingInterest: true,
+      };
+      draft.listings.unshift(backingListing);
+
+      created = {
+        id: pledgeId,
+        title: payload.title.trim(),
+        description: payload.description.trim(),
+        category: payload.category,
+        contributorType: payload.contributorType,
+        city: payload.city.trim(),
+        quantity: payload.quantity,
+        unit: payload.unit.trim(),
+        frequency: payload.frequency,
+        startsOn: payload.startsOn,
+        endsOn: payload.endsOn ?? null,
+        availability: payload.availability.trim(),
+        eligibility: (payload.eligibility || '').trim(),
+        anonymousContribution: !!payload.anonymousContribution,
+        status: PledgeStatus.Active,
+        nextPeriodStart,
+        availableQuantity: payload.quantity,
+        reservedQuantity: 0,
+        fulfilledQuantity: 0,
+        periods: [{ id: periodId, startsOn: payload.startsOn, endsOn: nextPeriodStart, listing: backingListing }],
+        createdAt: now,
+      };
+      draft.pledges.unshift(created);
+      appendDemoActivity(draft, `Created ${created.frequency} Khayr Pledge: ${created.title}`);
+    });
+    return created;
+  }
+
+  const pledgeGetPatch = path.match(/^\/api\/pledges\/(\d+)$/);
+  if (pledgeGetPatch) {
+    const pledgeId = Number(pledgeGetPatch[1]);
+    if (method === 'GET') {
+      const found = loadDemoState().pledges.find((p) => p.id === pledgeId);
+      if (!found) {
+        throw makeApiError(404, 'Not Found', { error: 'Pledge not found.', code: 'NOT_FOUND' }, request);
+      }
+      return found;
+    }
+    if (method === 'PATCH') {
+      const payload = parseJsonBody<Partial<PledgeInput>>(request.body, request);
+      assertNoFinancialContent(`${payload.title ?? ''} ${payload.description ?? ''}`, request);
+      let updated!: Pledge;
+      updateDemoState((draft) => {
+        const p = draft.pledges.find((x) => x.id === pledgeId);
+        if (!p) {
+          throw makeApiError(404, 'Not Found', { error: 'Pledge not found.', code: 'NOT_FOUND' }, request);
+        }
+        const liveListing = p.periods[0] ? draft.listings.find((l) => l.id === p.periods[0].listing.id) : undefined;
+        const committed = liveListing ? liveListing.reservedQuantity + liveListing.fulfilledQuantity : p.reservedQuantity + p.fulfilledQuantity;
+        const nextQty = payload.quantity ?? p.quantity;
+        if (nextQty < committed) {
+          throw makeApiError(
+            409,
+            'Conflict',
+            { error: `Quantity cannot be lower than the ${committed} already reserved or fulfilled in this period.`, code: 'CAPACITY_CONFLICT' },
+            request,
+          );
+        }
+        p.title = payload.title?.trim() || p.title;
+        p.description = payload.description?.trim() || p.description;
+        p.category = payload.category ?? p.category;
+        p.city = payload.city?.trim() || p.city;
+        p.quantity = nextQty;
+        p.unit = payload.unit?.trim() || p.unit;
+        p.availability = payload.availability?.trim() || p.availability;
+        p.eligibility = payload.eligibility !== undefined ? payload.eligibility.trim() : p.eligibility;
+        if (payload.anonymousContribution !== undefined) p.anonymousContribution = payload.anonymousContribution;
+        if (payload.endsOn !== undefined) p.endsOn = payload.endsOn;
+
+        if (liveListing) {
+          liveListing.title = p.title;
+          liveListing.description = p.description;
+          liveListing.category = p.category;
+          liveListing.city = p.city;
+          liveListing.quantity = nextQty;
+          liveListing.remainingQuantity = nextQty - committed;
+          liveListing.unit = p.unit;
+          liveListing.availability = p.availability;
+          liveListing.eligibility = p.eligibility;
+        }
+        updated = p;
+        appendDemoActivity(draft, `Updated Khayr Pledge: ${p.title}`);
+      });
+      return updated;
+    }
+  }
+
+  const pledgeActions = path.match(/^\/api\/pledges\/(\d+)\/actions$/);
+  if (pledgeActions && method === 'POST') {
+    const pledgeId = Number(pledgeActions[1]);
+    const payload = parseJsonBody<PledgeAction>(request.body, request);
+    let updated!: Pledge;
+    updateDemoState((draft) => {
+      const p = draft.pledges.find((x) => x.id === pledgeId);
+      if (!p) {
+        throw makeApiError(404, 'Not Found', { error: 'Pledge not found.', code: 'NOT_FOUND' }, request);
+      }
+      const liveListing = p.periods[0] ? draft.listings.find((l) => l.id === p.periods[0].listing.id) : undefined;
+      if (payload.action === 'pause') {
+        if (p.status !== PledgeStatus.Active) {
+          throw makeApiError(409, 'Conflict', { error: 'Only active pledges can be paused.', code: 'INVALID_STATE' }, request);
+        }
+        p.status = PledgeStatus.Paused;
+        if (liveListing) liveListing.acceptingInterest = false;
+        appendDemoActivity(draft, `Paused Khayr Pledge: ${p.title}`);
+      } else if (payload.action === 'resume') {
+        if (p.status !== PledgeStatus.Paused) {
+          throw makeApiError(409, 'Conflict', { error: 'Only paused pledges can be resumed.', code: 'INVALID_STATE' }, request);
+        }
+        p.status = PledgeStatus.Active;
+        if (liveListing) liveListing.acceptingInterest = true;
+        appendDemoActivity(draft, `Resumed Khayr Pledge: ${p.title}`);
+      } else if (payload.action === 'discontinue') {
+        if (p.status === PledgeStatus.Discontinued || p.status === PledgeStatus.Completed) {
+          throw makeApiError(409, 'Conflict', { error: 'This pledge is already ended.', code: 'INVALID_STATE' }, request);
+        }
+        p.status = PledgeStatus.Discontinued;
+        p.nextPeriodStart = null;
+        if (liveListing) {
+          liveListing.acceptingInterest = false;
+          liveListing.status = liveListing.reservedQuantity > 0 ? SupportStatus.Pending : SupportStatus.Cancelled;
+        }
+        appendDemoActivity(draft, `Discontinued Khayr Pledge: ${p.title} (existing commitments preserved)`);
+      }
+      updated = p;
+    });
+    return updated;
+  }
+
+  // ==================== COMMUNITY IMPACT ====================
+  if (method === 'GET' && path === '/api/impact') {
+    return buildDemoCommunityImpact(loadDemoState(), searchParams.get('city'));
+  }
+
+  // Minimal empty Care Circles overview list so DashboardPage renders cleanly until Phase 12D
   if (method === 'GET' && path === '/api/circles') {
     return loadDemoState().myCircles;
   }
 
-  // Fail-closed: never fall through to production network requests.
+  // Fail-closed: unimplemented Phase 12D modules NEVER fall through to production fetch().
   throw makeApiError(
     501,
-    'Not Implemented in Phase 12B Demo',
+    'Not Implemented in Phase 12C Demo',
     {
       error:
-        'This module is queued for the next interactive demo phase. Isolated Demo Mode blocked any production network request.',
+        'This module is queued for Phase 12D of the interactive demo. Isolated Demo Mode blocked any production network request.',
       code: 'DEMO_ENDPOINT_UNSUPPORTED',
     },
     request,

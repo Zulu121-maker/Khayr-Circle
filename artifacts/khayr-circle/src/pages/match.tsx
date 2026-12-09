@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, useParams } from 'wouter';
-import { ArrowLeft, Check, Lock, RefreshCw, Send } from 'lucide-react';
+import { ArrowLeft, Check, Lock, RefreshCw, Send, Sparkles } from 'lucide-react';
 import {
+  customFetch,
   getGetSupportMatchQueryKey, useActOnSupportMatch, useGetSupportMatch, useSaveSupportPlan, useSendSupportMessage,
   type SupportMatch, type SupportMatchActionAction, type SupportPlanInputMethod,
 } from '@workspace/api-client-react';
 import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, ConfirmBox, InlineError, PrivacyNote, StatusPill, authRedirect } from '@/components/support/support-ui';
+import { useDemoMode } from '@/demo/demo-context';
 import { errorMessage, formatDate } from '@/lib/member';
 import { PLAN_METHODS, sensitiveIssue, toLocalInput, useInvalidateSupport } from '@/lib/support';
 import { ProBadge } from '@/components/professionals/pro-ui';
@@ -106,6 +108,96 @@ function Messages({ m, onDone, refetch, fetching }: { m: SupportMatch; onDone: (
   );
 }
 
+function DemoCounterpartPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unknown> }) {
+  const { isDemo } = useDemoMode();
+  const [busy, setBusy] = useState(false);
+  if (!isDemo || m.status === 'Fulfilled' || m.status === 'Cancelled') return null;
+
+  const canSimAccept = m.status === 'Pending' && !m.canAccept;
+  const canSimAgreePlan = m.status === 'Matched' && !!m.plan && m.planAgreedByYou && !m.planAgreedByOther;
+  const canSimFulfil = m.status === 'Matched' && m.planAgreedByYou && m.planAgreedByOther && !m.fulfilledByOther;
+  const canSimReply = m.status === 'Matched';
+
+  if (!canSimAccept && !canSimAgreePlan && !canSimFulfil && !canSimReply) return null;
+
+  const trigger = async (action: 'accept' | 'agree_plan' | 'fulfil' | 'reply') => {
+    setBusy(true);
+    try {
+      await customFetch(`/api/demo/matches/${m.id}/simulate-other`, {
+        method: 'POST',
+        body: JSON.stringify({ action }),
+      });
+      await onDone();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section
+      className="kc-panel kc-panel-soft"
+      data-testid="panel-demo-counterpart"
+      style={{ borderColor: 'rgba(181, 146, 82, 0.45)', background: '#fbf7ec' }}
+    >
+      <div className="kc-panel-head" style={{ marginBottom: 8 }}>
+        <h2 className="serif" style={{ fontSize: 18, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <Sparkles size={15} color="#806635" /> Demo-only counterpart controls
+        </h2>
+        <span className="kca-badge kca-badge-demo">Simulated</span>
+      </div>
+      <p className="kc-help" style={{ marginBottom: 12 }}>
+        Simulate the other neighbour&apos;s response to experience the full multi-party workflow locally.
+      </p>
+      <div style={{ display: 'grid', gap: 8 }}>
+        {canSimAccept && (
+          <button
+            type="button"
+            className="kc-btn kc-btn-primary"
+            disabled={busy}
+            onClick={() => trigger('accept')}
+            data-testid="button-demo-sim-accept"
+          >
+            Simulate other member accepting match
+          </button>
+        )}
+        {canSimAgreePlan && (
+          <button
+            type="button"
+            className="kc-btn kc-btn-primary"
+            disabled={busy}
+            onClick={() => trigger('agree_plan')}
+            data-testid="button-demo-sim-agree-plan"
+          >
+            Simulate other member agreeing to plan
+          </button>
+        )}
+        {canSimFulfil && (
+          <button
+            type="button"
+            className="kc-btn kc-btn-gold"
+            disabled={busy}
+            onClick={() => trigger('fulfil')}
+            data-testid="button-demo-sim-fulfil"
+          >
+            Simulate other member confirming completion
+          </button>
+        )}
+        {canSimReply && (
+          <button
+            type="button"
+            className="kc-btn kc-btn-quiet"
+            disabled={busy}
+            onClick={() => trigger('reply')}
+            data-testid="button-demo-sim-reply"
+          >
+            Simulate reply in private thread
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Body() {
   const id = Number(useParams<{ id: string }>().id);
   const q = useGetSupportMatch(id, { query: { enabled: Number.isFinite(id), queryKey: getGetSupportMatchQueryKey(id), retry: false } });
@@ -155,6 +247,7 @@ function Body() {
                 {confirm && <ConfirmBox testid={confirm} text={confirmText[confirm]} confirmLabel="Confirm" pending={act.isPending} onConfirm={() => run(confirm)} onCancel={() => setConfirm(null)} />}
                 {!!act.error && <div className="kc-alert" role="alert">{errorMessage(act.error, 'That action could not be completed.')}</div>}
               </section>
+              <DemoCounterpartPanel m={m} onDone={invalidate} />
               <PrivacyNote />
             </aside>
           </div>
