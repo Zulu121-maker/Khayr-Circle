@@ -15,6 +15,12 @@ export const VENUE_TYPES = Object.values(TableVenueType) as TableVenueType[];
 /** Shared cross-actor polling; private queries are never cached after unmount. */
 export const TABLE_POLL = { refetchInterval: 30_000, refetchOnWindowFocus: true, refetchOnMount: 'always' as const, retry: false } as const;
 export const TABLE_PRIVATE = { ...TABLE_POLL, gcTime: 0 } as const;
+export const TABLE_ACTION_RESULT = {
+  confirm: 'Guest confirmed',
+  decline: 'Seat request declined',
+  cancel: 'Seat cancelled',
+  attended: 'Guest attendance recorded',
+} as const;
 
 const PREFIXES = ['/api/table', '/api/member/dashboard', '/api/member/activity', '/api/support', '/api/circles'];
 

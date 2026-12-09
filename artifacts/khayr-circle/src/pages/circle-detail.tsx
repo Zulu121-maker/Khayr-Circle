@@ -14,6 +14,7 @@ import { CareDisclaimer, CirclePill, InviteLinkBox } from '@/components/circles/
 import { useToast } from '@/hooks/use-toast';
 import { CIRCLE_CATEGORIES, DEFAULT_TIMEFRAME, POLL, addDays, circleCounts, isOpenTask, isoDay, labelFor, me, niceDateTime, niceDay, useInvalidateCircles, useCareMetadata } from '@/lib/circles';
 import { errorMessage } from '@/lib/member';
+import { DemoParticipantControl } from '@/demo/demo-participant-controls';
 
 type Tab = 'overview' | 'tasks' | 'schedule' | 'coordination' | 'membership';
 type TaskAct = { action: CircleTaskActionAction; participantId?: number; listingId?: number; eligibilityConfirmed?: boolean };
@@ -85,7 +86,7 @@ function TaskCard({ c, t }: { c: CareCircle; t: CircleTask }) {
           </>}
           {mine && t.assignmentAccepted && t.status === 'Assigned' && !t.completedByContributor && !linked && <button className="kc-btn kc-btn-quiet" disabled={busy} onClick={() => run(t.id, { action: 'start' }, 'Marked in progress')} data-testid={`button-start-${t.id}`}><Play size={14} /> Start</button>}
           {mine && t.assignmentAccepted && !t.completedByContributor && !linked && <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'complete' }, 'Marked done. The coordinator will confirm.')} data-testid={`button-complete-${t.id}`}><Check size={14} /> Mark done</button>}
-          {coord && t.completedByContributor && <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'confirm_complete' }, 'Completion confirmed')} data-testid={`button-confirm-complete-${t.id}`}><ShieldCheck size={14} /> Confirm completion</button>}
+          {coord && !mine && t.completedByContributor && <button className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'confirm_complete' }, 'Completion confirmed')} data-testid={`button-confirm-complete-${t.id}`}><ShieldCheck size={14} /> Confirm completion</button>}
           {coord && t.status === 'Unassigned' && !linked && <>
             {t.volunteerIds.map((v) => <button key={v} className="kc-btn kc-btn-primary" disabled={busy} onClick={() => run(t.id, { action: 'approve', participantId: v }, 'Volunteer approved')} data-testid={`button-approve-${t.id}-${v}`}><Check size={14} /> Approve {labelFor(c, v)}</button>)}
             <span className="kcc-inline">
@@ -103,6 +104,9 @@ function TaskCard({ c, t }: { c: CareCircle; t: CircleTask }) {
         confirmLabel={confirm === 'cancel' ? 'Cancel occurrence' : 'Stop repeating'} onCancel={() => setConfirm(null)}
         onConfirm={() => run(t.id, { action: confirm }, confirm === 'cancel' ? 'Occurrence cancelled' : 'Recurrence stopped', () => setConfirm(null))} />}
       {findOpen && coord && t.status === 'Unassigned' && <Resources c={c} t={t} />}
+      {active && t.status === 'Unassigned' && t.volunteeredByYou && !coord && <DemoParticipantControl path={`/api/demo/circles/${c.id}/tasks/${t.id}/simulate-other`} action="approve" label="Simulate coordinator approving your offer" />}
+      {active && t.completedByContributor && mine && t.status !== 'Completed' && <DemoParticipantControl path={`/api/demo/circles/${c.id}/tasks/${t.id}/simulate-other`} action="confirm_complete" label="Simulate independent coordinator confirming the care task" />}
+      {active && coord && !mine && t.assignmentAccepted && !t.completedByContributor && t.status !== 'Completed' && <DemoParticipantControl path={`/api/demo/circles/${c.id}/tasks/${t.id}/simulate-other`} action="complete" label="Simulate assigned contributor marking the care task done" />}
     </article>
   );
 }

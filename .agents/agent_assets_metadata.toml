@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "WkP6IcyRv-VISHxHcfunT"
+uri = "file://reports/phase12d-contextual-audit.html"
+type = "html"
+title = "Phase 12D contextual workflow audit"
+description = "Findings, root causes, corrections, 90 passing tests, browser coverage and production workflow limits."
+logical_id = "d790fc63-3d6f-49c6-bbd5-801d2f6e6d72"
+content_hash = "sha256:0430ab59b6bd73ba53b5d84f1791bec92ead1f61954a08e60f6cc044c992ff51"
+size = 28834
+mtime_ms = 1796799250893
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/d790fc63-3d6f-49c6-bbd5-801d2f6e6d72/724fbce6-8149-4cc4-aff6-7e36c6f4733e"
+storage_version_token = "1796799251518316"
+content_type = "text/html"

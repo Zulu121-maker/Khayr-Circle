@@ -67,7 +67,7 @@ export function SupportForm({ kind, defaultCity, initial, pending, error, saved,
         </div>
         <div className="kc-field">
           <label className="kc-label" htmlFor="sf-title">Short title</label>
-          <input id="sf-title" className="kc-input" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={isOffer ? 'Weekly grocery run in south Barrie' : 'Groceries for a student this week'} aria-invalid={!!errors.title} data-testid="input-title" />
+          <input id="sf-title" className="kc-input" maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={isOffer ? 'Describe the contribution you can offer' : 'Describe the practical support you need'} aria-invalid={!!errors.title} data-testid="input-title" />
           {err('title')}
         </div>
         <div className="kc-field">

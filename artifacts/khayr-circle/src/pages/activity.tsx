@@ -6,10 +6,13 @@ import { MemberGate } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, EmptyState, InlineError, ListingCard, StatusPill, authRedirect } from '@/components/support/support-ui';
 import { formatDate } from '@/lib/member';
+import { matchContext } from '@/lib/contribution-context';
+import { useDemoMode } from '@/demo/demo-context';
 
-export function nextStep(m: SupportMatch): string {
+export function nextStep(m: SupportMatch, optionalPlan = false): string {
   if (m.status === 'Pending') return m.canAccept ? 'Your acceptance is needed' : 'Waiting for the other member to accept';
   if (m.status === 'Matched') {
+    if (optionalPlan) return m.fulfilledByYou ? 'Waiting for independent completion confirmation' : matchContext(m).coordination;
     if (!m.plan) return 'Propose a private plan';
     if (!m.planAgreedByYou) return 'Review and agree the plan';
     if (!m.planAgreedByOther) return 'Waiting for plan agreement';
@@ -20,11 +23,12 @@ export function nextStep(m: SupportMatch): string {
 }
 
 export function MatchRow({ m }: { m: SupportMatch }) {
+  const { isDemo } = useDemoMode();
   return (
     <Link href={`/matches/${m.id}`} className="kcs-card" data-testid={`card-match-${m.id}`}>
       <div><span className="kcs-kind">{m.isProvider ? 'You are supporting' : 'You are receiving'} · {m.listing.category}</span><h3 className="serif">{m.listing.title}</h3></div>
       <div className="kcs-card-side"><StatusPill status={m.status} /><ArrowRight size={16} color="#9c7d45" /></div>
-      <div className="kcs-card-meta"><span>Quantity {m.quantity}</span><span>Started {formatDate(m.createdAt)}</span><span style={{ color: '#806635', fontWeight: 700 }}>{nextStep(m)}</span></div>
+      <div className="kcs-card-meta"><span>Quantity {m.quantity}</span><span>Started {formatDate(m.createdAt)}</span><span style={{ color: '#806635', fontWeight: 700 }}>{nextStep(m, isDemo)}</span></div>
     </Link>
   );
 }

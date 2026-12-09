@@ -12,6 +12,7 @@ import { ProBadge, ProNotice } from '@/components/professionals/pro-ui';
 import { proBlocked } from '@/lib/professionals';
 import { errorMessage, errorStatus, formatDate } from '@/lib/member';
 import { REPORT_REASONS, formatDay, isExpired, useInvalidateSupport } from '@/lib/support';
+import { contributionContext } from '@/lib/contribution-context';
 
 function Facts({ l }: { l: SupportListing }) {
   const total = Math.max(l.quantity, 1);
@@ -83,6 +84,7 @@ function OwnerTools({ l }: { l: SupportListing }) {
 }
 
 function InterestPanel({ l }: { l: SupportListing }) {
+  const ctx = contributionContext(l);
   const [, navigate] = useLocation();
   const interest = useExpressSupportInterest();
   const invalidate = useInvalidateSupport();
@@ -109,7 +111,8 @@ function InterestPanel({ l }: { l: SupportListing }) {
   };
   return (
     <section className="kc-panel">
-      <div className="kc-panel-head"><h2 className="serif">{l.kind === 'Offer' ? 'Ask to receive' : 'Offer to help'}</h2></div>
+      <div className="kc-panel-head"><h2 className="serif">{l.kind === 'Offer' ? `Request ${ctx.noun}` : 'Offer to help'}</h2></div>
+      <p className="kc-help">{ctx.coordination} Private communication opens only after the listing owner accepts your response.</p>
       {unavailable ? <p className="kc-empty">This listing is not available to reserve right now.</p> : (
         <div className="kc-fields" style={{ gap: 16 }}>
           <div className="kc-field">

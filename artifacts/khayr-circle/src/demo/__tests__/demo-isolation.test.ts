@@ -173,7 +173,7 @@ test('Phase 12B fail-closed on unimplemented and failing endpoints: never falls 
 
     await assert.rejects(
       () => customFetch('/api/admin/reports'),
-      (err: unknown) => err instanceof ApiError && err.status === 501,
+      (err: unknown) => err instanceof ApiError && err.status === 403,
     );
 
     // Even if an interceptor throws an unexpected non-ApiError exception, customFetch fails closed.

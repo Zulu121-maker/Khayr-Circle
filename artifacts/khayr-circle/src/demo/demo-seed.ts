@@ -19,6 +19,7 @@ import {
   type SupportListing,
   type SupportMatch,
 } from '@workspace/api-client-react';
+import { makePhase12DSeedData, type DemoPhase12DData } from './demo-seed-phase12d';
 
 export interface DemoSupportReportRecord {
   id: number;
@@ -51,8 +52,8 @@ export interface DemoImpactBaseline {
   suppressedCitiesCount: number;
 }
 
-export interface DemoFixtureState {
-  version: 2;
+export interface DemoFixtureState extends DemoPhase12DData {
+  version: 3;
   member: Member;
   activity: MemberActivity[];
   deletionNote: string | null;
@@ -64,7 +65,6 @@ export interface DemoFixtureState {
   /** Tracks match IDs already counted in live impact deltas to guarantee zero double-counting. */
   countedFulfilledMatchIds: number[];
   impactBaseline: DemoImpactBaseline;
-  /** Reserved for Phase 12D Care Circles module (empty list keeps Dashboard overview clean). */
   myCircles: CareCircle[];
 }
 
@@ -718,19 +718,29 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
     },
   ];
 
+  const phase12d = makePhase12DSeedData();
+
   return {
-    version: 2,
+    version: 3,
     member,
     activity,
     deletionNote: null,
-    nextId: 700,
+    nextId: 13000,
     listings: [
+      ...phase12d.professionalListings,
       listing201,
-      listing202,
       listing203,
       listing204,
       listing205,
       listing206,
+      {
+        ...listing201, id: 208, category: SupportCategory.Transportation,
+        title: 'Neighbourhood Community Journeys (Illustrative)',
+        description: 'A fictional local contributor offers practical journeys to reviewed public community gatherings in Barrie. Agree the route, meeting point, accessibility and timing privately.',
+        quantity: 4, remainingQuantity: 4, reservedQuantity: 0, fulfilledQuantity: 0,
+        unit: 'journeys', eligibility: '', availability: 'Weekday afternoons by agreement',
+        matchReason: 'Same city (Barrie) · Practical community transportation',
+      },
       listing210,
       pledgeListing301,
       pledgeListing302,
@@ -764,6 +774,7 @@ export function makeInitialDemoState(onboardingComplete = true): DemoFixtureStat
       },
       suppressedCitiesCount: 2,
     },
-    myCircles: [],
+    ...phase12d,
+    myCircles: phase12d.circles,
   };
 }

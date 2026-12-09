@@ -17,7 +17,7 @@ import { makeInitialDemoState, type DemoFixtureState } from './demo-seed';
 export type { DemoFixtureState };
 
 export const DEMO_ACTIVE_KEY = 'khayrcircle_demo_active_v1';
-export const DEMO_STATE_KEY = 'khayrcircle_demo_state_v2';
+export const DEMO_STATE_KEY = 'khayrcircle_demo_state_v3';
 
 let _memoryActive = false;
 let _memoryState: DemoFixtureState | null = null;
@@ -46,7 +46,7 @@ function isValidDemoState(value: unknown): value is DemoFixtureState {
   if (!value || typeof value !== 'object') return false;
   const v = value as Partial<DemoFixtureState>;
   return (
-    v.version === 2 &&
+    v.version === 3 &&
     !!v.member &&
     typeof v.member.id === 'number' &&
     typeof v.member.fullName === 'string' &&
@@ -63,12 +63,35 @@ function isValidDemoState(value: unknown): value is DemoFixtureState {
     Array.isArray(v.reports) &&
     Array.isArray(v.countedFulfilledMatchIds) &&
     !!v.impactBaseline &&
-    Array.isArray(v.myCircles)
+    Array.isArray(v.myCircles) &&
+    Array.isArray(v.circles) &&
+    Array.isArray(v.tableGatherings) &&
+    Array.isArray(v.organizations) &&
+    Array.isArray(v.adminReports)
+    && typeof v.simulatedReviewer === 'boolean'
+    && Array.isArray(v.professionalReviews)
+    && Array.isArray(v.tableHostReviews)
+    && Array.isArray(v.organizationReviews)
+    && Array.isArray(v.circleInviteTokens)
+    && Array.isArray(v.countedCircleTaskIds)
+    && Array.isArray(v.countedTableAttendanceIds)
+    && Array.isArray(v.organizationInvitations)
+    && Array.isArray(v.adminAudit)
+    && !!v.tableThreadMessages
+    && !!v.memberAccountStatuses
   );
 }
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function normalizeStoredContext(state: DemoFixtureState): DemoFixtureState {
+  // Remove only the obsolete generated demo acceptance; never rewrite user messages.
+  for (const m of state.matches) {
+    m.messages = m.messages.filter(message => message.body !== 'Assalamu alaikum! (Simulated counterpart) I have accepted this match — let us coordinate a convenient public pickup or drop-off time.');
+  }
+  return state;
 }
 
 function persistState(state: DemoFixtureState): void {
@@ -119,7 +142,7 @@ export function setDemoActiveFlag(active: boolean): void {
 
 export function loadDemoState(): DemoFixtureState {
   if (_memoryState && isValidDemoState(_memoryState)) {
-    return clone(_memoryState);
+    return normalizeStoredContext(clone(_memoryState));
   }
   const storage = getSafeSessionStorage();
   if (storage) {
@@ -129,7 +152,7 @@ export function loadDemoState(): DemoFixtureState {
         const parsed: unknown = JSON.parse(raw);
         if (isValidDemoState(parsed)) {
           _memoryState = clone(parsed);
-          return clone(parsed);
+          return normalizeStoredContext(clone(parsed));
         }
       }
     } catch {
@@ -176,7 +199,7 @@ export function appendDemoActivity(state: DemoFixtureState, title: string): void
 export function syncLinkedPledgesAndMatches(state: DemoFixtureState): void {
   const byId = new Map<number, SupportListing>(state.listings.map((l) => [l.id, l]));
 
-  for (const pledge of state.pledges) {
+  for (const pledge of [...state.pledges, ...(state.professionalPledges ?? [])]) {
     for (const period of pledge.periods) {
       const live = byId.get(period.listing.id);
       if (live) {
@@ -196,6 +219,41 @@ export function syncLinkedPledgesAndMatches(state: DemoFixtureState): void {
       if (src) match.sourceListing = clone(src);
     }
   }
+  for (const c of state.circles) {
+    for (const t of c.tasks) {
+      if (!t.matchId) continue;
+      const m = state.matches.find(m => m.id === t.matchId);
+      if (!m) continue;
+      t.matchStatus = m.status;
+      if (m.status === 'Fulfilled') {
+        t.status = 'Completed';
+        t.completedByContributor = true;
+        if (!state.countedCircleTaskIds.includes(t.id)) state.countedCircleTaskIds.push(t.id);
+      } else if (m.status === 'Cancelled') {
+        t.matchId = null; t.matchStatus = null;
+      }
+    }
+  }
+  for (const org of state.organizations) {
+    for (const r of org.resources) {
+      const gathering = r.kind === 'Gathering' ? state.tableGatherings.find(g => g.id === r.sourceId) : undefined;
+      const offer = r.kind === 'Offer' ? byId.get(r.sourceId) : undefined;
+      const pledge = r.kind === 'Pledge' ? state.pledges.find(p => p.id === r.sourceId) : undefined;
+      if (gathering) {
+        const { attendance, myAttendance, venueName, venueAddress, arrivalInstructions, hostName, ...publicFields } = gathering;
+        r.gathering = clone(publicFields);
+      }
+      if (offer) r.offer = clone(offer);
+      if (pledge) r.pledge = clone(pledge);
+      r.title = (gathering ?? offer ?? pledge)?.title ?? r.title;
+      r.available = r.paused ? 0 : gathering?.availableSeats ?? offer?.remainingQuantity ?? pledge?.availableQuantity ?? r.available;
+      r.reserved = gathering?.reservedSeats ?? offer?.reservedQuantity ?? pledge?.reservedQuantity ?? r.reserved;
+      r.fulfilled = gathering?.attendedSeats ?? offer?.fulfilledQuantity ?? pledge?.fulfilledQuantity ?? r.fulfilled;
+    }
+    org.statistics = org.resources.map(r => ({ kind: r.kind, unit: r.unit, basis: r.basis, available: r.available, reserved: r.reserved, fulfilled: r.fulfilled }));
+  }
+  // Keep myCircles mirrored with circles so Dashboard overview always matches Care Circles
+  state.myCircles = state.circles.filter(c => c.participants.some(p => p.isYou && p.active));
 }
 
 export function buildDemoSupportActivity(state: DemoFixtureState): SupportActivity {
@@ -220,8 +278,14 @@ export function buildDemoPrivacySummary(state: DemoFixtureState): MemberPrivacyS
   const activePledges = state.pledges.filter(
     (p) => p.status === PledgeStatus.Active || p.status === PledgeStatus.Paused,
   ).length;
-  const activeCircles = state.myCircles.filter(
+  const activeCircles = state.circles.filter(
     (c) => c.status === 'Active' || c.status === 'Pending consent',
+  ).length;
+  const activeTableReservations = state.tableGatherings.filter(
+    (g) => g.myAttendance && (g.myAttendance.status === 'Requested' || g.myAttendance.status === 'Confirmed'),
+  ).length;
+  const activeOrganizations = state.organizations.filter(
+    (o) => o.organization.status === 'Approved',
   ).length;
 
   return {
@@ -233,8 +297,8 @@ export function buildDemoPrivacySummary(state: DemoFixtureState): MemberPrivacyS
       activeMatches,
       activePledges,
       activeCircles,
-      activeTableReservations: 0,
-      activeOrganizations: 0,
+      activeTableReservations,
+      activeOrganizations,
     },
     auditRetentionNote:
       'Simulated Demo Mode: no real member data, emails, or audit records exist on the server. Resetting or exiting Demo Mode clears this local browser session.',
@@ -267,7 +331,7 @@ export function buildDemoCommunityImpact(state: DemoFixtureState, selectedCityPa
   for (const m of newFulfilled) {
     if (seen.has(m.id)) continue;
     seen.add(m.id);
-    if (m.listing.professional || m.listing.category === SupportCategory.Professional_services) {
+    if (m.listing.professional || m.sourceListing?.professional || m.listing.category === SupportCategory.Professional_services) {
       deltaProfessional += m.quantity;
     } else if (m.listing.category === SupportCategory.Food_and_groceries) {
       if (m.listing.unit && /meal/i.test(m.listing.unit)) {
@@ -282,17 +346,23 @@ export function buildDemoCommunityImpact(state: DemoFixtureState, selectedCityPa
     }
   }
 
-  const activeBarriePledges = state.pledges.filter((p) => p.status === PledgeStatus.Active).length;
+  const activeBarriePledges = [...state.pledges, ...(state.professionalPledges ?? [])].filter((p) => p.status === PledgeStatus.Active).length;
+  // Newly completed Care Circle tasks beyond initial seed (#8303 is in baseline)
+  const deltaCircleTasks = new Set(
+    state.countedCircleTaskIds.filter((id) => id !== 8303),
+  ).size;
+  const deltaTableAttendance = new Set(state.countedTableAttendanceIds).size;
+  const approvedOrgsCount = state.organizations.filter((o) => o.organization.status === 'Approved').length;
 
   const barrieRaw = {
     mealsProvided: b.barrie.mealsProvided + deltaMeals,
     groceriesAndEssentials: b.barrie.groceriesAndEssentials + deltaGroceries,
     completedPracticalSupport: b.barrie.completedPracticalSupport + deltaPractical,
     professionalContributions: b.barrie.professionalContributions + deltaProfessional,
-    completedCareCircleTasks: b.barrie.completedCareCircleTasks,
-    communityTableAttendance: b.barrie.communityTableAttendance,
+    completedCareCircleTasks: b.barrie.completedCareCircleTasks + deltaCircleTasks,
+    communityTableAttendance: b.barrie.communityTableAttendance + deltaTableAttendance,
     activePledges: activeBarriePledges,
-    approvedOrganizations: b.barrie.approvedOrganizations,
+    approvedOrganizations: approvedOrgsCount,
   };
 
   const gtaRaw = { ...b.gta };
@@ -371,11 +441,11 @@ export function buildDemoCommunityImpact(state: DemoFixtureState, selectedCityPa
       },
       {
         key: 'professionalSessionsFulfilled',
-        label: 'External professional sessions (Illustrative)',
+        label: 'Professional contributions completed (Illustrative)',
         value: suppressSmallCount(scope.professionalContributions),
         unit: 'sessions',
-        basis: 'Verified external practice appointments completed',
-        description: 'Complimentary external appointments coordinated without collecting clinical or legal records.',
+        basis: 'Completed professional consultations, learning and mentoring sessions',
+        description: 'External professional consultations and practical expertise shared without collecting client records.',
       },
       {
         key: 'careCircleTasksCompleted',
@@ -391,7 +461,7 @@ export function buildDemoCommunityImpact(state: DemoFixtureState, selectedCityPa
         value: suppressSmallCount(scope.communityTableAttendance),
         unit: 'seats',
         basis: 'Confirmed adult attendance at approved public venues',
-        description: 'Shared iftar and community meals hosted at reviewed public venues.',
+        description: 'Year-round shared meals, welcome gatherings and companionship at reviewed public venues.',
       },
       {
         key: 'activeRecurringPledges',
@@ -416,6 +486,6 @@ export function buildDemoCommunityImpact(state: DemoFixtureState, selectedCityPa
     suppressedCitiesCount: b.suppressedCitiesCount,
     privacyNote:
       'All metrics on this screen are illustrative fictional Barrie & GTA demo totals plus your live session completions. Counts between 1 and 4 are suppressed as "< 5" to prevent beneficiary re-identification.',
-    isReviewer: false,
+    isReviewer: state.simulatedReviewer,
   };
 }

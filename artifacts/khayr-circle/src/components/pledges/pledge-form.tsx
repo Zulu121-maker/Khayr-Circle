@@ -115,9 +115,9 @@ export function PledgeForm({ initial, defaultCity, lockSchedule, pending, server
 
         <div className="kcp-step"><span>03</span><h2 className="serif">Availability and fit</h2></div>
         <div className="kc-field"><label className="kc-label" htmlFor="pl-avail">Availability</label>
-          <input id="pl-avail" className="kc-input" maxLength={300} value={availability} onChange={(e) => setAvailability(e.target.value)} placeholder="Fridays after 5 pm, pickup near Finch station" aria-invalid={!!errors.availability} data-testid="input-pledge-availability" />{err('availability')}</div>
+          <input id="pl-avail" className="kc-input" maxLength={300} value={availability} onChange={(e) => setAvailability(e.target.value)} placeholder="Days and times you are available; coordinate privately after acceptance" aria-invalid={!!errors.availability} data-testid="input-pledge-availability" />{err('availability')}</div>
         <div className="kc-field"><label className="kc-label" htmlFor="pl-elig">Reasonable criteria <em>optional</em></label>
-          <input id="pl-elig" className="kc-input" maxLength={300} value={eligibility} onChange={(e) => setEligibility(e.target.value)} placeholder="Students in Barrie; halal meals only; can collect in person" aria-invalid={!!errors.eligibility} data-testid="input-pledge-eligibility" />
+          <input id="pl-elig" className="kc-input" maxLength={300} value={eligibility} onChange={(e) => setEligibility(e.target.value)} placeholder="Who this contribution is for and any practical limits" aria-invalid={!!errors.eligibility} data-testid="input-pledge-eligibility" />
           <p className="kc-help">Practical, non-sensitive criteria only. Do not ask about income, health, immigration or faith status. No proof is collected; requesters confirm fit and you decide.</p>{err('eligibility')}</div>
 
         <div className="kc-ack"><label><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} data-testid="checkbox-anonymous" /><span>Prefer to contribute anonymously</span></label>

@@ -33,6 +33,9 @@ import {
   readStoredDemoActive,
   updateDemoState,
 } from './demo-store';
+import { handlePhase12DRoute } from './demo-handlers-phase12d';
+import { matchContext } from '../lib/contribution-context';
+import { cancelDemoCommitment } from './demo-capacity';
 
 function makeApiError(
   status: number,
@@ -97,6 +100,21 @@ function assertNoFinancialContent(text: string, request: InterceptedRequest): vo
   }
 }
 
+function requireProfessionalProfile(category: string, request: InterceptedRequest) {
+  if (category !== 'Professional services') return undefined;
+  const profile = loadDemoState().myProfessionalProfile;
+  if (!profile || profile.status !== 'Verified' || !profile.eligible || (profile.expiresOn && profile.expiresOn < new Date().toISOString().slice(0, 10))) {
+    throw makeApiError(403, 'Forbidden', { error: 'Current professional review is required before publishing professional services.', code: 'VERIFICATION_REQUIRED' }, request);
+  }
+  return { category: profile.category, regulated: profile.regulated, status: profile.status, expiresOn: profile.expiresOn, externalOnly: profile.regulated || profile.contributionMethod === 'External professional practice' };
+}
+
+function assertNoClientRecords(text: string, request: InterceptedRequest) {
+  if (/\b(diagnos\w*|medical histor(?:y|ies)|patient records?|medical records?|health records?|health card|SIN number|social insurance|tax returns?|legal (?:case )?documents?|case files?|passport|test results?|prescription number|bank (?:account|statement)|financial account|credit card)\b/i.test(text)) {
+    throw makeApiError(400, 'Bad Request', { error: 'Use private coordination for logistics only. Do not share clinical, legal, identity or financial records.', code: 'PRIVATE_RECORDS_PROHIBITED' }, request);
+  }
+}
+
 function nextPeriodStartFor(startsOn: string, frequency: string): string | null {
   if (frequency === 'One-time') return null;
   const d = new Date(`${startsOn}T12:00:00Z`);
@@ -107,11 +125,10 @@ function nextPeriodStartFor(startsOn: string, frequency: string): string | null 
 }
 
 /**
- * Fail-closed local API router for Phase 12B + Phase 12C.
+ * Fail-closed local API router for the interactive demonstration.
  * Handles Member, Onboarding, Settings, Dashboard, Support Exchange,
  * Khayr Pledges, Community Impact, and Demo-only counterpart simulation.
- * Unimplemented Phase 12D modules (Care Circles mutations, Professionals,
- * Community Table, Organizations, Governance) fail closed with ApiError(501)
+ * Phase 12D modules use local actor gates; unknown endpoints fail with ApiError(501)
  * and NEVER reach fetch().
  */
 export async function demoApiInterceptor(request: InterceptedRequest): Promise<unknown> {
@@ -201,10 +218,14 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
     const category = searchParams.get('category');
     const city = searchParams.get('city')?.trim().toLowerCase();
     const q = searchParams.get('q')?.trim().toLowerCase();
+    const professionalOnly = searchParams.get('professionalOnly') === 'true';
+    const profession = searchParams.get('profession');
 
     return state.listings.filter((l) => {
       if (l.status === SupportStatus.Cancelled || l.status === SupportStatus.Fulfilled) return false;
       if (!l.acceptingInterest && !l.isMine) return false;
+      if (professionalOnly && !l.professional) return false;
+      if (profession && l.professional?.category !== profession) return false;
       if (kind && l.kind !== kind) return false;
       if (category && l.category !== category) return false;
       if (city && !l.city.toLowerCase().includes(city)) return false;
@@ -222,6 +243,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
 
   if (method === 'POST' && path === '/api/support/listings') {
     const payload = parseJsonBody<SupportInput>(request.body, request);
+    const professional = requireProfessionalProfile(payload.category, request);
     assertNoFinancialContent(`${payload.title} ${payload.description}`, request);
     let created!: SupportListing;
     updateDemoState((draft) => {
@@ -250,6 +272,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         eligibility: '',
         contributorType: payload.kind === 'Offer' ? 'Individual' : null,
         acceptingInterest: true,
+        ...(professional ? { professional } : {}),
       };
       draft.listings.unshift(created);
       appendDemoActivity(
@@ -367,8 +390,17 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
           request,
         );
       }
-      const duplicate = draft.matches.find(
-        (m) => m.listing.id === listingId && (m.status === SupportStatus.Pending || m.status === SupportStatus.Matched),
+        if (!Number.isInteger(Number(payload.quantity)) || Number(payload.quantity) < 1 || !payload.consent) {
+          throw makeApiError(400, 'Bad Request', { error: 'A positive whole quantity and consent are required.', code: 'INVALID_INPUT' }, request);
+        }
+        if (listing.professional && (listing.professional.status !== 'Verified' || (!!listing.professional.expiresOn && listing.professional.expiresOn < new Date().toISOString().slice(0, 10)))) {
+          throw makeApiError(403, 'Forbidden', { error: 'Current professional verification is required before new commitments.', code: 'VERIFICATION_REQUIRED' }, request);
+        }
+        if (listing.eligibility && payload.eligibilityConfirmed !== true) {
+          throw makeApiError(400, 'Bad Request', { error: 'Confirm the stated eligibility without uploading proof.', code: 'ELIGIBILITY_REQUIRED' }, request);
+        }
+        const duplicate = draft.matches.find(
+          (m) => m.isInitiator && m.listing.id === listingId && (m.status === SupportStatus.Pending || m.status === SupportStatus.Matched),
       );
       if (duplicate) {
         throw makeApiError(
@@ -382,11 +414,12 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
       let sourceListing: SupportListing | null = null;
       if (payload.sourceListingId) {
         const src = draft.listings.find((l) => l.id === payload.sourceListingId && l.isMine);
-        if (src && src.remainingQuantity >= qty) {
-          src.remainingQuantity -= qty;
-          src.reservedQuantity += qty;
-          sourceListing = src;
+        if (!src || src.kind === listing.kind || src.category !== listing.category || src.city !== listing.city || !src.acceptingInterest || src.remainingQuantity < qty) {
+          throw makeApiError(409, 'Conflict', { error: 'Choose your own compatible opposite listing with sufficient available capacity.', code: 'INCOMPATIBLE_SOURCE' }, request);
         }
+        src.remainingQuantity -= qty;
+        src.reservedQuantity += qty;
+        sourceListing = src;
       }
 
       listing.remainingQuantity -= qty;
@@ -440,6 +473,13 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         details: payload.details.trim(),
         createdAt: new Date().toISOString(),
       });
+      draft.adminReports.unshift({
+        source: 'support', id: draft.reports.at(-1)!.id, status: 'Pending',
+        reason: payload.reason, details: payload.details.trim(),
+        targetLabel: `Listing #${listingId} (Illustrative)`, subjectMemberId: null,
+        subjectAccountStatus: null, resolutionNotes: '', createdAt: new Date().toISOString(),
+        reviewedAt: null, isSelfInvolved: false,
+      });
       appendDemoActivity(draft, `Submitted private safeguarding report on listing #${listingId} (local demo only)`);
     });
     return { message: 'Thank you. Your private safeguarding report was recorded in this local demo session.' };
@@ -470,6 +510,10 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
       if (m.status !== SupportStatus.Matched) {
         throw makeApiError(409, 'Conflict', { error: 'Plans can only be saved for active matches.', code: 'INVALID_STATE' }, request);
       }
+      if (!matchContext(m).methods.includes(payload.method)) {
+        throw makeApiError(400, 'Bad Request', { error: 'Choose a coordination method relevant to this contribution.', code: 'IRRELEVANT_METHOD' }, request);
+      }
+      if (matchContext(m).externalOnly) assertNoClientRecords(payload.notes ?? '', request);
       m.plan = {
         method: payload.method,
         scheduledFor: payload.scheduledFor,
@@ -497,6 +541,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
       if (m.status !== SupportStatus.Matched) {
         throw makeApiError(409, 'Conflict', { error: 'Messaging is only open on active matches.', code: 'INVALID_STATE' }, request);
       }
+      if (matchContext(m).externalOnly) assertNoClientRecords(payload.body, request);
       createdMsg = {
         id: draft.nextId++,
         body: payload.body.trim(),
@@ -535,8 +580,8 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         m.planAgreedByYou = true;
         appendDemoActivity(draft, `Agreed to fulfilment plan for ${m.listing.title}`);
       } else if (payload.action === 'fulfil') {
-        if (m.status !== SupportStatus.Matched || !m.planAgreedByYou || !m.planAgreedByOther) {
-          throw makeApiError(409, 'Conflict', { error: 'Both members must agree to a plan before confirming completion.', code: 'INVALID_STATE' }, request);
+        if (m.status !== SupportStatus.Matched || m.fulfilledByYou) {
+          throw makeApiError(409, 'Conflict', { error: 'Completion requires an active mutually accepted contribution and cannot be repeated.', code: 'INVALID_STATE' }, request);
         }
         m.fulfilledByYou = true;
         if (m.fulfilledByOther) {
@@ -560,16 +605,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         if (m.status !== SupportStatus.Pending && m.status !== SupportStatus.Matched) {
           throw makeApiError(409, 'Conflict', { error: 'Completed or cancelled matches cannot be cancelled.', code: 'INVALID_STATE' }, request);
         }
-        m.status = SupportStatus.Cancelled;
-        m.canAccept = false;
-        if (listing) {
-          listing.reservedQuantity = Math.max(0, listing.reservedQuantity - m.quantity);
-          listing.remainingQuantity = Math.min(listing.quantity - listing.fulfilledQuantity, listing.remainingQuantity + m.quantity);
-        }
-        if (source) {
-          source.reservedQuantity = Math.max(0, source.reservedQuantity - m.quantity);
-          source.remainingQuantity = Math.min(source.quantity - source.fulfilledQuantity, source.remainingQuantity + m.quantity);
-        }
+        cancelDemoCommitment(draft, m);
         appendDemoActivity(draft, `Cancelled match for ${m.listing.title} and released reserved quantity`);
       }
       updated = m;
@@ -593,12 +629,6 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
 
       if (payload.action === 'accept' && m.status === SupportStatus.Pending && !m.canAccept) {
         m.status = SupportStatus.Matched;
-        m.messages.push({
-          id: draft.nextId++,
-          body: 'Assalamu alaikum! (Simulated counterpart) I have accepted this match — let us coordinate a convenient public pickup or drop-off time.',
-          isMine: false,
-          createdAt: new Date().toISOString(),
-        });
         appendDemoActivity(draft, `Simulated counterpart accepted match for ${m.listing.title}`);
       } else if (payload.action === 'agree_plan' && m.status === SupportStatus.Matched && m.plan) {
         m.planAgreedByOther = true;
@@ -609,7 +639,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
           createdAt: new Date().toISOString(),
         });
         appendDemoActivity(draft, `Simulated counterpart agreed to fulfilment plan for ${m.listing.title}`);
-      } else if (payload.action === 'fulfil' && m.status === SupportStatus.Matched && m.planAgreedByYou && m.planAgreedByOther) {
+      } else if (payload.action === 'fulfil' && m.status === SupportStatus.Matched && !m.fulfilledByOther) {
         m.fulfilledByOther = true;
         if (m.fulfilledByYou) {
           m.status = SupportStatus.Fulfilled;
@@ -631,7 +661,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
       } else if (payload.action === 'reply' && m.status === SupportStatus.Matched) {
         m.messages.push({
           id: draft.nextId++,
-          body: '(Simulated counterpart) Thank you for the update! Everything is set on my end—looking forward to completing this smoothly.',
+          body: `(Simulated counterpart) ${matchContext(m).coordination} Thank you for the update.`,
           isMine: false,
           createdAt: new Date().toISOString(),
         });
@@ -652,6 +682,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
 
   if (method === 'POST' && path === '/api/pledges') {
     const payload = parseJsonBody<PledgeInput>(request.body, request);
+    const professional = requireProfessionalProfile(payload.category, request);
     assertNoFinancialContent(`${payload.title} ${payload.description}`, request);
     let created!: Pledge;
     updateDemoState((draft) => {
@@ -685,6 +716,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         eligibility: (payload.eligibility || '').trim(),
         contributorType: payload.contributorType,
         acceptingInterest: true,
+        ...(professional ? { professional } : {}),
       };
       draft.listings.unshift(backingListing);
 
@@ -710,6 +742,7 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
         fulfilledQuantity: 0,
         periods: [{ id: periodId, startsOn: payload.startsOn, endsOn: nextPeriodStart, listing: backingListing }],
         createdAt: now,
+        ...(professional ? { professionalContribution: true } : {}),
       };
       draft.pledges.unshift(created);
       appendDemoActivity(draft, `Created ${created.frequency} Khayr Pledge: ${created.title}`);
@@ -823,18 +856,19 @@ export async function demoApiInterceptor(request: InterceptedRequest): Promise<u
     return buildDemoCommunityImpact(loadDemoState(), searchParams.get('city'));
   }
 
-  // Minimal empty Care Circles overview list so DashboardPage renders cleanly until Phase 12D
-  if (method === 'GET' && path === '/api/circles') {
-    return loadDemoState().myCircles;
+  // ==================== PHASE 12D MODULES ====================
+  const p12d = await handlePhase12DRoute(method, path, searchParams, request, demoApiInterceptor);
+  if (p12d.handled) {
+    return p12d.data;
   }
 
-  // Fail-closed: unimplemented Phase 12D modules NEVER fall through to production fetch().
+  // Fail-closed: any unrecognized endpoint NEVER falls through to production fetch().
   throw makeApiError(
     501,
-    'Not Implemented in Phase 12C Demo',
+    'Not Implemented in Local Demo',
     {
       error:
-        'This module is queued for Phase 12D of the interactive demo. Isolated Demo Mode blocked any production network request.',
+        'This endpoint is not enabled in isolated Demo Mode. No production network request was sent.',
       code: 'DEMO_ENDPOINT_UNSUPPORTED',
     },
     request,

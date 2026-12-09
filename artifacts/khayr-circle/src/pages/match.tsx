@@ -11,15 +11,16 @@ import { MemberShell } from '@/components/member/member-shell';
 import { CardSkeletons, ConfirmBox, InlineError, PrivacyNote, StatusPill, authRedirect } from '@/components/support/support-ui';
 import { useDemoMode } from '@/demo/demo-context';
 import { errorMessage, formatDate } from '@/lib/member';
-import { PLAN_METHODS, sensitiveIssue, toLocalInput, useInvalidateSupport } from '@/lib/support';
+import { sensitiveIssue, toLocalInput, useInvalidateSupport } from '@/lib/support';
 import { ProBadge } from '@/components/professionals/pro-ui';
 import { nextStep } from '@/pages/activity';
+import { matchContext, matchPermissions } from '@/lib/contribution-context';
 
 function Steps({ m }: { m: SupportMatch }) {
+  const { isDemo } = useDemoMode();
   const steps = [
     { label: 'Both agreed to match', done: m.status === 'Matched' || m.status === 'Fulfilled' },
-    { label: 'Plan saved', done: !!m.plan },
-    { label: 'Plan agreed by both', done: m.planAgreedByYou && m.planAgreedByOther },
+    ...(!isDemo ? [{ label: 'Plan saved', done: !!m.plan }, { label: 'Plan agreed by both', done: m.planAgreedByYou && m.planAgreedByOther }] : []),
     { label: 'You confirmed completion', done: m.fulfilledByYou },
     { label: 'Other member confirmed', done: m.fulfilledByOther },
   ];
@@ -30,15 +31,16 @@ function Steps({ m }: { m: SupportMatch }) {
 function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unknown> }) {
   const save = useSaveSupportPlan();
   const [editing, setEditing] = useState(!m.plan);
-  const regulated = !!m.listing.professional?.regulated || !!m.sourceListing?.professional?.regulated;
-  const methods = regulated ? (['External professional channel'] as SupportPlanInputMethod[]) : PLAN_METHODS;
-  const [method, setMethod] = useState<SupportPlanInputMethod | ''>(regulated ? 'External professional channel' : (m.plan?.method ?? ''));
+  const ctx = matchContext(m);
+  const regulated = ctx.externalOnly;
+  const methods = ctx.methods;
+  const [method, setMethod] = useState<SupportPlanInputMethod | ''>(m.plan?.method && methods.includes(m.plan.method) ? m.plan.method : methods[0]);
   const [when, setWhen] = useState(toLocalInput(m.plan?.scheduledFor));
   const [notes, setNotes] = useState(m.plan?.notes ?? '');
   const [err, setErr] = useState<string | null>(null);
   const locked = m.status !== 'Matched' || m.fulfilledByYou || m.fulfilledByOther;
   const submit = () => {
-    if (!method) return setErr('Choose a fulfilment method.');
+    if (!method) return setErr('Choose a coordination method.');
     if (regulated && method !== 'External professional channel') return setErr('Regulated professional matches must use the external professional channel.');
     const d = new Date(when);
     if (!when || Number.isNaN(d.getTime())) return setErr('Choose a date and time.');
@@ -49,12 +51,13 @@ function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unkno
   };
   return (
     <section className="kc-panel">
-      <div className="kc-panel-head"><h2 className="serif">Fulfilment plan</h2><span className="kc-private">Private</span></div>
+      <div className="kc-panel-head"><h2 className="serif">Coordinate {ctx.noun}</h2><span className="kc-private">Private</span></div>
+      <p className="kc-help">{ctx.coordination}</p>
       {regulated && <div className="kcs-notice" style={{ marginBottom: 14 }} data-testid="notice-regulated-plan"><Lock size={16} /><p style={{ margin: 0 }}><strong>External professional channel only.</strong> This match connects to an appointment through the professional's own practice. Plan notes and messages are for logistics only: never share medical histories, diagnoses, health card numbers, legal documents, tax returns or account details. No consultation happens on KhayrCircle.</p></div>}
-      <p className="kc-help" style={{ marginBottom: 14 }}>Responsible for delivering support: <strong>{m.isProvider ? 'You (supporting member)' : 'The other member (supporting member, anonymous)'}</strong>. Saving a plan records your agreement and asks the other member to agree again.</p>
+      <p className="kc-help" style={{ marginBottom: 14 }}>Providing this {ctx.noun}: <strong>{m.isProvider ? 'You' : 'The other member (anonymous)'}</strong>. Saving coordination details records your agreement and asks the other member to agree again.</p>
       {m.plan && !editing ? (
         <dl className="kcs-dl" style={{ marginTop: 0 }}>
-          <div><dt>Method</dt><dd data-testid="text-plan-method">{m.plan.method}</dd></div>
+          <div><dt>Method</dt><dd data-testid="text-plan-method">{ctx.methodLabels[m.plan.method] ?? m.plan.method}</dd></div>
           <div><dt>Scheduled</dt><dd>{formatDate(m.plan.scheduledFor, true)}</dd></div>
           <div style={{ gridColumn: '1 / -1' }}><dt>Notes</dt><dd style={{ whiteSpace: 'pre-wrap', fontWeight: 500 }}>{m.plan.notes || 'None'}</dd></div>
           <div><dt>You</dt><dd>{m.planAgreedByYou ? 'Agreed' : 'Not yet agreed'}</dd></div>
@@ -64,12 +67,12 @@ function PlanPanel({ m, onDone }: { m: SupportMatch; onDone: () => Promise<unkno
         <div className="kc-fields" style={{ gap: 14 }}>
           <div className="kc-field-row">
             <div className="kc-field"><label className="kc-label" htmlFor="pl-method">Method</label>
-              <select id="pl-method" className="kc-input kcs-select" value={method} onChange={(e) => setMethod(e.target.value as SupportPlanInputMethod)} data-testid="select-plan-method"><option value="">Choose</option>{methods.map((p) => <option key={p} value={p}>{p}</option>)}</select></div>
+              <select id="pl-method" className="kc-input kcs-select" value={method} onChange={(e) => setMethod(e.target.value as SupportPlanInputMethod)} data-testid="select-plan-method"><option value="">Choose</option>{methods.map((p) => <option key={p} value={p}>{ctx.methodLabels[p] ?? p}</option>)}</select></div>
             <div className="kc-field"><label className="kc-label" htmlFor="pl-when">Date and time</label>
               <input id="pl-when" type="datetime-local" className="kc-input" value={when} onChange={(e) => setWhen(e.target.value)} data-testid="input-plan-when" /></div>
           </div>
           <div className="kc-field"><label className="kc-label" htmlFor="pl-notes">Private notes <em>optional</em></label>
-            <textarea id="pl-notes" className="kc-input" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={regulated ? 'Logistics only, such as appointment timing. No symptoms, records, case or tax details.' : 'Only what is needed, for example a public meeting point.'} data-testid="input-plan-notes" /></div>
+            <textarea id="pl-notes" className="kc-input" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={ctx.messagePlaceholder} data-testid="input-plan-notes" /></div>
         </div>
       ) : <p className="kc-empty">No plan was saved.</p>}
       {(err || save.error) && <div className="kc-alert" role="alert">{err ?? errorMessage(save.error, 'We could not save the plan.')}</div>}
@@ -94,7 +97,7 @@ function Messages({ m, onDone, refetch, fetching }: { m: SupportMatch; onDone: (
       )}
       {open ? (
         <div className="kc-fields" style={{ gap: 10, marginTop: 14 }}>
-          <textarea className="kc-input" rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a message" aria-label="Message" data-testid="input-message" />
+          <textarea className="kc-input" rows={3} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={matchContext(m).messagePlaceholder} aria-label="Message" data-testid="input-message" />
           <span className="kcs-count">{body.length} / 1000</span>
           {(err || send.error) && <div className="kc-alert" style={{ marginTop: 0 }} role="alert">{err ?? errorMessage(send.error, 'Message not sent.')}</div>}
           <div className="kcs-actions" style={{ justifyContent: 'flex-end' }}><button className="kc-btn kc-btn-primary" disabled={send.isPending} onClick={() => {
@@ -115,7 +118,7 @@ function DemoCounterpartPanel({ m, onDone }: { m: SupportMatch; onDone: () => Pr
 
   const canSimAccept = m.status === 'Pending' && !m.canAccept;
   const canSimAgreePlan = m.status === 'Matched' && !!m.plan && m.planAgreedByYou && !m.planAgreedByOther;
-  const canSimFulfil = m.status === 'Matched' && m.planAgreedByYou && m.planAgreedByOther && !m.fulfilledByOther;
+  const canSimFulfil = m.status === 'Matched' && !m.fulfilledByOther;
   const canSimReply = m.status === 'Matched';
 
   if (!canSimAccept && !canSimAgreePlan && !canSimFulfil && !canSimReply) return null;
@@ -199,6 +202,7 @@ function DemoCounterpartPanel({ m, onDone }: { m: SupportMatch; onDone: () => Pr
 }
 
 function Body() {
+  const { isDemo } = useDemoMode();
   const id = Number(useParams<{ id: string }>().id);
   const q = useGetSupportMatch(id, { query: { enabled: Number.isFinite(id), queryKey: getGetSupportMatchQueryKey(id), retry: false } });
   const act = useActOnSupportMatch();
@@ -210,9 +214,9 @@ function Body() {
   const m = q.data;
   const confirmText: Record<SupportMatchActionAction, string> = {
     accept: 'Accepting confirms this match. The reserved quantity stays held and private coordination opens for both of you.',
-    cancel: 'Cancelling ends this match for both members and releases the reserved quantity. This cannot be undone.',
+    cancel: `Cancelling ends this ${m ? matchContext(m).noun : 'contribution'} commitment for both members and releases reserved capacity. This cannot be undone.`,
     agree_plan: 'You agree to the saved plan: method, time and notes.',
-    fulfil: 'Confirm only once the support actually took place. The match becomes fulfilled after both members confirm.',
+    fulfil: m ? matchContext(m).completion : 'Both participants must confirm completion independently.',
   };
   return (
     <div className="kc-page">
@@ -230,18 +234,21 @@ function Body() {
               {(m.listing.eligibility || m.sourceListing?.eligibility) && <section className="kc-panel" data-testid="panel-criteria"><div className="kc-panel-head"><h2 className="serif">Stated criteria</h2><span className="kc-private">Review together</span></div>{m.listing.eligibility && <p className="kcp-criteria"><strong>{m.listing.title}:</strong> {m.listing.eligibility}</p>}{m.sourceListing?.eligibility && <p className="kcp-criteria"><strong>{m.sourceListing.title}:</strong> {m.sourceListing.eligibility}</p>}<p className="kc-help" style={{ marginTop: 10 }}>The requesting member confirmed this fits. No proof is collected; the listing owner decides whether to accept.</p></section>}
               {m.status === 'Pending' ? (
                 <section className="kc-panel"><div className="kcs-notice"><Lock size={16} /><p style={{ margin: 0 }}><strong>Awaiting confirmation.</strong> {m.canAccept ? 'This member has agreed to match with your listing. Accept to confirm and open private coordination.' : 'You have agreed. The listing owner must accept before coordination opens.'}</p></div></section>
-              ) : <PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} />}
+              ) : <>
+                {m.status === 'Matched' && <section className="kc-panel" role="status" data-testid="system-acceptance"><p>{matchContext(m).acceptance}</p>{isDemo && <p className="kc-help">Coordinate directly in private messages. A structured plan is optional in this demo.</p>}</section>}
+                {isDemo ? <details className="kc-panel"><summary>Optional coordination details</summary><PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} /></details> : <PlanPanel key={JSON.stringify(m.plan)} m={m} onDone={invalidate} />}
+              </>}
               <Messages m={m} onDone={invalidate} refetch={() => q.refetch()} fetching={q.isFetching} />
             </div>
             <aside className="kcs-aside">
               <section className="kc-panel">
                 <div className="kc-panel-head"><h2 className="serif">Next step</h2></div>
-                <p className="kcs-kind" style={{ marginBottom: 12 }} data-testid="text-next-step">{nextStep(m)}</p>
+                <p className="kcs-kind" style={{ marginBottom: 12 }} data-testid="text-next-step">{nextStep(m, isDemo)}</p>
                 <Steps m={m} />
                 <div className="kcs-actions" style={{ marginTop: 16 }}>
-                  {m.status === 'Pending' && m.canAccept && <button className="kc-btn kc-btn-primary" onClick={() => setConfirm('accept')} data-testid="button-accept">Accept match</button>}
+                  {m.status === 'Pending' && m.canAccept && <button className="kc-btn kc-btn-primary" onClick={() => setConfirm('accept')} data-testid="button-accept">{matchContext(m).acceptLabel}</button>}
                   {m.status === 'Matched' && m.plan && !m.planAgreedByYou && !m.fulfilledByYou && !m.fulfilledByOther && <button className="kc-btn kc-btn-primary" onClick={() => setConfirm('agree_plan')} data-testid="button-agree-plan">Agree to plan</button>}
-                  {m.status === 'Matched' && m.planAgreedByYou && m.planAgreedByOther && !m.fulfilledByYou && <button className="kc-btn kc-btn-gold" onClick={() => setConfirm('fulfil')} data-testid="button-fulfil">Confirm completion</button>}
+                  {matchPermissions(m, isDemo).complete && <button className="kc-btn kc-btn-gold" onClick={() => setConfirm('fulfil')} data-testid="button-fulfil">Confirm completion</button>}
                   {(m.status === 'Pending' || m.status === 'Matched') && <button className="kc-btn kc-btn-quiet kcs-danger" onClick={() => setConfirm('cancel')} data-testid="button-cancel-match">Cancel match</button>}
                 </div>
                 {confirm && <ConfirmBox testid={confirm} text={confirmText[confirm]} confirmLabel="Confirm" pending={act.isPending} onConfirm={() => run(confirm)} onCancel={() => setConfirm(null)} />}

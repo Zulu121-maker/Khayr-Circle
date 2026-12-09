@@ -7,3 +7,4 @@
 - [Community Table pilot boundaries](community-table-pilot.md) — approved public venues, adult-only seats and private suggestions; host attendance is not fabricated guest fulfilment.
 - [Partner & Organization Portal boundaries](partner-organization-portal.md) — independent org approval, strict role/beneficiary isolation and explicit-consent cross-org logistics.
 - [Admin, Safeguarding & Impact boundaries](admin-safeguarding-impact.md) — denied-by-default admin auth, commitment-preserving restrictions, privacy-threshold impact and local-only judge demo.
+- [Contextual contribution workflows](contextual-contributions.md) — subtype-aware coordination, neutral unknowns and participant acceptance separate from reviewer authority.

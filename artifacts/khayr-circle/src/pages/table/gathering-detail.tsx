@@ -10,9 +10,10 @@ import { InlineError, authRedirect } from '@/components/support/support-ui';
 import { CheckRow, PilotNotes, ReportGathering, SkeletonCards, TableEmpty, TableFrame, TableSubnav, Tag, TrustBadge } from '@/components/table/table-ui';
 import { useToast } from '@/hooks/use-toast';
 import { errorMessage, formatDate } from '@/lib/member';
-import { ATTENDANCE_COPY, TABLE_POLL, TABLE_PRIVATE, deadlinePassed, hasStarted, localStampLabel, useInvalidateTable, whenLine } from '@/lib/table';
+import { ATTENDANCE_COPY, TABLE_ACTION_RESULT, TABLE_POLL, TABLE_PRIVATE, deadlinePassed, hasStarted, localStampLabel, useInvalidateTable, whenLine } from '@/lib/table';
 import heroIftar from '@/assets/hero-iftar.jpg';
 import welcomePhoto from '@/assets/new-beginnings-welcome.jpg';
+import { DemoParticipantControl } from '@/demo/demo-participant-controls';
 
 function PrivateVenue({ g }: { g: TableGatheringDetail }) {
   if (!g.venueName && !g.venueAddress) return null;
@@ -67,6 +68,7 @@ function GuestPanel({ g }: { g: TableGatheringDetail }) {
       {a && <>
         <div className="kc-panel-head"><h2 className="serif">Your seat</h2><Tag status={a.status} /></div>
         <p className="kc-help">{a.closedReason || ATTENDANCE_COPY[a.status]}</p>
+        {a.status === 'Requested' && <DemoParticipantControl path={`/api/demo/table/attendance/${a.id}/simulate-host`} action="confirm" label="Simulate host confirming your seat" />}
         {(a.status === 'Confirmed' || a.status === 'Attended') && <Link href={`/table/attendance/${a.id}`} className="kc-btn kc-btn-primary" data-testid="link-my-logistics"><MessageSquare size={14} /> Private logistics</Link>}
         {(a.status === 'Requested' || a.status === 'Confirmed') && !started && (confirm ? <div className="kcs-confirm" role="alertdialog">
           <p style={{ margin: 0 }}>Release your seat? It returns to the table for someone else. You may request again before the deadline if seats remain.</p>
@@ -98,7 +100,7 @@ function Roster({ g }: { g: TableGatheringDetail }) {
   const reqIndex = new Map(requested.map((a, i) => [a.id, i + 1]));
   const label = (a: TableAttendance) => a.guestName && (a.status === 'Confirmed' || a.status === 'Attended') ? a.guestName : `Anonymous request ${reqIndex.get(a.id) ?? ''}`.trim();
   const run = () => pending && act.mutate({ attendanceId: pending.a.id, data: { action: pending.action, consent: true } }, {
-    onSuccess: async () => { await invalidate(); toast({ title: 'Attendance updated' }); setPending(null); },
+    onSuccess: async () => { await invalidate(); toast({ title: TABLE_ACTION_RESULT[pending.action] }); setPending(null); },
     onError: (e) => { toast({ title: 'Could not update', description: errorMessage(e), variant: 'destructive' }); setPending(null); },
   });
   const open = g.attendance.filter((a) => a.status === 'Requested' || a.status === 'Confirmed' || a.status === 'Attended');

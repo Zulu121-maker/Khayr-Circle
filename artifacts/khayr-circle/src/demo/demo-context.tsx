@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuth, useClerk } from '@clerk/react';
 import { Link, useLocation } from 'wouter';
-import { LogOut, RotateCcw, Sparkles, UserCheck } from 'lucide-react';
+import { LogOut, RotateCcw, Shield, Sparkles, UserCheck } from 'lucide-react';
 import { bumpSessionEpoch, setRequestInterceptor } from '@workspace/api-client-react';
 import { basePath } from '@/lib/member';
 import { useToast } from '@/hooks/use-toast';
@@ -13,12 +13,15 @@ import {
   readStoredDemoActive,
   resetDemoState,
   setDemoActiveFlag,
+  updateDemoState,
 } from './demo-store';
 
 export interface DemoModeContextValue {
   isDemo: boolean;
   demoInstanceId: number;
   storageFallbackActive: boolean;
+  simulatedReviewer: boolean;
+  setSimulatedReviewer: (enabled: boolean) => void;
   enterDemo: (options?: { startWithOnboarding?: boolean; redirectTo?: string }) => void;
   resetDemo: (options?: { startWithOnboarding?: boolean }) => void;
   exitDemo: (options?: { redirectTo?: string }) => void;
@@ -57,7 +60,18 @@ export function DemoModeProvider({
     return active;
   });
   const [demoInstanceId, setDemoInstanceId] = useState<number>(1);
+  const [simulatedReviewer, setSimulatedReviewerState] = useState<boolean>(() =>
+    readStoredDemoActive() ? loadDemoState().simulatedReviewer : false,
+  );
   const demoClientRef = useRef<QueryClient>(createDemoQueryClient());
+
+  const setSimulatedReviewer = useCallback((enabled: boolean) => {
+    updateDemoState((draft) => {
+      draft.simulatedReviewer = enabled;
+    });
+    setSimulatedReviewerState(enabled);
+    void demoClientRef.current.invalidateQueries();
+  }, []);
 
   const enterDemo = useCallback(
     (options: { startWithOnboarding?: boolean; redirectTo?: string } = {}) => {
@@ -77,6 +91,7 @@ export function DemoModeProvider({
       // Activate fail-closed interceptor synchronously (bumps session epoch).
       setRequestInterceptor(demoApiInterceptor);
       demoClientRef.current = createDemoQueryClient();
+      setSimulatedReviewerState(loadDemoState().simulatedReviewer);
       setIsDemo(true);
       setDemoInstanceId((n) => n + 1);
 
@@ -94,6 +109,7 @@ export function DemoModeProvider({
 
       setDemoActiveFlag(true);
       resetDemoState({ onboardingComplete: !(options.startWithOnboarding ?? false) });
+      setSimulatedReviewerState(false);
       setRequestInterceptor(demoApiInterceptor);
       demoClientRef.current = createDemoQueryClient();
       setDemoInstanceId((n) => n + 1);
@@ -114,6 +130,7 @@ export function DemoModeProvider({
       // Clear interceptor synchronously (bumps session epoch so stale demo responses are discarded).
       setRequestInterceptor(null);
       demoClientRef.current = createDemoQueryClient();
+      setSimulatedReviewerState(false);
       setIsDemo(false);
       setDemoInstanceId((n) => n + 1);
 
@@ -127,11 +144,13 @@ export function DemoModeProvider({
       isDemo,
       demoInstanceId,
       storageFallbackActive: isDemoStorageUnavailable(),
+      simulatedReviewer,
+      setSimulatedReviewer,
       enterDemo,
       resetDemo,
       exitDemo,
     }),
-    [isDemo, demoInstanceId, enterDemo, resetDemo, exitDemo],
+    [isDemo, demoInstanceId, simulatedReviewer, setSimulatedReviewer, enterDemo, resetDemo, exitDemo],
   );
 
   const activeClient = isDemo ? demoClientRef.current : realQueryClient;
@@ -185,7 +204,7 @@ export function useDemoSafeAuth() {
 }
 
 export function DemoBanner() {
-  const { isDemo, resetDemo, exitDemo } = useDemoMode();
+  const { isDemo, simulatedReviewer, setSimulatedReviewer, resetDemo, exitDemo } = useDemoMode();
   const { toast } = useToast();
 
   if (!isDemo) return null;
@@ -233,6 +252,37 @@ export function DemoBanner() {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          data-testid="button-demo-perspective"
+          onClick={() => {
+            const next = !simulatedReviewer;
+            setSimulatedReviewer(next);
+            toast({
+              title: next ? 'Simulated Reviewer View enabled' : 'Returned to Ordinary Member View',
+              description: next
+                ? 'Demo-only governance & review queues are unlocked locally. Grants zero real administrative permissions.'
+                : 'Administrative & reviewer queues are now denied by default, matching ordinary member access.',
+            });
+          }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+            padding: '5px 10px',
+            borderRadius: 6,
+            border: simulatedReviewer
+              ? '1px solid #d4b77d'
+              : '1px solid rgba(212, 183, 125, 0.35)',
+            background: simulatedReviewer ? 'rgba(212, 183, 125, 0.22)' : 'transparent',
+            color: simulatedReviewer ? '#f3dfa8' : '#f8f5ed',
+            cursor: 'pointer',
+            fontWeight: 600,
+            fontSize: 12,
+          }}
+        >
+          <Shield size={13} /> {simulatedReviewer ? 'View: Simulated Reviewer (No Real Admin)' : 'View: Member · Switch to Reviewer'}
+        </button>
         <Link
           href="/demo/sign-in"
           data-testid="button-demo-replay-onboarding"

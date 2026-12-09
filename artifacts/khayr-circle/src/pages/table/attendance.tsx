@@ -7,6 +7,7 @@ import { SkeletonCards, TableEmpty, TableFrame, TableSubnav, Tag } from '@/compo
 import { errorMessage, errorStatus, formatDate } from '@/lib/member';
 import { sensitiveIssue } from '@/lib/support';
 import { ATTENDANCE_COPY, TABLE_PRIVATE, useInvalidateTable, whenLine } from '@/lib/table';
+import { DemoParticipantControl } from '@/demo/demo-participant-controls';
 
 function Body({ id }: { id: number }) {
   const q = useGetTableThread(id, { query: { queryKey: getGetTableThreadQueryKey(id), enabled: id > 0, ...TABLE_PRIVATE } });
@@ -55,6 +56,7 @@ function Body({ id }: { id: number }) {
               {t.hostName && !t.attendance.isHost && <p><UserRound size={14} /> Host: {t.hostName}</p>}
             </section>
             <Link href={`/table/${t.gathering.id}`} className="kc-btn kc-btn-quiet" data-testid="link-thread-gathering">View gathering</Link>
+            {!t.attendance.isHost && t.attendance.status === 'Confirmed' && <DemoParticipantControl path={`/api/demo/table/attendance/${id}/simulate-host`} action="attended" label="Simulate host recording your attendance" />}
           </aside>
         </div>
       )}
