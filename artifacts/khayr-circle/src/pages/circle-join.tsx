@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useAuth } from '@clerk/react';
 import { Check, KeyRound, LogIn, X } from 'lucide-react';
 import { getGetMemberQueryKey, useGetMember, usePreviewCircleInvitation, useRespondCircleInvitation, type CircleInvitationPreview, type Member } from '@workspace/api-client-react';
 import { MemberLoading } from '@/components/member/member-gate';
 import { MemberShell } from '@/components/member/member-shell';
 import { CareDisclaimer } from '@/components/circles/circle-ui';
+import { useDemoSafeAuth } from '@/demo/demo-context';
 import { useToast } from '@/hooks/use-toast';
 import { extractToken, useInvalidateCircles, useCareMetadata } from '@/lib/circles';
 import { basePath, errorCode, errorMessage, errorStatus } from '@/lib/member';
@@ -81,7 +81,7 @@ function Join({ initial }: { initial: string }) {
 /** Custom gate: keeps the #token fragment in the URL until the member is signed in and onboarded. */
 export default function CircleJoinPage() {
   useCareMetadata('Private care invitation');
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useDemoSafeAuth();
   const q = useGetMember({ query: { enabled: !!isSignedIn, queryKey: getGetMemberQueryKey(), retry: false } });
   const [token, setToken] = useState<string | null>(null);
   const ready = !!q.data?.onboardingComplete;

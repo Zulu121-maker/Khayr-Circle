@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query';
 import { ClerkProvider, Show, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
+import { bumpSessionEpoch } from '@workspace/api-client-react';
+import { DemoModeProvider, useDemoMode } from '@/demo/demo-context';
+import { DemoSignInPage } from '@/demo/demo-entry';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -234,10 +237,12 @@ function Home() {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
   const [, navigate] = useLocation();
+  const { enterDemo } = useDemoMode();
   const showSoon = () => { setDialogOpen(true); setMenuOpen(false); };
   const goSignIn = () => { setMenuOpen(false); navigate('/sign-in'); };
   const goSignUp = () => { setMenuOpen(false); navigate('/sign-up'); };
   const goDemo = () => { setMenuOpen(false); navigate('/demo'); };
+  const goFullDemo = () => { setMenuOpen(false); enterDemo({ startWithOnboarding: false, redirectTo: '/dashboard' }); };
   const navLinks = [
     { href: '#about', label: 'About' },
     { href: '#how-it-works', label: 'How It Works' },
@@ -273,11 +278,16 @@ function Home() {
         <div style={{ background: '#07241d', borderBottom: '1px solid rgba(212,183,125,0.22)', color: '#f8f5ed', padding: '10px 16px', fontSize: 13 }} data-testid="banner-competition-preview">
           <div className="wrap" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span>
-              <strong style={{ color: '#d4b77d' }}>Buildathon Competition Preview</strong> — Explore all six stories without signing in. Real Barrie pilot onboarding opens at a later date.
+              <strong style={{ color: '#d4b77d' }}>Buildathon Competition Preview</strong> — Explore the full member platform or the six-story guided tour without signing in. Real Barrie pilot onboarding opens at a later date.
             </span>
-            <a href={`${basePath}/demo`} onClick={(e) => { e.preventDefault(); goDemo(); }} style={{ color: '#d4b77d', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>
-              Open Judge Guided Tour →
-            </a>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              <button type="button" onClick={goFullDemo} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#f8f5ed', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }} data-testid="button-banner-full-demo">
+                Explore the Full Platform →
+              </button>
+              <a href={`${basePath}/demo`} onClick={(e) => { e.preventDefault(); goDemo(); }} style={{ color: '#d4b77d', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                Judge Guided Tour →
+              </a>
+            </span>
           </div>
         </div>
         <section className="hero-section" aria-labelledby="hero-title">
@@ -287,9 +297,9 @@ function Home() {
             <h1 id="hero-title" className="serif fade-up delay-1">Different lives.<br />Different struggles.<br /><em>One shared community.</em></h1>
             <p className="hero-sub fade-up delay-2">A digital infrastructure for the Ummah to look after one another. Anonymous to the public. Accountable to the platform.</p>
             <div className="hero-actions fade-up delay-2">
-              <button className="btn-gold hero-cta" onClick={goSignUp} data-testid="button-hero-join">Be part of the circle <ArrowRight size={16} /></button>
-              <button className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={goDemo} data-testid="button-hero-demo"><Sparkles size={15} /> Explore Judge Demo</button>
-              <a className="btn-ghost" href="#community" data-testid="link-our-story">Our story</a>
+              <button className="btn-gold hero-cta" onClick={goFullDemo} data-testid="button-hero-full-demo"><Sparkles size={16} /> Explore the Full Platform <ArrowRight size={16} /></button>
+              <button className="btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={goDemo} data-testid="button-hero-demo">Judge Guided Tour</button>
+              <button className="btn-ghost" onClick={goSignUp} data-testid="button-hero-join">Join the Circle</button>
             </div>
           </div>
         </section>
@@ -488,6 +498,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={HomeRedirect} />
+        <Route path="/demo/sign-in" component={DemoSignInPage} />
         <Route path="/demo" component={JudgeDemoPage} />
         <Route path="/privacy" component={PrivacyPolicyPage} />
         <Route path="/terms" component={TermsOfUsePage} />
@@ -545,21 +556,21 @@ function Router() {
   );
 }
 
-function ClerkQueryClientCacheInvalidator() {
+function ClerkQueryClientCacheInvalidator({ realQueryClient }: { realQueryClient: QueryClient }) {
   const { addListener } = useClerk();
-  const qc = useQueryClient();
   const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const unsubscribe = addListener(({ user }) => {
       const userId = user?.id ?? null;
       if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
-        qc.clear();
+        bumpSessionEpoch();
+        realQueryClient.clear();
       }
       prevUserIdRef.current = userId;
     });
     return unsubscribe;
-  }, [addListener, qc]);
+  }, [addListener, realQueryClient]);
 
   return null;
 }
@@ -583,13 +594,13 @@ function ClerkProviderWithRoutes() {
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
-      <QueryClientProvider client={queryClient}>
-        <ClerkQueryClientCacheInvalidator />
+      <DemoModeProvider realQueryClient={queryClient}>
+        <ClerkQueryClientCacheInvalidator realQueryClient={queryClient} />
         <TooltipProvider>
           <Router />
           <Toaster />
         </TooltipProvider>
-      </QueryClientProvider>
+      </DemoModeProvider>
     </ClerkProvider>
   );
 }

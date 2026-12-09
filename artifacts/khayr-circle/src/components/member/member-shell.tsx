@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { useClerk } from '@clerk/react';
 import { BarChart3, Briefcase, Building2, CalendarHeart, Compass, History, LayoutGrid, LogOut, Menu, Settings, ShieldCheck, UsersRound, Utensils, X } from 'lucide-react';
 import type { Member } from '@workspace/api-client-react';
 import logoDark from '@/assets/logo-dark.svg';
-import { basePath, initials } from '@/lib/member';
+import { DemoBanner, useDemoSafeAuth } from '@/demo/demo-context';
+import { initials } from '@/lib/member';
 
 const NAV_GROUPS = [
   {
@@ -36,11 +36,11 @@ const NAV_GROUPS = [
 ];
 
 export function SignOutButton({ className = 'kc-signout' }: { className?: string }) {
-  const { signOut } = useClerk();
+  const { signOut, isDemo } = useDemoSafeAuth();
   const [busy, setBusy] = useState(false);
   return (
-    <button type="button" className={className} disabled={busy} onClick={() => { setBusy(true); signOut({ redirectUrl: basePath || '/' }).catch(() => setBusy(false)); }} data-testid="button-sign-out">
-      <LogOut size={15} /> {busy ? 'Signing out' : 'Sign out'}
+    <button type="button" className={className} disabled={busy} onClick={() => { setBusy(true); signOut().catch(() => setBusy(false)); }} data-testid="button-sign-out">
+      <LogOut size={15} /> {busy ? (isDemo ? 'Exiting demo' : 'Signing out') : (isDemo ? 'Exit demo' : 'Sign out')}
     </button>
   );
 }
@@ -49,7 +49,9 @@ export function MemberShell({ member, children }: { member: Member; children: Re
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
   return (
-    <div className="kc-app">
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <DemoBanner />
+      <div className="kc-app" style={{ flex: 1 }}>
       <aside className={`kc-side${open ? ' is-open' : ''}`}>
         <div className="kc-side-top">
           <Link href="/dashboard" className="kc-brand" data-testid="link-brand"><img src={logoDark} alt="" /><span>KhayrCircle</span></Link>
@@ -77,6 +79,7 @@ export function MemberShell({ member, children }: { member: Member; children: Re
         </div>
       </aside>
       <main className="kc-main">{children}</main>
+      </div>
     </div>
   );
 }

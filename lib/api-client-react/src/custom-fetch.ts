@@ -8,6 +8,18 @@ export type BodyType<T> = T;
 
 export type AuthTokenGetter = () => Promise<string | null> | string | null;
 
+export type InterceptedRequest = {
+  method: string;
+  url: string;
+  body: BodyInit | null | undefined;
+  headers: Headers;
+  signal?: AbortSignal | null;
+};
+
+export type RequestInterceptor = (
+  request: InterceptedRequest,
+) => Promise<unknown> | unknown;
+
 const NO_BODY_STATUS = new Set([204, 205, 304]);
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
@@ -17,6 +29,51 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 
 let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
+let _requestInterceptor: RequestInterceptor | null = null;
+let _sessionEpoch = 0;
+
+/**
+ * Thrown when the session boundary changes (entering, resetting, or exiting
+ * Demo Mode, or switching Clerk users) while a request is in flight, so a
+ * delayed response or mutation can never contaminate the new session.
+ */
+export class SessionStaleError extends Error {
+  readonly name = "SessionStaleError";
+  readonly method: string;
+  readonly url: string;
+
+  constructor(method: string, url: string) {
+    super(`Discarded stale ${method} ${url} response across session boundary.`);
+    Object.setPrototypeOf(this, new.target.prototype);
+    this.method = method;
+    this.url = url;
+  }
+}
+
+/**
+ * Register a fail-closed request interceptor (used by isolated Demo Mode).
+ * While non-null, customFetch NEVER invokes network fetch() and NEVER invokes
+ * _authTokenGetter. Every transition increments the session epoch so in-flight
+ * responses from the prior context are discarded.
+ */
+export function setRequestInterceptor(interceptor: RequestInterceptor | null): number {
+  _requestInterceptor = interceptor;
+  _sessionEpoch += 1;
+  return _sessionEpoch;
+}
+
+export function bumpSessionEpoch(): number {
+  _sessionEpoch += 1;
+  return _sessionEpoch;
+}
+
+export function getSessionEpoch(): number {
+  return _sessionEpoch;
+}
+
+export function isRequestInterceptorActive(): boolean {
+  return _requestInterceptor !== null;
+}
 
 /**
  * Set a base URL that is prepended to every relative request URL
@@ -349,23 +406,77 @@ export async function customFetch<T = unknown>(
     headers.set("accept", DEFAULT_JSON_ACCEPT);
   }
 
+  const requestInfo = { method, url: resolveUrl(input) };
+  const startEpoch = _sessionEpoch;
+  const activeInterceptor = _requestInterceptor;
+
+  // Fail-closed local transport branch: when an interceptor is active (Demo Mode),
+  // never read real auth tokens and never fall through to network fetch().
+  if (activeInterceptor !== null) {
+    try {
+      const result = await activeInterceptor({
+        method,
+        url: requestInfo.url,
+        body: init.body,
+        headers,
+        signal: init.signal,
+      });
+      if (_sessionEpoch !== startEpoch) {
+        throw new SessionStaleError(method, requestInfo.url);
+      }
+      return result as T;
+    } catch (err) {
+      if (_sessionEpoch !== startEpoch) {
+        throw new SessionStaleError(method, requestInfo.url);
+      }
+      if (err instanceof ApiError || err instanceof SessionStaleError) {
+        throw err;
+      }
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Local demonstration transport failed.";
+      const syntheticResponse = new Response(
+        JSON.stringify({ error: message, code: "DEMO_TRANSPORT_ERROR" }),
+        { status: 500, statusText: "Demo Transport Error", headers: { "content-type": "application/json" } },
+      );
+      throw new ApiError(
+        syntheticResponse,
+        { error: message, code: "DEMO_TRANSPORT_ERROR" },
+        requestInfo,
+      );
+    }
+  }
+
   // Attach bearer token when an auth getter is configured and no
   // Authorization header has been explicitly provided.
   if (_authTokenGetter && !headers.has("authorization")) {
     const token = await _authTokenGetter();
+    if (_sessionEpoch !== startEpoch) {
+      throw new SessionStaleError(method, requestInfo.url);
+    }
     if (token) {
       headers.set("authorization", `Bearer ${token}`);
     }
   }
 
-  const requestInfo = { method, url: resolveUrl(input) };
-
   const response = await fetch(input, { ...init, method, headers });
+
+  if (_sessionEpoch !== startEpoch) {
+    throw new SessionStaleError(method, requestInfo.url);
+  }
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);
+    if (_sessionEpoch !== startEpoch) {
+      throw new SessionStaleError(method, requestInfo.url);
+    }
     throw new ApiError(response, errorData, requestInfo);
   }
 
-  return (await parseSuccessBody(response, responseType, requestInfo)) as T;
+  const parsed = (await parseSuccessBody(response, responseType, requestInfo)) as T;
+  if (_sessionEpoch !== startEpoch) {
+    throw new SessionStaleError(method, requestInfo.url);
+  }
+  return parsed;
 }

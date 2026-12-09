@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useAuth } from '@clerk/react';
 import { Redirect } from 'wouter';
 import { getGetMemberQueryKey, useGetMember, type Member } from '@workspace/api-client-react';
+import { useDemoSafeAuth } from '@/demo/demo-context';
 import { errorCode, errorMessage, errorStatus } from '@/lib/member';
 import { RefreshCw } from 'lucide-react';
 
@@ -27,9 +27,9 @@ export function MemberError({ message, onRetry }: { message: string; onRetry: ()
   );
 }
 
-/** Requires Clerk sign-in, loads the private member profile, and enforces the onboarding gate. */
+/** Requires Clerk sign-in (or active isolated Demo Mode), loads the private member profile, and enforces the onboarding gate. */
 export function MemberGate({ mode, children }: { mode: 'onboarding' | 'member'; children: (member: Member) => ReactNode }) {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useDemoSafeAuth();
   const query = useGetMember({ query: { enabled: !!isSignedIn, queryKey: getGetMemberQueryKey(), retry: false } });
 
   if (!isLoaded) return <MemberLoading />;

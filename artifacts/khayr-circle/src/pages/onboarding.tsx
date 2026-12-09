@@ -7,6 +7,7 @@ import { MemberGate } from '@/components/member/member-gate';
 import { SignOutButton } from '@/components/member/member-shell';
 import { PolicyDisclosure } from '@/components/member/policy-disclosure';
 import { ProfileFields, cleanProfile, validateProfile, type ProfileDraft, type ProfileErrors } from '@/components/member/profile-fields';
+import { DemoBanner } from '@/demo/demo-context';
 import { CONTRIBUTION_WAYS, errorMessage, errorStatus } from '@/lib/member';
 import logoDark from '@/assets/logo-dark.svg';
 
@@ -52,7 +53,9 @@ function OnboardingForm({ member }: { member: Member }) {
   };
 
   return (
-    <div className="kc-onb">
+    <>
+      <DemoBanner />
+      <div className="kc-onb">
       <header className="kc-onb-head">
         <span className="kc-brand kc-brand-dark"><img src={logoDark} alt="" /><span>KhayrCircle</span></span>
         <SignOutButton className="kc-signout kc-signout-dark" />
@@ -88,7 +91,8 @@ function OnboardingForm({ member }: { member: Member }) {
           </button>
         </form>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
