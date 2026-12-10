@@ -13,7 +13,7 @@ KhayrCircle is a nonprofit community care platform prepared as a secure competit
 
 Visitors and judges can evaluate KhayrCircle directly from the landing page (`/`) without signing up or touching live records:
 
-1. **Explore the Full Platform (`/demo/sign-in`):** Launches an interactive, full-platform local browser-session demonstration pre-populated with interconnected fictional Barrie scenarios — including the flagship Barrie family physician pledge of **10 complimentary monthly consultations** for uninsured neighbours experiencing financial hardship, practical support offers/requests, recurring Khayr Pledges, private Care Circles, Community Table gatherings, Partner Organizations, Community Impact, and a clearly labelled simulated-reviewer toggle. Every action runs strictly in isolated local session state with fail-closed transport blocking all production `/api/` requests, plus one-click Reset Demo and Exit Demo controls.
+1. **Explore the Full Platform (`/demo/sign-in`):** Launches an interactive, full-platform local browser-session demonstration (always opening in ordinary Member mode) pre-populated with interconnected fictional Barrie scenarios — including the flagship Barrie family physician pledge of **10 complimentary monthly consultations** for uninsured neighbours experiencing financial hardship, practical support offers/requests, recurring Khayr Pledges, private Care Circles, Community Table gatherings, Partner Organizations, Community Impact, and a clearly labelled simulated-reviewer toggle. Every action runs strictly in isolated local session state with fail-closed transport blocking all production `/api/` requests, plus one-click Reset Demo and Exit Demo controls.
 2. **Judge Guided Tour (`/demo`):** A self-contained six-story walkthrough (International Student, Elderly Neighbour Care Circle, Family Hardship Khayr Pledge, Professional Giving, Mosque & Business Community Table, and Governance & Impact) with an interactive local activity log and one-click reset.
 
 ---
@@ -32,7 +32,7 @@ KhayrCircle is built as a TypeScript pnpm monorepo:
 ## Implemented Platform Modules
 
 1. **Member Onboarding & Private Profile (`/onboarding`, `/dashboard`, `/settings`):** Single private account per member (no public profiles), verified email enforcement, privacy/guidelines acknowledgement, active commitment tracking, and account deletion request workflow.
-2. **Offer Support & Mutual Fulfilment (`/explore`, `/activity`, `/support/*`, `/matches/*`):** One-time practical contributions and support requests, atomic quantity reservations, mutual acceptance, contextual subtype-aware coordination (pickup/delivery for goods; external channels for regulated professionals; sessions for tutoring/mentoring), direct private messaging, optional structured coordination details, and independent two-party completion. Cash, gift cards, and e-transfers are prohibited.
+2. **Offer Support & Mutual Fulfilment (`/explore`, `/activity`, `/support/*`, `/matches/*`):** One-time practical contributions and support requests, atomic quantity reservations with intelligent single-slot limits (1 per request for individual appointments, rides, visits, and sessions; multi-quantity selection for food, groceries, and household items), activity-specific action labels, simplified pairing controls shown only when a compatible listing exists, mutual acceptance, contextual subtype-aware coordination (pickup/delivery for goods; external channels for regulated professionals; sessions for tutoring/mentoring), direct private messaging, optional structured coordination details, and independent two-party completion. Cash, gift cards, and e-transfers are prohibited.
 3. **Khayr Pledges (`/pledges`):** Weekly and monthly recurring generosity (one-time contributions use Offer Support; historical one-time pledge records remain preserved and manageable) with automatic anchored period renewal, separate period capacity, pause/resume/discontinue controls, and zero donor rankings or leaderboards.
 4. **Care Circles (`/circles`):** Private, consent-based sustained care circles with revocable beneficiary consent, ordinary coordinators (no platform admin approval required), hashed single-use invitations, coordinator-only assignment proposals with independent volunteer acceptance, rolling task schedules, cross-circle daily conflict protection, and strict isolation from organizations and administrators.
 5. **Professional Giving (`/professionals`):** Complimentary mentorship, tutoring, and manually verified regulated professional connections whose actual regulated services occur strictly through external professional practices (no medical, legal, or financial records stored on-platform). Shares underlying contribution records with Explore, My Activity, and Dashboard.
@@ -94,7 +94,7 @@ pnpm --filter @workspace/khayr-circle run dev
 
 ---
 
-## Automated Testing (91 Tests)
+## Automated Testing (92 Tests)
 
 ### Backend Validation, Integration & Release-Readiness Suites (68 tests)
 
@@ -110,10 +110,10 @@ pnpm --filter @workspace/api-server run test:admin
 pnpm --filter @workspace/api-server run test:release
 ```
 
-### Local Demo Isolation & Contextual Workflow Suites (23 tests)
+### Local Demo Isolation & Contextual Workflow Suites (24 tests)
 
 Located in `artifacts/khayr-circle/src/demo/__tests__/`:
-- `contextual-workflows.test.ts` (16 tests): subtype-aware coordination, calendar/DST accuracy, professional verification boundaries, Care Circle & Community Table permissions, recurring-only new pledges, adult-only Care Circle scenarios, and fail-closed transport.
+- `contextual-workflows.test.ts` (17 tests): subtype-aware coordination, activity-specific request labels, single-slot vs. multi-quantity limits, calendar/DST accuracy, professional verification boundaries, Care Circle & Community Table permissions, recurring-only new pledges, adult-only Care Circle scenarios, and fail-closed transport.
 - `demo-isolation.test.ts` (4 tests): zero network fetch calls, zero auth token reads, fail-closed unimplemented endpoints, session epoch guards, and storage resilience.
 - `demo-phase12c.test.ts` (3 tests): end-to-end support lifecycle, recurring pledge capacity & Impact sync, duplicate prevention, and privacy thresholds.
 
