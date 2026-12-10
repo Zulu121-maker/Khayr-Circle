@@ -50,3 +50,17 @@ mtime_ms = 1796869795828
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/82abdf62-d477-438c-aed7-56d7b4e29c33/b9c0235b-8d5b-475e-9706-f651dec98faf"
 storage_version_token = "1796869826178144"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "SkHAo3AwcxwAO_W2mkb3r"
+uri = "file://generated-artifacts/video-studio/out/khayrcircle-poc-1080p.mp4"
+type = "video"
+title = "KhayrCircle Cinematic Proof of Concept (29s, 1920×1080, 30fps)"
+description = "29-second Remotion + FFmpeg proof of concept featuring your Hadith opening card, international student photograph, actual KhayrCircle screens with circular cursor clicks and gold highlights, and loudness-normalized ElevenLabs narration."
+logical_id = "173b72c5-592d-485d-86c3-083f2630698a"
+content_hash = "sha256:cf3c169747a3c76f6f312801d35eb20b763306c4c0aefcb6f2148ed92e2e2470"
+size = 19878249
+mtime_ms = 1796871563260
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/173b72c5-592d-485d-86c3-083f2630698a/a5ab98eb-0690-44f0-b6f9-4563d0b9a784"
+storage_version_token = "1796871602327623"
+content_type = "video/mp4"
