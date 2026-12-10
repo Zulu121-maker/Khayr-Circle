@@ -148,3 +148,17 @@ mtime_ms = 1796874124156
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/93924d58-a211-45ff-b018-70a80a575bed/14091412-7301-4808-bbb1-62179c5c1361"
 storage_version_token = "1796874200855439"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "VfzJNfhHt62S0_VERW1oM"
+uri = "file://generated-artifacts/video-studio/out/KhayrCircle-Sync-Preview-720p.mp4"
+type = "video"
+title = "KhayrCircle — Synchronized Full-Length Preview (720p, 3:50)"
+description = "Lightweight 1280x720 30fps full-length synchronization review preview rebuilt from faster-whisper word-level timestamps across all 8 narration files. Awaiting approval before final 1080p render."
+logical_id = "68e18541-1f84-4126-a2af-ac49950be74c"
+content_hash = "sha256:42cdd78afa6593e5f5a0c76b884308e55a49377e14ebe8c7aca50cc769780f39"
+size = 33556629
+mtime_ms = 1796876267700
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/68e18541-1f84-4126-a2af-ac49950be74c/b5a0e6d8-944e-44d3-833f-d109323f2bc1"
+storage_version_token = "1796876287671876"
+content_type = "video/mp4"
