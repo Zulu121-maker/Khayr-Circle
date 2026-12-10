@@ -176,3 +176,17 @@ mtime_ms = 1796877562548
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/b10370f8-c573-4d65-ae77-a1008b0e3a73/c1102f08-9d81-42dd-8b22-8b3767f6ee5a"
 storage_version_token = "1796877582425979"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "7uB4-01yCkhGCRj953Pct"
+uri = "file://generated-artifacts/video-studio/out/KhayrCircle-BuildGood-Final-Submission.mp4"
+type = "video"
+title = "KhayrCircle-BuildGood-Final-Submission.mp4 (1080p Master, 3:50)"
+description = "Final BuildGood competition submission video — 1920x1080, 30 fps, H.264 MP4 with 48 kHz stereo AAC audio, exact 3:50.12 duration matching the approved synchronized preview."
+logical_id = "c39a6e3c-fc24-4682-a37b-87a765f61d83"
+content_hash = "sha256:1825dd2d74e40ffae423583b6c9d5da36df23f6986544f76e8a10bd58b80d3d0"
+size = 103964421
+mtime_ms = 1796879114920
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/c39a6e3c-fc24-4682-a37b-87a765f61d83/70489d43-456e-44d8-80a5-beb1db503506"
+storage_version_token = "1796879149759505"
+content_type = "video/mp4"
