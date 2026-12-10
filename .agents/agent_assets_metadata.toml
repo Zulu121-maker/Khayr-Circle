@@ -28,3 +28,25 @@ mtime_ms = 1796819922656
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/c9150d69-29ee-4439-bbbe-c2893826d040/d7b91aa5-64cf-4d40-acec-657a061c29ec"
 storage_version_token = "1796819923471317"
 content_type = "text/html"
+
+[[outputs]]
+id = "9gnqNUM6I7S2hw5Hvczuj"
+uri = "file://artifacts/khayr-circle-demo-video/public/audio/bg_music.mp3"
+type = "audio"
+title = "background music"
+description = "Generated music: Cinematic uplifting warm instrumental scoring a community-care product demo. Soft piano, oud-like plucked strings, gentle strings and light percussion, 92 BPM, hopeful and dignified.…"
+logical_id = "fca682bc-b500-4403-ad95-953bae5f1b9c"
+
+[[outputs]]
+id = "LEQmmWpQeS3OUVwUk4iSJ"
+uri = "file://generated-artifacts/competition-demo-clips/00-khayr-circle-full-demo-1080p-silent.mp4"
+type = "video"
+title = "KhayrCircle Full Product Demo (1920×1080, Silent, 2:42)"
+description = "Combined 1920x1080 silent 30fps H.264 product demo across all 12 KhayrCircle modules using actual application screens with zero browser chrome and zero audio."
+logical_id = "82abdf62-d477-438c-aed7-56d7b4e29c33"
+content_hash = "sha256:9945deec946825ef7581c4de1e689ff28e1775c66a6648b82993e9c1cec89fac"
+size = 64986188
+mtime_ms = 1796869795828
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/82abdf62-d477-438c-aed7-56d7b4e29c33/b9c0235b-8d5b-475e-9706-f651dec98faf"
+storage_version_token = "1796869826178144"
+content_type = "video/mp4"

@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/khayr-circle-demo-video/"
+title = "KhayrCircle Demo Video"
+description = "Short 16:9 product demo video showcasing Explore the Full Platform on the actual KhayrCircle website."
+version = "1.0.0"
+id = "artifacts/khayr-circle-demo-video"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/khayr-circle-demo-video/" ]
+localPort = 20290
+
+[services.development]
+run = "pnpm --filter @workspace/khayr-circle-demo-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/khayr-circle-demo-video", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/khayr-circle-demo-video/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20290"
+BASE_PATH = "/khayr-circle-demo-video/"

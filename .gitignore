@@ -60,3 +60,6 @@ Thumbs.db
 !.env.example
 *.pem
 *.key
+
+# Generated video and media exports
+/generated-artifacts/
