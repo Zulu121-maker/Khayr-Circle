@@ -64,3 +64,73 @@ mtime_ms = 1796871563260
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/173b72c5-592d-485d-86c3-083f2630698a/a5ab98eb-0690-44f0-b6f9-4563d0b9a784"
 storage_version_token = "1796871602327623"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "IzMKRPG1XT8t40WRC2FvE"
+uri = "file://generated-artifacts/video-studio/out/previews/01-closeup-grocery-click.png"
+type = "image"
+title = "Preview 1 — Focused Close-Up & Circular Cursor Click (Grocery Support)"
+description = "1.52x close-up on Request grocery support with peripheral emerald spotlight dimming, champagne-gold button highlight, and enhanced circular pointer + click ripple."
+logical_id = "5743e1ef-fee3-4334-bd07-7f4c4cba81d6"
+content_hash = "sha256:c80784e6edafaa91f0e66b7b9423b5ca5f1900245fd1e4c62e2debdd6a9027cb"
+size = 1028746
+mtime_ms = 1796872270320
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/5743e1ef-fee3-4334-bd07-7f4c4cba81d6/30762f0c-437f-4f37-8530-ee49fad18b0c"
+storage_version_token = "1796872341419900"
+content_type = "image/png"
+
+[[outputs]]
+id = "o6D-jYtqa9Uy-AwcBvH9U"
+uri = "file://generated-artifacts/video-studio/out/previews/02-closeup-physician-pledge.png"
+type = "image"
+title = "Preview 2 — Focused Close-Up (Flagship Family Physician Pledge)"
+description = "1.65x close-up on the fictional Barrie Family Physician 10 monthly consultations pledge with Verified regulated credentials badge and 7 of 10 open."
+logical_id = "dcdc2079-3a72-4ca9-a1f1-e86e640f2f80"
+content_hash = "sha256:db65b807356056f5820e001d261c7271fc3184989070dedc31a584728e666f4d"
+size = 1152514
+mtime_ms = 1796872282232
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/dcdc2079-3a72-4ca9-a1f1-e86e640f2f80/286e59b1-cd0a-4a3a-bfd3-0c205f66df9c"
+storage_version_token = "1796872342313096"
+content_type = "image/png"
+
+[[outputs]]
+id = "NDPZlX6lb-JHMBesn7UHD"
+uri = "file://generated-artifacts/video-studio/out/previews/03-closeup-private-coordination.png"
+type = "image"
+title = "Preview 3 — Focused Close-Up (Acceptance & Private Coordination)"
+description = "1.48x close-up on Contributor Accepted notice and Private Coordination thread — readable text, zero crossfade ghosting."
+logical_id = "9bdf00c0-bd86-40cf-b430-5bb06c823561"
+content_hash = "sha256:d77c1d40cf7f5f68da21c62639fe20bb3c353b69ce9209c951b134c6e19b2055"
+size = 1100595
+mtime_ms = 1796872294100
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/9bdf00c0-bd86-40cf-b430-5bb06c823561/c7f7698a-0781-45e4-b8ac-7d305e6fe068"
+storage_version_token = "1796872342878672"
+content_type = "image/png"
+
+[[outputs]]
+id = "POk2iEpkDI6R8H0ClUzca"
+uri = "file://generated-artifacts/video-studio/out/previews/04-editorial-chapter-card.png"
+type = "image"
+title = "Preview 4 — Restrained Editorial Chapter Intertitle"
+description = "Forest Emerald chapter card (\"Always with consent. Always with dignity.\") separating major chapters cleanly without overlapping text."
+logical_id = "b3a1ed67-8307-4bea-b67f-efec60b0947d"
+content_hash = "sha256:6db858831fe3fa92691ff7104e2a0227e4e5542c07cdcc667b34c77ac3099618"
+size = 1563049
+mtime_ms = 1796872305644
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/b3a1ed67-8307-4bea-b67f-efec60b0947d/9767a9a0-ea77-4ea4-a9ee-ee50a34fa694"
+storage_version_token = "1796872343504876"
+content_type = "image/png"
+
+[[outputs]]
+id = "EhdYnHir_vNYKrWZb0F46"
+uri = "file://generated-artifacts/video-studio/out/previews/05-grand-closing-reveal.png"
+type = "image"
+title = "Preview 5 — Enlarged KhayrCircle Closing Brand Reveal"
+description = "Enlarged transparent champagne-gold KhayrCircle vector emblem, Playfair Display KHAYRCIRCLE wordmark, Goodness grows together., and khayr-circle.replit.app."
+logical_id = "77c7bbc9-9d8c-4a4f-b90b-6931d537fbee"
+content_hash = "sha256:0b87539fedb308dc50bd2c6d0935b79a3d40c35ff09da0450e67d85e10ba08c2"
+size = 1622309
+mtime_ms = 1796872316336
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/77c7bbc9-9d8c-4a4f-b90b-6931d537fbee/dd248951-dabf-43e8-92f7-058d75733e03"
+storage_version_token = "1796872344088622"
+content_type = "image/png"
