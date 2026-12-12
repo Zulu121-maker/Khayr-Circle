@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient } from '@tanstack/react-query';
-import { ClerkProvider, Show, useClerk } from '@clerk/react';
+import { ClerkProvider, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { bumpSessionEpoch } from '@workspace/api-client-react';
@@ -10,7 +10,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { SignInPage, SignUpPage } from '@/pages/auth';
 import OnboardingPage from '@/pages/onboarding';
 import DashboardPage from '@/pages/dashboard';
@@ -480,24 +480,11 @@ function Home() {
   );
 }
 
-function HomeRedirect() {
-  return (
-    <>
-      <Show when="signed-in">
-        <Redirect to="/dashboard" />
-      </Show>
-      <Show when="signed-out">
-        <Home />
-      </Show>
-    </>
-  );
-}
-
 function Router() {
   return (
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={HomeRedirect} />
+        <Route path="/" component={Home} />
         <Route path="/demo/sign-in" component={DemoSignInPage} />
         <Route path="/demo" component={JudgeDemoPage} />
         <Route path="/privacy" component={PrivacyPolicyPage} />
