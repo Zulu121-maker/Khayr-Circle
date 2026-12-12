@@ -94,7 +94,7 @@ pnpm --filter @workspace/khayr-circle run dev
 
 ---
 
-## Automated Testing (92 Tests)
+## Automated Testing (96 Tests)
 
 ### Backend Validation, Integration & Release-Readiness Suites (68 tests)
 
@@ -110,12 +110,13 @@ pnpm --filter @workspace/api-server run test:admin
 pnpm --filter @workspace/api-server run test:release
 ```
 
-### Local Demo Isolation & Contextual Workflow Suites (24 tests)
+### Local Demo Isolation, Contextual Workflow & Public Entry Suites (28 tests)
 
 Located in `artifacts/khayr-circle/src/demo/__tests__/`:
 - `contextual-workflows.test.ts` (17 tests): subtype-aware coordination, activity-specific request labels, single-slot vs. multi-quantity limits, calendar/DST accuracy, professional verification boundaries, Care Circle & Community Table permissions, recurring-only new pledges, adult-only Care Circle scenarios, and fail-closed transport.
 - `demo-isolation.test.ts` (4 tests): zero network fetch calls, zero auth token reads, fail-closed unimplemented endpoints, session epoch guards, and storage resilience.
 - `demo-phase12c.test.ts` (3 tests): end-to-end support lifecycle, recurring pledge capacity & Impact sync, duplicate prevention, and privacy thresholds.
+- `public-entry-routing.test.ts` (4 tests): direct public homepage rendering without signed-in redirect, ungated `/demo/sign-in` entry, `MemberError` home/demo recovery actions, and Competition Preview Mode error detection.
 
 ---
 
