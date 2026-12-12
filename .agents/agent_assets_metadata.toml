@@ -190,3 +190,17 @@ mtime_ms = 1796879114920
 storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/c39a6e3c-fc24-4682-a37b-87a765f61d83/70489d43-456e-44d8-80a5-beb1db503506"
 storage_version_token = "1796879149759505"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "bszIWUEmnBClbSXBYHGlz"
+uri = "file://artifacts/khayr-circle/public/og-image.jpg"
+type = "image"
+title = "Proposed KhayrCircle Social Sharing Image (1200 × 630 px)"
+description = "Open Graph & Twitter/X large-image card preview (1200x630 JPEG, 169 KB) combining the official KhayrCircle logo, Forest Emerald and Champagne Gold branding, the headline \"Different lives. Different struggles. One shared community.\", and the community dining table hero photograph."
+logical_id = "8d6e5456-dd48-454e-9eaf-b56e41f81589"
+content_hash = "sha256:bf630d7229704f52111da283cfa0ae6569dc3b28e42163c4f1f4bfc00121e2f9"
+size = 172553
+mtime_ms = 1797043022024
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:f5151ac1-9536-4093-bdf8-dfe8d5401b63/8d6e5456-dd48-454e-9eaf-b56e41f81589/cde4eb50-d061-40c1-9dba-7962c688bf58"
+storage_version_token = "1797043109445133"
+content_type = "image/jpeg"
